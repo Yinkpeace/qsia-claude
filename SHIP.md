@@ -1,0 +1,65 @@
+# Shipping the independent job blocks to another server
+
+Everything here needs no feedback from other results (see `PLAN_2026-12-03.md` §5 and the dependency notes below).
+One command runs it all; it is resumable, so it can be stopped and restarted.
+
+## 1. What to move
+
+| Item | How | Size |
+|---|---|---|
+| Code, scripts, plan, results so far | `git clone <this repo>` | about 1.5 MB |
+| Backbones `checkpoints/<env>__clean__qsia__sd{0..4}/params_900000.pkl` (15 files; hashes in `SETUP.md` §3) | `rsync -av checkpoints/ user@server:qsia-claude/checkpoints/` | 1.2 GB |
+| Datasets | downloaded on the server by `experiments/ship/prepare_sources.py` (OGBench mirror) | about 6 GB |
+
+The repo ignores `*.pkl`, `*.npz`, `exp/`, `logs/`; `checkpoints/*/flags.json` is tracked so the mask script can read
+`subgoal_steps` before the weights arrive.
+
+## 2. Environment on the server
+
+`SETUP.md` §1, in short: conda env `qsia` with Python 3.10, `pip install -r requirements-lock.txt` (JAX 0.6.2 with
+CUDA 12, flax 0.10.7, optax 0.2.9, ogbench 1.2.2, mujoco 3.1.7). Then the smoke test:
+
+```bash
+source <conda>/etc/profile.d/conda.sh && conda activate qsia && cd qsia-claude
+SMOKE=1 EVAL_WORKERS=4 bash experiments/gate0.sh cube-double-play-v0      # about 1 min; writes exp/offlinerl-finetune/gate0_smoke/
+```
+
+Hardware: the GPU needs under 1 GB per concurrent run; evaluation is CPU-bound (one core per evaluation worker).
+`run_ship.sh` sizes `EVAL_WORKERS` from `nproc`; override `WORKERS` (concurrent runs, default 4) and `EVAL_WORKERS`
+(workers per run, default about 80 % of cores / WORKERS, capped at 24) if needed. Throughput scales with cores: on a
+64-core machine a 50k-step run with two 250-episode evaluations takes about 6.5 min, 2.9 min effective at 4 concurrent.
+
+## 3. Run
+
+```bash
+nohup bash experiments/ship/run_ship.sh > logs/ship.log 2>&1 &
+tail -f logs/ship.log
+```
+
+| Block | What | Runs | Wall-clock at 4 concurrent, 64 cores |
+|---|---|---:|---:|
+| A | provenance ladder at matched budget: `antmaze-large-{stitch,explore}`, `antmaze-{medium,giant}-navigate` labels for the antmaze-large backbone (joint regime), `cube-double-noisy` and `scene-noisy` labels for the cube/scene backbones (low-level regime); 10k and 100k labels, 2 masks, 5 backbones | 120 | about 9 h (joint runs are slower) |
+| B | antmaze budget ladder in the joint regime, 5 budgets x 2 masks x 5 backbones + 1M ceiling | 55 | about 6 h |
+| C | H6 check: joint finetune on the 100k split, cube and scene, backbones 2–4, evaluated every 10k steps | 6 | 1 h |
+
+`BLOCKS="A"` runs one block; `SEEDS="0 1"` cuts the backbones. Each source of block A gets its own run group
+(`ladder_<source>`), block B is `gate0_joint`, block C is `h6_joint`.
+
+## 4. Bring back
+
+`results/*.csv` (written at the end by the collectors) and `exp/offlinerl-finetune/{ladder_*,gate0_joint,h6_joint}/`.
+Per run the small files are `eval.csv`, `train.csv`, `flags.json`, `frozen_check.json`; the 80 MB `params_50000.pkl`
+files are optional (Phase 2 probes will want the ladder ones, so keep them if disk allows, or run with `SAVE=0`).
+
+```bash
+rsync -av --include='*/' --include='*.csv' --include='*.json' --exclude='*' user@server:qsia-claude/exp/ ./exp/
+rsync -av user@server:qsia-claude/results/ ./results/
+```
+
+## 5. What stays here and why (dependencies)
+
+- The coverage probe validates on the 351 existing runs; no new runs.
+- Case C (synthetic aliasing), Case D (grasp-phase subsampling), the Phase 3 selection pilot and the antmaze attribution
+  regimes need new mask modes or a new training path first; they ship as a second package once written.
+- Coverage-matched ladder arms wait for block A (only pairs with a gap are matched). The full acquisition rule waits for the
+  pilot. The cube-single → cube-double arm needs an observation projection.

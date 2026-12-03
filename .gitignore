@@ -1,0 +1,12 @@
+# experiment outputs and logs (bring results back as results/*.csv and the eval.csv/flags.json of each run)
+exp/
+logs/
+wandb/
+# backbone weights and pretraining logs: transfer with rsync (see SHIP.md); flags.json is kept
+checkpoints/**/*.pkl
+checkpoints/**/train.csv
+# datasets live in ~/.ogbench/data, never in the repo
+*.npz
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

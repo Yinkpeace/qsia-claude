@@ -1,0 +1,2 @@
+exp_name,env,train_dataset,trainable_modules,freeze_at,seed,step,overall_success,task1_success,task2_success,task3_success,task4_success,task5_success,budget,mode,mask_seed,n_traj_touched,frozen_unchanged,frozen_max_change
+antmazelarge_decoder_n10000_random_m0_sd0,antmaze-large-navigate-v0,antmaze-large-navigate-v0-100k-n10000-random-m0.npz,low_actor_flow,,0,300,0.4,1.0,0.0,1.0,0.0,0.0,10000,random,0,100,True,0.0
