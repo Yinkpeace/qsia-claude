@@ -164,13 +164,9 @@ class QSIAAgent(flax.struct.PyTreeNode):
 
         return actor_loss, actor_info
 
-    @jax.jit
-    def total_loss(self, batch, grad_params, rng=None):
-        """Compute the total loss."""
+    def high_level_loss(self, batch, grad_params, rng):
+        """High-level losses (value, critic, dynamics, subgoal policy).  Uses no actions: any action-free batch works."""
         info = {}
-        rng = rng if rng is not None else self.rng
-
-        rng, high_value_rng, high_critic_rng, high_actor_rng, low_actor_rng = jax.random.split(rng, 5)
 
         high_value_loss, high_value_info = self.high_value_loss(batch, grad_params)
         for k, v in high_value_info.items():
@@ -179,23 +175,33 @@ class QSIAAgent(flax.struct.PyTreeNode):
         high_critic_loss, high_critic_info = self.high_critic_loss(batch, grad_params)
         for k, v in high_critic_info.items():
             info[f'high_critic/{k}'] = v
-        
+
         dynamics_loss, dynamics_info = self.dynamics_loss(batch, grad_params)
         for k, v in dynamics_info.items():
             info[f'dynamics/{k}'] = v
 
-        high_actor_loss, high_actor_info = self.high_actor_loss(batch, grad_params, high_actor_rng)
+        high_actor_loss, high_actor_info = self.high_actor_loss(batch, grad_params, rng)
         for k, v in high_actor_info.items():
             info[f'high_actor/{k}'] = v
-        
+
+        loss = high_value_loss + dynamics_loss + high_critic_loss + high_actor_loss
+        return loss, info
+
+    @jax.jit
+    def total_loss(self, batch, grad_params, rng=None):
+        """Compute the total loss (all losses on one batch, the published joint finetune)."""
+        rng = rng if rng is not None else self.rng
+
+        rng, high_value_rng, high_critic_rng, high_actor_rng, low_actor_rng = jax.random.split(rng, 5)
+
+        loss, info = self.high_level_loss(batch, grad_params, high_actor_rng)
+
         if not self.config['pretrain']:
             low_actor_loss, low_actor_info = self.low_actor_loss(batch, grad_params, low_actor_rng)
             for k, v in low_actor_info.items():
                 info[f'low_actor/{k}'] = v
-        else:
-            low_actor_loss = 0.0
+            loss = loss + low_actor_loss
 
-        loss = high_value_loss + dynamics_loss + high_critic_loss + high_actor_loss + low_actor_loss
         return loss, info
 
     def target_update(self, network, module_name):
@@ -221,6 +227,28 @@ class QSIAAgent(flax.struct.PyTreeNode):
 
         return self.replace(network=new_network, rng=new_rng), info
     
+    @jax.jit
+    def update_mixed(self, hl_batch, ll_batch):
+        """Two-batch joint update: high-level losses on `hl_batch` (action-free data of the target environment),
+        low-level flow-BC loss on `ll_batch` (the labelled data, possibly from another source).  As in `update`, the
+        BC gradient reaches intention_rep and state_rep; which modules actually move is decided by the optimizer
+        (see set_trainable_modules in main_finetune.py), so this also serves the attribution regimes."""
+        new_rng, rng = jax.random.split(self.rng)
+        high_actor_rng, low_actor_rng = jax.random.split(rng)
+
+        def loss_fn(grad_params):
+            loss, info = self.high_level_loss(hl_batch, grad_params, high_actor_rng)
+            low_actor_loss, low_actor_info = self.low_actor_loss(ll_batch, grad_params, low_actor_rng, stop_grad=False)
+            for k, v in low_actor_info.items():
+                info[f'low_actor/{k}'] = v
+            return loss + low_actor_loss, info
+
+        new_network, info = self.network.apply_loss_fn(loss_fn=loss_fn)
+        self.target_update(new_network, 'high_critic')
+        self.target_update(new_network, 'state_rep')
+
+        return self.replace(network=new_network, rng=new_rng), info
+
     @jax.jit
     def update_low_actor(self, batch):
         """Update the agent and return a new agent with information dictionary."""

@@ -13,7 +13,10 @@
 #   MASKS      random mask seeds ["0 1 2"]              SEEDS    backbone seeds ["0 1"]
 #   PLACEMENT  add cluster_holdout + kcenter_z arms at PLACE_N labels [1]     PLACE_N [10000]
 #   CEILING    add a full-label arm on ${ENV}.npz (all 1M actions) [0]
-#   REGIME     decoder | lowlevel | joint [decoder]     STEPS [10000]   EVAL_EPISODES [50]   WORKERS [4]
+#   REGIME     decoder | lowlevel | joint | mixed [decoder]     STEPS [10000]   EVAL_EPISODES [50]   WORKERS [4]
+#              mixed = two-batch joint: high-level losses on HL [${ENV}-900k.npz], BC on the labelled file (--hl_dataset)
+#   TRAINABLE  optional --trainable_modules list for the mixed regime (attribution), e.g. low_actor_flow,intention_rep,state_rep,high_critic,high_value
+#   TAG        run-name tag [REGIME]; set it when TRAINABLE is used, e.g. TAG=mixed_critic
 #   EVAL_WORKERS  CPU evaluation processes per run [10]
 #   GROUP      run group under exp/offlinerl-finetune [gate0]          CKPT_DIR [checkpoints]
 #   SAVE       write params_<step>.pkl per run (80 MB; needed only for later probes on finetuned decoders) [1]
@@ -54,8 +57,11 @@ case "$REGIME" in
   decoder)  REGIME_ARGS="--trainable_modules=low_actor_flow";;
   lowlevel) REGIME_ARGS="--trainable_modules=low_actor_flow,intention_rep,state_rep";;  # intention_rep shares state_rep
   joint)    REGIME_ARGS="";;
+  mixed)    REGIME_ARGS="--hl_dataset=${HL:-${ENV}-900k.npz}"
+            [ -n "${TRAINABLE:-}" ] && REGIME_ARGS="$REGIME_ARGS --trainable_modules=$TRAINABLE";;
   *) echo "unknown REGIME $REGIME"; exit 1;;
 esac
+TAG=${TAG:-$REGIME}
 short=$(echo "$ENV" | cut -d- -f1-2 | tr -d '-')
 LAB_BASE=${LAB%.npz}
 mkdir -p logs/$GROUP
@@ -85,9 +91,9 @@ if [ "$PLACEMENT" = "1" ]; then
 fi
 
 # ---- 2. job list ----------------------------------------------------------------------------------------------
-JOBS=logs/$GROUP/jobs_${short}_${REGIME}.txt; : > $JOBS
+JOBS=logs/$GROUP/jobs_${short}_${TAG}.txt; : > $JOBS
 add_job () {  # $1 = dataset file name, $2 = arm tag, $3 = backbone seed
-  local exp="${short}_${REGIME}_$2_sd$3"
+  local exp="${short}_${TAG}_$2_sd$3"
   if [ -f exp/offlinerl-finetune/$GROUP/$exp/eval.csv ]; then return; fi
   echo "$PYTHON main_finetune.py --env_name=$ENV --train_dataset=$1 --agent=agents/qsia.py $AGENT_ARGS $REGIME_ARGS \
     --restore_path=$CKPT_DIR/${ENV}__clean__qsia__sd$3 --restore_epoch=900000 --seed=$3 \
@@ -104,7 +110,7 @@ for sd in $SEEDS; do
   fi
   if [ "$CEILING" = "1" ]; then add_job ${ENV}.npz ceiling_full $sd; fi
 done
-echo "$(date '+%F %T') $(wc -l < $JOBS) jobs queued in $JOBS (regime=$REGIME, workers=$WORKERS, steps=$STEPS, eval every $EVAL_INTERVAL)"
+echo "$(date '+%F %T') $(wc -l < $JOBS) jobs queued in $JOBS (regime=$REGIME tag=$TAG, workers=$WORKERS, steps=$STEPS, eval every $EVAL_INTERVAL)"
 
 # ---- 3. run ---------------------------------------------------------------------------------------------------
 xargs -P $WORKERS -I CMD bash -c CMD < $JOBS

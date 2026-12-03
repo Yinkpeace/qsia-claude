@@ -13,8 +13,8 @@ Status (2026-12-02): Gate 0 code implemented and smoke-tested on the RTX 5090 (s
 |---|---|
 | `make_label_mask.py` | Builds action-label masks (`valids`) over a labeled split, preserving full trajectories. Modes: random, random_window, cluster_holdout, kcenter_z, all. |
 | `utils/flax_utils.py` | `set_trainable_modules()` (optimizer mask: exactly zero updates outside the chosen modules), `param_drift()`; `restore_agent(..., params_only=True)` and an automatic parameters-only fallback when a checkpoint written by a masked-optimizer run is loaded into a default agent. |
-| `agents/qsia.py` | `update_low_actor` reads `config.low_actor_stop_grad` (default True = decoder only). |
-| `main_finetune.py` | New flags `--trainable_modules`, `--eval_at_start`, `--save_agent`, `--eval_workers`; writes `frozen_check.json` per run; logs `time/eval_time`. Default behaviour unchanged. |
+| `agents/qsia.py` | `update_low_actor` reads `config.low_actor_stop_grad` (default True = decoder only). `update_mixed(hl_batch, ll_batch)`: two-batch joint update, high-level losses (`high_level_loss`, no actions needed) on one batch and the low-level BC loss on another; `total_loss` is unchanged numerically (it calls `high_level_loss`). |
+| `main_finetune.py` | New flags `--trainable_modules`, `--hl_dataset` (action-free dataset for the high-level losses; every step then calls `update_mixed`, BC on `--train_dataset`), `--eval_at_start`, `--save_agent`, `--eval_workers`; writes `frozen_check.json` per run (target modules of trainable modules count as moving); logs `time/eval_time`. Default behaviour unchanged. |
 | `utils/parallel_eval.py` | Process-parallel evaluation: each worker is pinned to one core, builds its own environment and a CPU copy of the agent, and runs the unchanged per-episode loop on a slice of the episodes. |
 | `eval_checkpoint.py` | Re-evaluate a saved run with parallel evaluation (more episodes, no retraining). |
 | `experiments/run_gate0_all.sh` | Runs the Gate 0 grid for the three environments and collects results. |
@@ -141,6 +141,8 @@ python main_finetune.py --env_name=antmaze-large-navigate-v0 --train_dataset=ant
 # low-level only (decoder + intention encoder):   --trainable_modules=low_actor_flow,intention_rep,state_rep
 #   (the intention encoder shares the state_rep module; leaving state_rep out keeps that part frozen)
 # joint (published regime, all modules updated):  omit --trainable_modules
+# mixed (two-batch joint, for labels from another source): add --hl_dataset=antmaze-large-navigate-v0-900k.npz
+#   high-level losses on the 900k action-free split, BC on --train_dataset; add --trainable_modules=... for attribution
 # cube/scene: add --agent.subgoal_steps=10
 ```
 Outputs under `exp/offlinerl-finetune/<run_group>/<exp_name>/`: `eval.csv`, `train.csv`, `flags.json`,
@@ -180,9 +182,13 @@ python check_frozen.py --restore_path checkpoints/antmaze-large-navigate-v0__cle
 
 - `gate0.sh`: `EVAL_INTERVAL` (default `STEPS`; evaluations at every multiple, final checkpoint only is saved),
   `PLACE_PER_BACKBONE=1` (default; z-based placement masks are computed with each backbone seed and named
-  `...-m0-b<seed>.npz`, via `make_label_mask.py --tag b<seed>`), `REGIME=decoder|lowlevel|joint`.
+  `...-m0-b<seed>.npz`, via `make_label_mask.py --tag b<seed>`), `REGIME=decoder|lowlevel|joint|mixed` (`mixed`: `HL`
+  [default `<env>-900k.npz`] for the high-level batch, optional `TRAINABLE` and `TAG` for attribution runs such as
+  `TRAINABLE=low_actor_flow,intention_rep,state_rep,high_critic,high_value TAG=mixed_critic`).
 - `experiments/gate0_steps.sh`: the step/regime sweep (joint vs decoder vs lowlevel, 100k steps, eval every 25k).
 - `experiments/run_gate0_lowlevel.sh`: the Gate 0 grid in the lowlevel regime (50k steps, seeds 0–4, two masks).
+- `experiments/ship/run_ladder_lowlevel.sh`, `experiments/ship/run_ladder_mixed.sh`: the antmaze provenance ladder in the
+  low-level and mixed regimes (the single-batch joint ladder of `run_ship.sh` is confounded, `results/LADDER_2026-12-04.md`).
 - `experiments/collect_steps.py <group>`: success at every evaluation step for every run of a group.
 
 ## 5. Measured on this machine (RTX 5090, 128 cores)

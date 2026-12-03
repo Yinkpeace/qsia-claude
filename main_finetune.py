@@ -51,6 +51,12 @@ flags.DEFINE_string('trainable_modules', None,
                     '"low_actor_flow,intention_rep" (low-level only). When set, the optimizer is rebuilt after restoring '
                     'so that every other module receives exactly zero updates, training uses update_low_actor from step 1 '
                     '(freeze_at is forced to 0), and frozen_check.json records the max parameter change per module.')
+flags.DEFINE_string('hl_dataset', None,
+                    'Action-free dataset for the high-level losses, e.g. antmaze-large-navigate-v0-900k.npz (the '
+                    'backbone\'s pretraining split). When set, every step calls update_mixed: value, critic, dynamics and '
+                    'subgoal-policy losses on a batch from this dataset, the low-level BC loss on a batch from '
+                    '--train_dataset. This is the joint regime for labels from another source; combine with '
+                    '--trainable_modules for the attribution regimes (high-level modules train only if listed).')
 flags.DEFINE_bool('eval_at_start', True, 'Evaluate the restored agent at step 1 before any update (legacy behaviour).')
 flags.DEFINE_bool('save_agent', True, 'Save params_<step>.pkl at save_interval and at the end (about 80 MB per file).')
 flags.DEFINE_integer('eval_workers', 0, 'Number of CPU worker processes for evaluation (0 = sequential in-process evaluation). '
@@ -88,6 +94,12 @@ def main(_):
         val_dataset = get_dataset(exo_dataset_name(FLAGS.env_name, FLAGS.exo_preset, 'val'))
         print(f"Exo preset '{FLAGS.exo_preset}': obs dim {true_obs_dim} -> {env.observation_space.shape[-1]}")
     raw_train_dataset = train_dataset
+    hl_dataset = None
+    if FLAGS.hl_dataset is not None:
+        if FLAGS.freeze_at not in (None, 0):
+            raise ValueError('--hl_dataset runs update_mixed from step 1; do not combine it with freeze_at > 0')
+        hl_dataset = get_dataset(FLAGS.hl_dataset)
+        print(f'{FLAGS.hl_dataset} loaded for the high-level losses (update_mixed)!')
     trainable_modules = None
     if FLAGS.trainable_modules is not None:
         trainable_modules = [m.strip() for m in FLAGS.trainable_modules.split(',') if m.strip()]
@@ -108,6 +120,8 @@ def main(_):
     dataset_class = dataset_class_dict[config['dataset_class']]
     train_dataset = dataset_class(Dataset.create(**train_dataset), config)
     val_dataset = dataset_class(Dataset.create(**val_dataset), config)
+    if hl_dataset is not None:
+        hl_dataset = dataset_class(Dataset.create(**hl_dataset), config)
 
     example_batch = train_dataset.sample(1)
 
@@ -140,7 +154,10 @@ def main(_):
     for i in tqdm.tqdm(range(1, FLAGS.offline_steps + 1), smoothing=0.1, dynamic_ncols=True):
         batch = train_dataset.sample(config['batch_size'])
 
-        if  i < FLAGS.freeze_at + 1:
+        if hl_dataset is not None:
+            hl_batch = hl_dataset.sample(config['batch_size'])
+            agent, update_info = agent.update_mixed(hl_batch, batch)
+        elif i < FLAGS.freeze_at + 1:
             agent, update_info = agent.update(batch)
         else:
             agent, update_info = agent.update_low_actor(batch)
@@ -233,8 +250,10 @@ def main(_):
 
     if params_at_start is not None:
         drift = param_drift(params_at_start, agent.network.params)
-        frozen = {k: v for k, v in drift.items() if k not in {f'modules_{m}' for m in trainable_modules}}
-        report = dict(trainable_modules=trainable_modules, max_abs_change=drift,
+        # target_<m> is written by target_update (not by the optimizer) and tracks m; it moves exactly when m does.
+        moving = {f'modules_{m}' for m in trainable_modules} | {f'modules_target_{m}' for m in trainable_modules}
+        frozen = {k: v for k, v in drift.items() if k not in moving}
+        report = dict(trainable_modules=trainable_modules, hl_dataset=FLAGS.hl_dataset, max_abs_change=drift,
                       frozen_max_abs_change=max(frozen.values()) if frozen else 0.0,
                       frozen_modules_unchanged=bool(all(v == 0.0 for v in frozen.values())))
         with open(os.path.join(FLAGS.save_dir, 'frozen_check.json'), 'w') as f:
