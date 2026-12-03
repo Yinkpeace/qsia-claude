@@ -1,0 +1,6 @@
+antmaze-large-stitch-v0 antmaze-large-navigate-v0 joint antmaze-large-stitch-v0-100k.npz
+antmaze-large-explore-v0 antmaze-large-navigate-v0 joint antmaze-large-explore-v0-100k.npz
+antmaze-medium-navigate-v0 antmaze-large-navigate-v0 joint antmaze-medium-navigate-v0-100k.npz
+antmaze-giant-navigate-v0 antmaze-large-navigate-v0 joint antmaze-giant-navigate-v0-100k.npz
+cube-double-noisy-v0 cube-double-play-v0 lowlevel cube-double-noisy-v0-100k.npz
+scene-noisy-v0 scene-play-v0 lowlevel scene-noisy-v0-100k.npz

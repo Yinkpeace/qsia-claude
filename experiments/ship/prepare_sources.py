@@ -27,9 +27,11 @@ ap.add_argument('--dataset_dir', default='~/.ogbench/data/')
 ap.add_argument('--budgets', default='10000 100000')
 ap.add_argument('--masks', default='0 1')
 ap.add_argument('--sources', default=' '.join(SOURCES), help='subset of the sources, space separated')
+ap.add_argument('--pool_k', type=int, default=100, help='labelled pool size in thousands of transitions (default 100k, as the same-source arm)')
 ap.add_argument('--dry_run', action='store_true')
 args = ap.parse_args()
 D = os.path.expanduser(args.dataset_dir); os.makedirs(D, exist_ok=True)
+POOL_K = args.pool_k
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PY = sys.executable
 
@@ -53,18 +55,19 @@ def traj_len(name):
 
 def labelled_split(name):
     """Return the file name of the labelled (smaller) split, cutting it if needed."""
+    # The labelled pool is the last ~100k transitions of the source (the same-source arm used a 100k pool), so sources of
+    # different total size (1M navigate/play/noisy, 5M explore) get the same pool size and budgets stay comparable.
     existing = sorted(f for f in os.listdir(D) if re.fullmatch(rf'{re.escape(name)}-\d+k\.npz', f))
-    if existing and not args.dry_run:
-        # the labelled split is the ~10 % tail: pick an existing split whose size is within 5 % of total/10
-        total_k = np.load(os.path.join(D, f'{name}.npz'), mmap_mode='r')['terminals'].shape[0] / 1000
-        sizes = {f: int(re.search(r'-(\d+)k\.npz$', f).group(1)) for f in existing}
-        ok = [f for f, k in sizes.items() if abs(k - total_k / 10) <= 0.05 * total_k / 10]
-        if ok:
-            return ok[0]
+    sizes = {f: int(re.search(r'-(\d+)k\.npz$', f).group(1)) for f in existing}
+    ok = [f for f, k in sizes.items() if abs(k - POOL_K) <= 0.05 * POOL_K]
+    if ok:
+        return ok[0]
     if args.dry_run:
-        return f'{name}-<labelled>k.npz'
+        return f'{name}-<{POOL_K}>k.npz'
+    total = np.load(os.path.join(D, f'{name}.npz'), mmap_mode='r')['terminals'].shape[0]
+    pct = max(1, int(round(100 * POOL_K * 1000 / total)))   # 10 for 1M datasets, 2 for 5M
     L = traj_len(name)
-    out = run([PY, 'split_dataset.py', '-n', f'{name}.npz', '-p', '10', '-l', str(L)])
+    out = run([PY, 'split_dataset.py', '-n', f'{name}.npz', '-p', str(pct), '-l', str(L)])
     saved = re.findall(r'Saved as: (\S+)', out)
     assert len(saved) == 2, out
     return saved[1]  # second file is the labelled tail

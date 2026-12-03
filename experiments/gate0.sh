@@ -37,7 +37,7 @@ GROUP=${GROUP:-gate0}
 CKPT_DIR=${CKPT_DIR:-checkpoints}
 SMOKE=${SMOKE:-0}
 SAVE=${SAVE:-1}          # SAVE=0: do not write params_<step>.pkl (80 MB per run)
-if [ "$SMOKE" = "1" ]; then STEPS=300; EVAL_EPISODES=2; BUDGETS="10000"; MASKS="0"; SEEDS="0"; PLACEMENT=${PLACEMENT:-0}; GROUP=${GROUP}_smoke; fi
+if [ "$SMOKE" = "1" ]; then STEPS=300; EVAL_INTERVAL=300; EVAL_EPISODES=2; BUDGETS="10000"; MASKS="0"; SEEDS="0"; PLACEMENT=0; CEILING=0; GROUP=${GROUP}_smoke; fi
 
 export WANDB_MODE=${WANDB_MODE:-disabled}
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
