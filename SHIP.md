@@ -38,9 +38,16 @@ tail -f logs/ship.log
 
 | Block | What | Runs | Wall-clock at 4 concurrent, 64 cores |
 |---|---|---:|---:|
-| A | provenance ladder at matched budget: `antmaze-large-{stitch,explore}`, `antmaze-{medium,giant}-navigate` labels for the antmaze-large backbone (joint regime), `cube-double-noisy` and `scene-noisy` labels for the cube/scene backbones (low-level regime); 10k and 100k labels, 2 masks, 5 backbones | 120 | about 9 h (joint runs are slower) |
-| B | antmaze budget ladder in the joint regime, 5 budgets x 2 masks x 5 backbones + 1M ceiling | 55 | about 6 h |
+| A | provenance ladder at matched budget: `antmaze-large-{stitch,explore}`, `antmaze-{medium,giant}-navigate` labels for the antmaze-large backbone (joint regime; **confounded, see below**), `cube-double-noisy` and `scene-noisy` labels for the cube/scene backbones (low-level regime); 10k and 100k labels, 2 masks, 5 backbones | 120 | measured 12-13 h: 3 h 05-3 h 25 per antmaze source, evaluation of failing antmaze policies dominates |
+| A' | the four antmaze sources again in the low-level regime: `experiments/ship/run_ladder_lowlevel.sh` (same groups, `lowlevel` in the run name; `WAIT_PID=<pid of run_ship.sh>` chains it behind the main run) | 80 | about 2.5 h |
+| B | antmaze budget ladder in the joint regime, 5 budgets x 2 masks x 5 backbones + 1M ceiling | 55 | about 9 h at the measured joint rate |
 | C | H6 check: joint finetune on the 100k split, cube and scene, backbones 2–4, evaluated every 10k steps | 6 | 1 h |
+
+**Block A on antmaze is confounded in the joint regime** (found 2026-12-04, `results/LADDER_2026-12-04.md`): `main_finetune.py`
+samples every loss from the labelled file, so a joint finetune on cross-source labels retrains the high level on the source
+data (explore and medium-maze labels: 0.00 everywhere; same files in the low-level regime: 0.11-0.14 and 0.36). Run block A'
+for the antmaze provenance numbers; keep the joint rows only as the record of the confound. Blocks B and C are in-domain and
+unaffected.
 
 `BLOCKS="A"` runs one block; `SEEDS="0 1"` cuts the backbones. Each source of block A gets its own run group
 (`ladder_<source>`), block B is `gate0_joint`, block C is `h6_joint`.

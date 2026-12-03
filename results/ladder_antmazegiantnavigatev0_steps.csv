@@ -1,0 +1,5 @@
+exp_name,step_10000,step_20000,step_30000,step_40000
+antmazelarge_joint_n100000_random_m0_sd0,0.052000000000000005,0.036,,
+antmazelarge_joint_n100000_random_m1_sd0,0.05600000000000001,0.02,,
+antmazelarge_joint_n10000_random_m0_sd0,0.07200000000000001,0.12799999999999997,0.068,0.048
+antmazelarge_joint_n10000_random_m1_sd0,0.12000000000000002,0.096,0.092,
