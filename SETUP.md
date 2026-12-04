@@ -190,6 +190,8 @@ python check_frozen.py --restore_path checkpoints/antmaze-large-navigate-v0__cle
 - `experiments/ship/run_ladder_lowlevel.sh`, `experiments/ship/run_ladder_mixed.sh`: the antmaze provenance ladder in the
   low-level and mixed regimes (the single-batch joint ladder of `run_ship.sh` is confounded, `results/LADDER_2026-12-04.md`).
 - `experiments/collect_steps.py <group>`: success at every evaluation step for every run of a group.
+- Never edit `gate0.sh` or any launcher while an instance is running (bash reads by byte offset; see SHIP.md §4b).
+  `--require_gpu` (default True in gate0.sh) makes a run exit when JAX has no GPU backend instead of training on the CPU.
 
 ## 5. Measured on this machine (RTX 5090, 128 cores)
 

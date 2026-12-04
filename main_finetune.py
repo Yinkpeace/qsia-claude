@@ -57,6 +57,8 @@ flags.DEFINE_string('hl_dataset', None,
                     'subgoal-policy losses on a batch from this dataset, the low-level BC loss on a batch from '
                     '--train_dataset. This is the joint regime for labels from another source; combine with '
                     '--trainable_modules for the attribution regimes (high-level modules train only if listed).')
+flags.DEFINE_bool('require_gpu', False, 'Exit immediately if JAX has no GPU backend instead of silently training on the CPU '
+                  '(a driver/library mismatch after an unattended NVIDIA upgrade made JAX fall back to the CPU on 2026-12-04).')
 flags.DEFINE_bool('eval_at_start', True, 'Evaluate the restored agent at step 1 before any update (legacy behaviour).')
 flags.DEFINE_bool('save_agent', True, 'Save params_<step>.pkl at save_interval and at the end (about 80 MB per file).')
 flags.DEFINE_integer('eval_workers', 0, 'Number of CPU worker processes for evaluation (0 = sequential in-process evaluation). '
@@ -70,6 +72,8 @@ config_flags.DEFINE_config_file('agent', 'agents/qsia.py', lock_config=False)
 
 
 def main(_):
+    if FLAGS.require_gpu and jax.default_backend() == 'cpu':
+        raise SystemExit('require_gpu: JAX has no GPU backend (driver/library mismatch?); refusing to train on the CPU')
     # Set up logger.
     exp_name = FLAGS.exp_name or get_exp_name(FLAGS.seed)
     setup_wandb(project='offlinerl-finetune', group=FLAGS.run_group, name=exp_name)

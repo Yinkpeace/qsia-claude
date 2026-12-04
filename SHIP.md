@@ -65,6 +65,23 @@ rsync -av --include='*/' --include='*.csv' --include='*.json' --exclude='*' user
 rsync -av user@server:qsia-claude/results/ ./results/
 ```
 
+## 4b. Incidents on the 5090 box, 2026-12-04, and how to resume
+
+- **run_ship.sh died after block A's giant group** with `gate0.sh: line 117: syntax error`. Cause: `experiments/gate0.sh` was
+  edited (mixed regime) while a gate0.sh instance was running; bash reads scripts by byte offset, so the instance resumed in
+  the middle of a different line. Rule: never edit a launcher while an instance of it runs (copy it first). Not run yet:
+  block A cube/scene noisy (40 runs), B (55), C (6).
+- **Unattended apt upgrade moved the NVIDIA user-space driver to 580.196 at 06:34 while the kernel module stayed at 580.178.**
+  New processes cannot initialise CUDA (`jax_plugins.xla_cuda12.initialize()` error in the logs); JAX fell back to the CPU
+  at 8 steps/s (GPU: 90). Runs that started before 06:34 were unaffected. CPU runs are numerically fine, just slow; the
+  low-level ladder's medium-maze runs after 06:34 are such runs. Fix needs root and interrupts the other user's X session:
+  `sudo reboot` (simplest), or `sudo systemctl isolate multi-user.target && sudo rmmod nvidia_uvm nvidia_drm nvidia_modeset
+  nvidia && sudo modprobe nvidia nvidia_uvm && sudo systemctl isolate graphical.target`. Prevent a repeat with
+  `sudo apt-mark hold $(dpkg -l | awk '/^ii.*nvidia/ {print $2}')` or an unattended-upgrades blacklist for `nvidia-`/`libnvidia-`.
+- Every run now passes `--require_gpu=True` (`REQUIRE_GPU=0` to allow CPU), so a broken GPU fails fast instead of burning cores.
+- **Resume everything in order** once `nvidia-smi` works: `nohup bash experiments/ship/resume_all.sh > logs/resume_all.log 2>&1 &`
+  (ship package, then low-level ladder, then mixed ladder; finished runs are skipped). About 22 h at 4 concurrent.
+
 ## 5. What stays here and why (dependencies)
 
 - The coverage probe validates on the 351 existing runs; no new runs.
