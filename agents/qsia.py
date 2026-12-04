@@ -309,11 +309,23 @@ class QSIAAgent(flax.struct.PyTreeNode):
         intention_reps = self.network.select('intention_rep')(observations, subgoals)
 
         # Low-level: behavioral cloning.
-        actions = jax.random.normal(low_seed, (*observations.shape[:-1], self.config['action_dim']))
+        # Evaluation-only switches (config keys, absent in training configs; the defaults keep the original graph):
+        #   low_noise_scale  scales the flow's initial noise (0.0 = deterministic map of the origin)
+        #   low_mean_samples K > 1 integrates K flows from independent noise and executes their mean action
+        low_noise_scale = float(self.config.get('low_noise_scale', 1.0))
+        low_mean_samples = int(self.config.get('low_mean_samples', 1))
+        lead = (low_mean_samples,) if low_mean_samples > 1 else ()
+        actions = jax.random.normal(low_seed, (*lead, *observations.shape[:-1], self.config['action_dim']))
+        if low_noise_scale != 1.0:
+            actions = actions * low_noise_scale
+        if low_mean_samples > 1:
+            intention_reps = jnp.repeat(jnp.expand_dims(intention_reps, 0), low_mean_samples, axis=0)
         for i in range(self.config['flow_steps']):
-            t = jnp.full((*observations.shape[:-1], 1), i / self.config['flow_steps'])
+            t = jnp.full((*lead, *observations.shape[:-1], 1), i / self.config['flow_steps'])
             vels = self.network.select('low_actor_flow')(intention_reps, None, actions, t)
             actions = actions + vels / self.config['flow_steps']
+        if low_mean_samples > 1:
+            actions = actions.mean(axis=0)
         actions = jnp.clip(actions, -1, 1)
 
         return actions

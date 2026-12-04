@@ -2,7 +2,9 @@
 
   python eval_checkpoint.py --run_dir exp/offlinerl-finetune/gate0_timing/<exp> --epoch 10000 --eval_episodes 50 --eval_workers 25
 Reads flags.json of the run for env_name, train_dataset, and agent config; prints per-task and overall success and
-writes eval_parallel_<episodes>.json into the run directory.
+writes eval_parallel_<episodes>.json into the run directory (eval_<tag>.json with --tag; skipped if it exists).
+Low-level sampling switches (evaluation only, see QSIAAgent.sample_actions):
+  --low_noise_scale 0.0   deterministic flow from the origin      --low_mean_samples 16   mean of 16 flow samples
 """
 import argparse
 import json
@@ -28,10 +30,20 @@ def main():
     p.add_argument('--eval_episodes', type=int, default=50)
     p.add_argument('--eval_workers', type=int, default=25)
     p.add_argument('--seed', type=int, default=None, help='Evaluation seed (default: the run seed + 1)')
+    p.add_argument('--low_noise_scale', type=float, default=None, help='scale of the low-level flow noise (default: 1)')
+    p.add_argument('--low_mean_samples', type=int, default=None, help='execute the mean of K low-level samples')
+    p.add_argument('--tag', default=None, help='write eval_<tag>.json and skip the run if it exists')
     args = p.parse_args()
+    out_path = os.path.join(args.run_dir, f'eval_{args.tag}.json' if args.tag else f'eval_parallel_{args.eval_episodes}.json')
+    if args.tag and os.path.exists(out_path):
+        print('exists', out_path); return
 
     flags = json.load(open(os.path.join(args.run_dir, 'flags.json')))
     config = ml_collections.ConfigDict(flags['agent'])
+    if args.low_noise_scale is not None:
+        config['low_noise_scale'] = args.low_noise_scale
+    if args.low_mean_samples is not None:
+        config['low_mean_samples'] = args.low_mean_samples
     seed = flags.get('seed', 0) + 1 if args.seed is None else args.seed
     dataset = HGCDataset(Dataset.create(**get_dataset(flags['train_dataset'])), config)
     np.random.seed(0)
@@ -55,9 +67,10 @@ def main():
     out = {f'{task_infos[t - 1]["task_name"]}_success': per_task[t]['success'] for t in task_ids}
     out['overall_success'] = float(np.mean([per_task[t]['success'] for t in task_ids]))
     out.update(eval_episodes=args.eval_episodes, eval_workers=info['num_workers'], eval_time=round(info['eval_time'], 1),
-               wall_time=round(time.time() - t0, 1), seed=seed)
+               wall_time=round(time.time() - t0, 1), seed=seed, epoch=args.epoch, tag=args.tag,
+               low_noise_scale=args.low_noise_scale, low_mean_samples=args.low_mean_samples)
     print(json.dumps(out, indent=2))
-    with open(os.path.join(args.run_dir, f'eval_parallel_{args.eval_episodes}.json'), 'w') as f:
+    with open(out_path, 'w') as f:
         json.dump(out, f, indent=2)
 
 

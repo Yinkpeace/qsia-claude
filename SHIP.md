@@ -42,6 +42,7 @@ tail -f logs/ship.log
 | A' | the four antmaze sources again in the low-level regime: `experiments/ship/run_ladder_lowlevel.sh` (same groups, `lowlevel` in the run name; `WAIT_PID=<pid of run_ship.sh>` chains it behind the main run) | 80 | about 2.5 h |
 | A'' | the four antmaze sources in the mixed regime (two-batch joint: high-level losses on the target's 900k action-free split, BC on the source labels) plus its in-domain reference: `experiments/ship/run_ladder_mixed.sh` (`BLOCKS="ref ladder"`, groups `gate0_mixed` and `ladder_<source>`, `mixed` in the run name) | 100 | about 10 h at the joint rate with two evaluations per run |
 | A''' | synthetic action-noise sweep on cube/scene in-domain labels (sigma 0.1/0.2/0.4, 10k/100k, mask 0, 5 backbones, low-level regime): `experiments/ship/run_anoise.sh`, group `anoise`; separates action noise from state shift in the noisy-source result | 60 | about 3 h at 8 workers |
+| A'''' | low-level sampling-mode re-evaluation, no training: `experiments/ship/run_deteval.sh` (300 evaluations: 100 cube/scene checkpoints x stochastic / zero-noise / mean-of-16), waits on the chain's top launcher pid; collector `experiments/ship/collect_deteval.py` | 300 evals | about 5-7 h (CPU-bound) |
 | B | antmaze budget ladder in the joint regime, 5 budgets x 2 masks x 5 backbones + 1M ceiling | 55 | about 9 h at the measured joint rate |
 | C | H6 check: joint finetune on the 100k split, cube and scene, backbones 2–4, evaluated every 10k steps | 6 | 1 h |
 
