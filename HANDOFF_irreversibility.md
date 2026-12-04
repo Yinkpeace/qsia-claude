@@ -1,6 +1,6 @@
 # Handoff: "Intentions are irreversible currents": a new direction after QSIA-C (2026-12-01)
 
-Read this first if you are picking up the research. `HANDOFF.md` holds the previous direction (QSIA-C,
+Read this first if you are picking up the research. `HANDOFF_controllable_intentions.md` (formerly `HANDOFF.md`) holds the previous direction (QSIA-C,
 controllable intentions); it is closed, and this file says why and what replaces it. Status: **theory plus a literature
 search only. No code written and no experiment run for this direction yet.** The GPU is idle; all stage-2 jobs were killed
 on 2026-11-30 by the user's request.

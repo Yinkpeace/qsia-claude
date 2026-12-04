@@ -1,279 +1,219 @@
-# Handoff: QSIA follow-up (controllable intentions), stage 1
+# Handoff: QSIA label-provenance study
 
-> **2026-12-01: this direction is closed.** See `HANDOFF_irreversibility.md` for the new direction and the evidence summary.
+Last updated: 2026-12-05 02:00 KST. This is the briefing for whoever picks the work up, human or agent. It stands on its
+own; no chat transcript is needed. Earlier, closed directions are archived in `HANDOFF_controllable_intentions.md` and
+`HANDOFF_irreversibility.md`. The live plan is `PLAN_2026-12-03.md`.
 
-Last updated: 2026-11-29. This file is the briefing for whoever (human or agent) picks this work up.
-It is self-contained; the original chat transcript is not needed.
+---
 
-## 0. Update 2026-11-29: E0 outcome and the stage-2 redirection (read this first)
+## 1. Goal
 
-- **E0 result (seed 0+1, 48/60 jobs when written; strength sweep pending):** QSIA's intention does
-  **not** leak exogenous noise (`z_to_exo_innov` <= 0.04 under iid/markov; under actdriven
-  `z_to_exo_innov_exo` <= 0.02). Success drops only in places (cube under all noise; antmaze under
-  actdriven; scene under iid); under `markov` antmaze/scene are unaffected. Seed spread on `clean` is
-  up to 0.19. The state rep `psi` does carry noise (`psi_to_exo_t` 0.3-0.8 on cube/scene). **G1 fails
-  as stated** (no intention leakage). GCLAOM is ~0 success everywhere incl. clean (broken baseline).
-- **Why there is no leakage (structural):** z = intention(s_t, s_{t+k}) is trained only to predict
-  psi(s_{t+1}) (`agents/qsia.py: dynamics_loss`; next_observations = t+1). Under AR(1) noise the
-  subgoal noise e_{t+k} explains at most a fraction
-  `f(k) = rho^(2(k-1)) (1-rho^2) / (1-rho^(2k))` of the one-step innovation (0.009 at k=25,
-  0.060 at k=10, 0.30 at k=3, 1 at k=1; scale-invariant, so markov_s3 cannot create leakage).
-  Measured leakage is ordered like f(k). Flat latent-action models (z sees s_{t+1}) have f = 1.
-- **Where the damage is instead:** the high level (SARSA value/critic, subgoal flow) reads raw obs and
-  goals incl. the noise block; the flow must generate noise coordinates; the critic's argmax over 32
-  subgoal samples can select on them (`agents/qsia.py: sample_actions`).
-- **Stage 2 = both directions (user decision 2026-11-29), launcher `experiments/stage2.sh`:**
-  - `diag`: test-time interventions on E0 checkpoints (`exo/diagnose_high.py`): overwrite the noise
-    block of goal / sampled subgoals with e_t; plus critic sensitivity and argmax-flip rate.
-  - **A** = QSIA-C (`agents/qsia_c.py`): whole high level in c = phi(s); phi fitted by a multistep
-    inverse model on the labeled split (`main_ctrl.py`, AC-State style), frozen in action-free
-    pretraining, refined by the inverse loss only in finetuning. Thesis: labels identify what the
-    agent controls, and the planner reasons only about that.
-  - **B** = structural leakage result: QSIA with `subgoal_steps` K in {1, 3} (K=1 = flat LAM case) vs
-    the E0 default K; probes `z_to_exo_innov1` vs `bound_innov1` (added to `exo/probes.py`).
-- See section 11 for status, design details and open risks.
+QSIA is the hierarchical, action-free offline goal-conditioned RL method in this repo. It was accepted at TMLR and
+rejected at ICML for novelty. A large action-free pool trains a high-level planner and a latent intention
+z = intention_rep(s_t, s_t+k). A small labelled split then trains a flow decoder from z to actions.
 
-## 1. Status in one paragraph (as of 2026-11-28)
+The follow-up asks which action labels matter, not only how many. It is an ICML-targeted study of label **provenance**
+(where labels come from), **budget** (how many) and **placement** (which transitions), in four questions:
 
-QSIA ("Action-Free Learning for Data-Efficient Offline Goal-Conditioned RL") is submitted to TMLR.
-A literature review found the follow-up must move from "action-free = data-efficient" (now crowded,
-see LAPIS below) to **"a small action-labeled split is what makes it possible to separate the
-agent's controllable change from exogenous change"**. Before building the new method (QSIA-C), we
-run **stage 1 / experiment E0**: does the *current* QSIA intention absorb exogenous noise, and does
-success drop? The E0 pipeline is written, tested, and the **full 60-job run is in progress on the
-A100 server** (`MAX_JOBS=12`). Next: wait for `results_stage1_e0.tar.gz`, analyze against gate G1.
-
-## 2. Research context
-
-- **QSIA (this repo):** hierarchical offline GCRL on OGBench. High-level flow policy proposes subgoals,
-  filtered by a SHARSA-style SARSA critic (rejection sampling). Latent intention
-  `z = intention_rep(s, subgoal)` learned only through a latent forward-dynamics loss on action-free
-  data (`agents/qsia.py: dynamics_loss`). Low-level flow-BC decodes z to actions using the 2-10%
-  labeled split. Pipeline: `main_pretrain.py` (action-free split) -> `main_finetune.py` (labeled split).
-- **Closest concurrent work: LAPIS**, arXiv 2611.24482 (18 Nov 2026). Flat latent policy + TD-InfoNCE
-  critic, visual OGBench, 1-5% labels. Does not cite QSIA/LAOM/SHARSA. Its own tables show LAM+HIQL
-  beating it on AntMaze at 5% labels (supports QSIA's hierarchy). Should be cited as concurrent work
-  in the TMLR revision.
-- **Full literature review:** `reports/Controllable intentions literature review.md` (~5k words;
-  verification tags per claim). Notes per area: `research_notes/Controllable intentions literature review/`.
-  Riskiest overlaps to read in full before claiming novelty: Lee et al. 2605.20223 ("Why Latent
-  Actions Fail"), AD-JEPA 2608.06706, ALAM 2605.10819, CD-LAM 2607.09185, CausalWAM 2610.42096, CoCo.
-- **Theory angle:** Misra et al. 2403.13765 (video-only learning can be exponentially harder under
-  temporally correlated exogenous noise) -> labels are the identifying assumption. Theorem sketch
-  (adapting Zhang et al. 2607.22430, Lachapelle 2510.01337, Schur 2603.17577) is in the report.
-- **Terminology rules for the paper:** labeled split = "action-observed" (call it "interventional"
-  only under a stated backdoor assumption); "counterfactual" only for the swap with the exogenous
-  residual explicitly abducted; unobserved subgoals = "out-of-data", not counterfactual.
-
-## 3. Roadmap (condensed)
-
-| Phase | Content | Gate |
+| Question | Content | Status |
 |---|---|---|
-| P0 | Overlap reading; noisy-OGBench prototype; **E0 leakage diagnostic** (current) | **G1:** QSIA success drops under markov/actdriven noise AND its intention leaks noise. If QSIA is robust, rethink the motivation before building anything. |
-| P1 | Freeze OGBench-Exo-State suite (7 tasks); float label fractions (0.5%); baselines incl. VPT-style pseudo-labeling, LAPIS, Dual Goal Representations | suite frozen |
-| P2 | QSIA-C: additive `F_ctrl(psi(s),z) + F_exo(psi(s))` with centering; label head + multistep inverse trained jointly (needs a new mixed-batch `main_joint.py`); matched-pair swap loss; anti-leakage penalty; critic/subgoals on controllable block; E1 identifiability probes | **G2:** QSIA-C reduces leakage and improves success in >=4/7 tasks |
-| P3 | Theory: Prop 1 (necessity), Thm 2 (block identifiability), Cor 3 | **G3:** proof step 3 holds with oracle pairing |
-| P4 | OGBench-Exo-Visual; reproduce LAPIS protocol; E2 (noise), E3 (clean parity), E4 (label-efficiency curve) | main tables |
-| P5 | E5 realizability-gate validation (false accept/reject), E6 guidance vs filtering (DSP objection), E7 randomized-action labels (backdoor test), ablations A1-A10 | |
-| P6 | E8 scoped embodiment test (only if E1/E2 strong); writing | |
+| Q1 headroom | does label choice at a fixed budget move success? | answered: yes on manipulation, no on antmaze |
+| Q2 transfer | which label sources transfer and which fail? | in progress: strong negative result for noisy sources |
+| Q3 diagnosis | can failure be predicted before deployment from label density around deployed intentions? | not started |
+| Q4 acquisition | can a density-aware selection rule beat random at equal budget? | not started; licensed by Gate 0 |
 
-Target venue discussed: NeurIPS 2027 (deadline unverified).
+Gates are pre-registered in `PLAN_2026-12-03.md` §4.5. Gate 0 passed on cube and scene. Gate 1, a natural source pair
+with a transfer gap, now passes provisionally on manipulation (see §5). Gates 2 and 3 have not been tested.
 
-## 4. Stage 1 / E0 design
+## 2. Where things stand
 
-- **Tasks:** antmaze-large-navigate-v0, cube-double-play-v0, scene-play-v0 (state-based).
-- **Noise presets** (`exo/noise.py`), 16 extra dims appended to the observation:
-  - `clean`: no noise, identical to the paper's 90/10 split (control).
-  - `iid`: i.i.d. N(0,1).
-  - `markov`: AR(1), rho=0.95, stationary std 1 (the provably hard regime).
-  - `actdriven`: AR(1) driven by the agent's own action (c=0.8). **Caveat:** controllable but
-    task-irrelevant, NOT exogenous. Probes failure; not a target of the theory.
-  - antmaze only: `markov_s0.3`, `markov_s3` (strength), `markov_mix` (fixed random orthogonal
-    mixing of [obs, noise], so noise can't be removed by dropping coordinates).
-  - Eval goals get an independent noise sample, so only the true state determines success.
-- **Agents:** qsia, gclaom. **Seeds:** 0, 1. **Jobs:** 60 (each: pretrain 900k steps on action-free
-  split -> finetune 10k steps on 10% labeled split -> eval (15 episodes x 5 tasks, at steps 1/5000/10000)
-  -> probes). Order: clean and markov first.
-- **Probes** (`exo/probes.py`, linear ridge, test R^2, 50k labeled transitions, k = subgoal_steps):
-  - `z_to_action`: action info kept by the intention.
-  - `z_to_exo_innov`: part of e_{t+k} not predictable from e_t encoded in z (main leakage metric for
-    iid/markov).
-  - `z_to_exo_innov_exo`: innovation after also removing what the actions a_t..a_{t+k-1} explain.
-    **Use this one for `actdriven`** (z legitimately encodes the agent's own actions; the plain
-    innovation metric counts that as leakage). Added after the smoke test; see section 7 for whether
-    it is on the server.
-  - `inputs_to_exo_innov(_exo)`: ceiling from raw inputs; `leakage_ratio` = z / ceiling (iid/markov).
-  - `psi_to_exo_t`, `psi_to_state`: noise / true state in the state representation.
+**Running on this machine** (RTX 5090, conda env `qsia`, repo `/home/admin1/Documents/qsia-claude`). One detached
+launcher chain started 2026-12-04 and runs at 8 concurrent jobs with 12 CPU evaluation workers each. Every stage
+skips runs that already have `eval.csv`, so any stage can be relaunched safely.
 
-## 5. Code map
+| Order | Stage | Group(s) | Done at 02:00 | Expected end |
+|---|---|---|---|---|
+| 1 | synthetic action-noise sweep | `anoise` | 60 / 60 | finished 12-04 23:54 |
+| 2 | ship block B: antmaze joint budget ladder, in-domain | `gate0_joint` | 21 / 55 | ~06:00 |
+| 3 | ship block C: joint finetune on cube and scene, backbones 2-4 | `h6_joint` | 0 / 6 | ~06:45 |
+| 4 | low-level antmaze ladder, remainder (medium 11, giant 20) | `ladder_antmaze{medium,giant}navigatev0` | 9 / 40 | ~08:00 |
+| 5 | mixed antmaze ladder: in-domain reference and four sources | `gate0_mixed`, `ladder_antmaze*` | 3 / 100 | ~15:00 |
+| 6 | sampling-mode re-evaluation, no training | `eval_<mode>.json` in 100 run dirs | 0 / 300 | ~21:00 |
 
-New:
-- `exo/noise.py`: presets, `ExoProcess` (dataset generation + per-step dynamics), `ExoNoiseWrapper` (eval).
-- `exo/make_datasets.py`: downloads OGBench, adds noise, writes `{env}-exo_{preset}-{af,lab,val}.npz`
-  + `-meta.json` into `~/.ogbench/data`. Extra keys: `exo` (ground-truth noise), `true_obs` (mix only).
-  Split rule identical to `split_dataset.py`.
-- `exo/probes.py`: `run_probes(agent, dataset, subgoal_steps, obs_dim)`.
-- `exo/collect_results.py`: builds `results/<group>/summary.csv` + per-run CSV/JSON/logs (no checkpoints).
-- `experiments/stage1_e0.sh`: launcher (dataset build -> parallel job queue -> collect -> tarball).
-  Env vars: `SMOKE=1`, `MAX_JOBS`, `SEEDS`, `GROUP`, `PYTHON`, `WANDB_MODE`, `THREADS_PER_JOB`.
-  Resumable: jobs with `probes.json` are skipped; finished pretrain checkpoints are reused.
-- `exo/tests/test_exo.py`, `exo/tests/test_probe_act.py`: local checks (no agent training).
-  Usage: `python exo/tests/test_exo.py <repo_dir> <ogbench_data_dir>` (needs the antmaze-large
-  exo datasets built with presets clean markov actdriven markov_mix).
+Process tree: `run_anoise.sh` (pid 386744) owns `resume_all.sh`, which runs `run_ship.sh`, then
+`run_ladder_lowlevel.sh`, then `run_ladder_mixed.sh`. `run_deteval.sh` (pid 733073) waits for pid 386744 to exit.
 
-Modified (backward compatible; without the new flags behavior is unchanged):
-- `main_finetune.py`: `--exp_name`, `--exo_preset` (wraps eval env, loads noisy val set),
-  `--probe`, `--probe_samples` (writes `probes.json`).
-- `main_pretrain.py`: `--exp_name`.
-- `utils/log_utils.py`: honors `WANDB_MODE`; `_make_wandb_settings()` works with new wandb
-  versions (they removed `start_method`).
+Logs: `logs/anoise.log`, `logs/resume_all.log`, `logs/deteval.log`; per-run logs in `logs/<group>/`.
 
-Outputs: pretrain `exp/action-free-pretraining/<group>/<task>__<preset>__<agent>__sd<seed>/`,
-finetune `exp/offlinerl-finetune/<group>/<same name>/` (eval.csv, train.csv, probes.json, params),
-logs `logs/<group>/<name>.log`, results `results_<group>.tar.gz`.
+Status check:
 
-## 6. Server and how to run
+```bash
+cd /home/admin1/Documents/qsia-claude
+tail -n 5 logs/resume_all.log logs/deteval.log
+for g in gate0_joint h6_joint gate0_mixed ladder_antmazemediumnavigatev0 ladder_antmazegiantnavigatev0; do
+  echo "$g $(ls exp/offlinerl-finetune/$g/*/eval.csv 2>/dev/null | wc -l)"; done
+nvidia-smi --query-gpu=driver_version,utilization.gpu,memory.used --format=csv,noheader
+```
 
-- Server: A100, 128 cores, `admin1@10.133.25.77`, repo at `/home/admin1/Documents/qsia-c`,
-  conda env `qsia` (Python 3.10). No root. (A second machine `guest@a100-guest`, `~/yink/...`,
-  was also mentioned; it had no venv/uv. The runs happen on the admin1 machine.)
-- Copy a file to the server (from Windows PowerShell):
-  `scp "<local path>" admin1@10.133.25.77:/home/admin1/Documents/qsia-c/<subdir>/`
-- Run (inside tmux, env active, repo root): `SMOKE=1 bash experiments/stage1_e0.sh` (minutes),
-  then `MAX_JOBS=12 bash experiments/stage1_e0.sh`. Results: `results_stage1_e0.tar.gz`.
-- Parallelism guidance: GPU memory is the limit (each JAX process ~1-3 GB, unmeasured); the GPU
-  saturates around 12-20 jobs of this size. Check `nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv`
-  and `free -g` before raising `MAX_JOBS`.
+Waiting on the user: an explicit "go" to create the private GitHub remote. The command is
+`gh repo create qsia-claude --private --source=. --remote=origin --push`. The user also needs to run
+`sudo apt-mark hold $(dpkg -l | awk '/^ii.*nvidia/ {print $2}')` so unattended upgrades cannot replace the driver
+under a running queue.
 
-## 7. Current state (as of this handoff)
+## 3. Where to find things
 
-- Smoke test (`stage1_smoke`): **passed** on the server: 6/6 runs `done` through pretrain,
-  finetune, eval with the noise wrapper (obs 29 -> 45 dims), probes, collection.
-- **Full run `stage1_e0` is running** with `MAX_JOBS=12`.
-- Deployed on the server: all code incl. the wandb fix and `WANDB_MODE=disabled` default.
-- **Not yet deployed (as of last message):**
-  - `exo/probes.py` with `z_to_exo_innov_exo`. Safe to copy mid-run (each finetune is a new process
-    that imports it at start; all jobs were still pretraining). If not copied, recompute probes later
-    from the saved finetune checkpoints (`params_10000.pkl`): write a small script that rebuilds the
-    agent like `main_finetune.py`, calls `restore_agent`, then `run_probes`.
-  - `experiments/stage1_e0.sh` with per-job thread caps (`THREADS_PER_JOB`). Not needed at 12 jobs.
-    **Never replace the .sh while it is running** (bash reads scripts incrementally).
-- Waiting on from the user: GPU memory/utilization and RAM readings, time of the first `[done]`
-  (to estimate total runtime), then the results tarball.
+**Read first**
 
-## 8. Known issues and their fixes (history)
+| File | What is in it |
+|---|---|
+| `PLAN_2026-12-03.md` | the plan: questions, hypotheses H1-H6, case matrix, gates, phases |
+| `results/GATE0_2026-12-02.md` | Gate 0: 351 runs, regimes, budget and placement headroom |
+| `results/LADDER_2026-12-04.md` | everything since: joint confound, mixed regime, fresh-data ablation, low-level ladder, noisy-source ladder, action-noise sweep, offline sampling check |
+| `SHIP.md` | job blocks, measured wall-clocks, incident log and resume procedure (§4b) |
+| `SETUP.md` | how every tool and flag works; launcher reference |
 
-- New wandb rejects `wandb.Settings(start_method=...)` -> fixed in `utils/log_utils.py`.
-- Server's `~/.local` pandas is broken (missing pytz) and wandb imports it -> crashes; avoided by
-  `WANDB_MODE=disabled` (verified the save path is unchanged in disabled mode). Optional:
-  `pip install --user pytz` or `export PYTHONNOUSERSITE=1`.
-- `clean` preset crashed the eval wrapper on step (kind 'none') -> fixed in `ExoProcess.step`.
-- OGBench download on Windows fails with WinError 32 at the final rename (file lock); Linux is
-  unaffected. Locally: rename the `.tmp` file and rerun.
-- Local machine (Windows, Python 3.15) cannot install `dm-tree`/`labmaze` -> `distrax` unavailable,
-  so agent training cannot run locally; everything else in `exo/` was tested locally.
-- Smoke run logs contain one old traceback each (logs are appended across attempts); the final
-  attempt in each log is clean.
+**Result tables** (`results/`): `gate0*.csv` hold Gate 0. `ladder_<source>.csv` hold the provenance ladder, where the
+regime is in the run name. `anoise.csv` holds the noise sweep. `*_steps.csv` hold per-evaluation-step curves.
+`deteval.csv` will appear after stage 6. Rebuild any table with `python experiments/collect_results.py <group>` and
+`python experiments/collect_steps.py <group>`.
 
-## 9. How to analyze E0 when results arrive
+**Code**
 
-1. Extract the tarball; read `results/stage1_e0/summary.csv` (columns: task, preset, agent, seed,
-   status, success, succ/task*, probe/*). Check all 60 are `done`; inspect `runs/<name>/run.log`
-   for any that are not.
-2. Per task x agent: success under each preset vs `clean` (mean over seeds; only 2 seeds, so treat
-   small differences as noise).
-3. Leakage: `z_to_exo_innov` (iid, markov, markov_s*, markov_mix) and `z_to_exo_innov_exo`
-   (actdriven), against `inputs_to_exo_innov(_exo)` ceilings; `psi_to_exo_t` for the state rep.
-   Strength sweep on antmaze: does success fall / leakage rise with noise scale?
-4. **G1 passes** if success drops clearly under markov or actdriven relative to clean AND the
-   intention leakage is substantial. That becomes Figure 1 and P1/P2 proceed. If QSIA is robust
-   (little drop, little leakage), stop and rethink the motivation with the user before building QSIA-C.
-5. Also report wall-clock per job so the P1/P2 grids can be sized.
+| Path | Role |
+|---|---|
+| `agents/qsia.py` | agent: `high_level_loss`, `update` (joint), `update_low_actor` (low-level regime), `update_mixed` (two-batch joint), `sample_actions` with evaluation-only `low_noise_scale` / `low_mean_samples` |
+| `main_finetune.py` | finetune entry point: `--trainable_modules`, `--hl_dataset`, `--require_gpu`, `--eval_workers`; writes `frozen_check.json` |
+| `eval_checkpoint.py` | re-evaluate a saved checkpoint without training; `--tag`, sampling switches |
+| `make_label_mask.py` | label masks over a labelled pool: random, random_window, cluster_holdout, kcenter_z |
+| `experiments/gate0.sh` | generic grid launcher. Environment variables: `REGIME` (decoder, lowlevel, joint, mixed), `LAB`, `BUDGETS`, `MASKS`, `SEEDS`, `GROUP`, `TAG`, `HL`, `TRAINABLE` |
+| `experiments/ship/` | `run_ship.sh` (blocks A-C), `run_ladder_lowlevel.sh`, `run_ladder_mixed.sh`, `run_anoise.sh` with `make_anoise_pools.py`, `run_deteval.sh` with `collect_deteval.py`, `resume_all.sh`, `prepare_sources.py`, `sources.txt` |
+| `utils/parallel_eval.py` | process-parallel CPU evaluation |
 
-## 10. Next steps
+**Data and checkpoints**
 
-1. Analyze E0 (section 9) and report G1 to the user.
-2. If G1 passes: P1 (expand suite to 7 tasks, float label fractions in `exo/make_datasets.py` /
-   `split_dataset.py`, add pseudo-labeling baseline), then P2 (QSIA-C in a new `agents/qsia_c.py`
-   + `main_joint.py` for mixed action-free/labeled batches).
-3. In parallel: read the overlap papers in full (section 2) before any novelty claim; add LAPIS as
-   concurrent work to the TMLR revision.
+| Path | What is in it |
+|---|---|
+| `checkpoints/<env>__clean__qsia__sd{0..4}` | 15 pretrained backbones (antmaze-large-navigate, cube-double-play, scene-play), epoch 900000 |
+| `~/.ogbench/data/` | datasets. Per env: `<env>-900k.npz` is the action-free pretraining split and `<env>-100k.npz` the labelled pool. Masks are `<pool>-n<budget>-<mode>-m<seed>.npz` with a JSON sidecar. Cross-source pools are `<source>-100k.npz`. Noise rungs are `<env>-100k-anoise<sigma>-n<budget>-random-m0.npz` |
+| `exp/offlinerl-finetune/<group>/<run>/` | per run: `eval.csv`, `train.csv`, `flags.json`, `frozen_check.json`, `params_<step>.pkl` |
 
-## 11. Stage 2 (2026-11-29): implementation, status, risks
+Run names read `<env short>_<regime or tag>_n<budget>_<mask mode>_m<mask seed>_sd<backbone seed>`.
 
-New files (all CPU-smoke-tested end to end on 2026-11-29, tiny step counts):
-- `agents/qsia_c.py` (registered as `qsia_c` in `agents/__init__.py`). Config: `ctrl_dim` (32),
-  `ctrl_hidden_dims`, `ctrl_rep_path` (pkl from main_ctrl), `ctrl_inv_max_steps` J (default
-  2*subgoal_steps), `ctrl_finetune` (True), `ctrl_inv_coef`, `high_state_input` ('ctrl' | 'raw'
-  ablation). Has `intention(s, g_obs)` so probes evaluate z = intention_rep(s, phi(g)).
-  Pretraining stays action-free: the inverse loss is only added when `pretrain=False` (the af split
-  still stores actions; they are not used).
-- `main_ctrl.py`: stage 0, fits phi + inverse head on `-lab.npz`, logs val inverse loss on `-val.npz`,
-  writes `ctrl_rep.pkl`, `ctrl_train.csv`, `ctrl_probes.json`.
-- `exo/diagnose_high.py`, `exo/collect_diag.py`: the `diag` part (handles markov_mix by unmixing with M).
-- `experiments/stage2.sh`: `PARTS="diag A B"`, `SMOKE=1`, `MAX_JOBS`, `SEEDS`, `CTRL_STEPS`.
-  Groups `stage2_diag`, `stage2_a`, `stage2_b`; names `<task>__<preset>__{qsia_c|qsia-k<K>}__sd<seed>`.
-  Order: all diag (24 runs, ~10-20 min each), then per seed A (14) and B (18). 64 training jobs total
-  ~ 5.5 rounds of ~5.25 h at 12 parallel ~ 28-30 h.
+## 4. What changed in this phase (2026-12-02 to 12-05)
 
-Modified: `exo/probes.py` (intention via `agent.intention` if present; `z_to_exo_innov1`,
-`inputs_to_exo_innov1`, `rho_hat`, `bound_innov1`; `ctrl_to_{state,action,exo_t}`; `ridge_r2` now skips
-near-constant target dims). The repo is not under git on the server; the pre-stage-2 probes.py is
-only kept in a temporary scratch dir, so copy it from the Windows machine if it is ever needed.
+Commits run from `dc07b03` to `b6ee5a0` on branch `main`. There is no remote yet.
 
-Known issues / risks:
-- **E0 `psi_to_state` is unreliable on cube/scene**: one near-constant joint dim gave R^2 ~ -27 and
-  dragged the mean down (fixed in `ridge_r2` after E0 ran). Ignore E0 psi_to_state for cube/scene.
-- **phi overfits by memorizing noise without early stopping:** with ~100 labeled trajectories the
-  inverse model's val loss bottoms at 8-12k steps, then rises while the noise becomes decodable from
-  phi (cube markov, 20k steps: nonlinear exo R^2 0.29-0.56). `main_ctrl.py` now keeps the best-val
-  params (`best_step` in ctrl_probes.json). This is itself a finding worth reporting for A: with few
-  labels, exogenous noise is a memorization key for inverse models.
-- **phi under-represents objects (main risk for A).** Early-stopped, markov, linear R^2:
-  ctrl_dim 32: state 0.53 / 0.51 / 0.73 (cube / scene / antmaze), noise 0.08 / 0.03 / 0.01;
-  ctrl_dim 64: state 0.63 / 0.62 / 0.83, noise 0.27 / 0.15 / 0.07. Default is 32. Cube pose is the
-  weak part (arm ~0.9). If QSIA-C loses success on `clean` cube, this is the first suspect; the
-  `ctrl_dim=64` and `high_state_input=raw` ablations are the next things to run.
-- GCLAOM ~0 success even on clean: not a usable baseline until fixed.
-- The server GPU is an RTX 5090 (32 GB), not an A100; 12 parallel jobs use ~12 GB at 100% util.
+1. **Mixed regime.** `update_mixed(hl_batch, ll_batch)` applies the high-level losses to the target's action-free data
+   and BC to the labelled file. It is exposed as `--hl_dataset` and `REGIME=mixed`. `total_loss` was refactored into
+   `high_level_loss` plus BC; the refactor is verified bit-identical.
+2. **GPU guard.** `--require_gpu`, on by default in `gate0.sh`, exits at once if JAX falls back to the CPU.
+3. **Ladder launchers.** The antmaze ladder now runs in the low-level and mixed regimes, and `resume_all.sh` replays
+   the whole queue.
+4. **Synthetic action-noise rungs and sweep.** These are in-domain masks with clip(a + N(0, sigma^2)) actions.
+5. **Sampling switches.** `low_noise_scale` and `low_mean_samples` are evaluation-only. Their defaults take
+   Python-level branches, so the traced graph is unchanged; actions were verified bit-identical on two checkpoints.
+6. **Re-evaluation tool.** `eval_checkpoint.py` gained `--tag` and the sampling switches; `run_deteval.sh` uses it.
+7. **Documents.** The ladder note, SHIP.md and SETUP.md were updated, and both copies of the plan carry the fresh-data
+   correction.
 
-### 11.1 First stage-2 launch failed (2026-11-29 02:27-04:38), relaunched 20:17
-- Cause: GPU OOM from 12 concurrent `diagnose_high` processes (each holds several GB in its offline
-  analysis); afterwards new processes could not create a CUDA context ("no supported devices found"),
-  so the queue failed in seconds. 9/88 finished. Separately the server rebooted at 20:06 (kernel
-  6.8.0-147 -> 151; no apt upgrade logged on 11-29, cause unknown).
-- Fix in `experiments/stage2.sh`: diag runs at `DIAG_JOBS` (4) with `XLA_PYTHON_CLIENT_ALLOCATOR=platform`
-  and finishes before training starts; every launch waits for `MIN_FREE_MB` (4000) free GPU memory.
-  Old launcher log: `logs/stage2_launcher_attempt1.log`. Relaunched in tmux `s2` with MAX_JOBS=12.
-- Preliminary (6 diag, 3 B runs; do not over-read):
-  - diag: overwriting goal/subgoal noise gives no consistent success recovery (+-0.12, within noise).
-    Under markov the critic's sensitivity to noise coords is 0.15-0.34 of that to state coords
-    (iid 0.04-0.06) and its argmax flips 62-68% (iid ~33%, so many near-ties): noise changes which
-    subgoal is picked but not visibly success. A's premise is NOT yet supported.
-  - B: at K=1 (bound 1) measured one-step leakage is still small (cube markov 0.07 vs ~0.04 at K=10;
-    antmaze iid ~0, where psi drops the noise, psi_to_exo_t 0.004). The bound is loose: the real
-    incentive also scales with how much noise psi keeps and with the innovation share (1-rho^2 ~ 0.1
-    for markov). K=1 success collapses (0.01-0.08), as expected.
+## 5. What works, what fails, and why
 
-### 11.2 2026-11-30: A seed-1 stopped, QSIA-C debug ablations
-- Seed-0 results: QSIA-C fails even on clean (success antmaze 0.08 / cube 0.00 / scene 0.03 vs QSIA E0 0.44 / 0.17 / 0.31),
-  although phi itself is clean (phi->e_t R^2 <= 0.06 on markov/iid; 0.7 on actdriven, as expected). Antmaze clean peaked at 0.15 at
-  finetune step 5k, then fell. So A's failure is architectural, not noise. Diagnostic (24/24): no test-time recovery.
-  B (seed 0): leakage follows the bound on cube/scene (cube iid K=1: 0.46, K=3: 0.01; cube markov K=3: 0.27), none on antmaze.
-- At 14:20 the stage2.sh launcher (PID 21667) and the 6 running A seed-1 jobs were killed by request. Partial A seed-1 dirs
-  (exp/ctrl/stage2_a/*sd1, exp/action-free-pretraining/stage2_a/*sd1) are unused leftovers.
-- experiments/stage2_rest.sh (tmux s2rest, log logs/stage2_rest_launcher.log): group stage2_a_debug on clean, sd0, full length,
-  antmaze + cube, one change each: qsia_c-raw (high_state_input=raw), qsia_c-d64 (ctrl_dim=64), qsia_c-frz (ctrl_finetune=False);
-  then the 17 remaining B seed-1 jobs. The 6 B seed-0 jobs started by stage2.sh keep running (orphaned, counted via EXT_PIDS).
-  At the end it collects stage2_a, stage2_a_debug, stage2_b, stage2_diag into results_*.tar.gz (the existing tarballs are from
-  the failed Nov 29 launch).
+**Findings that hold** (five backbones unless noted)
 
-### 11.3 2026-11-30 23:30: debug ablations done, viability assessment
-- QSIA-C clean, final success (curve at 5k/10k): antmaze raw 0.19/0.23, d64 0.13/0.16, frz 0.12/0.12 (base QSIA-C 0.15/0.08,
-  QSIA 0.44); cube all three 0.00 (QSIA 0.17). No single fix rescues A; raw state helps antmaze partly, nothing helps cube.
-  Remaining suspect: the intention/low level conditioned on c(subgoal), which keeps only ~0.5 of cube's state.
-- B seed 1 replicates the leakage pattern on cube (markov K=3: 0.27 -> 0.31; K=1: 0.04/0.07); scene markov K=3 does not
-  (0.16 vs 0.03). Success at K=1/3 is near 0 even on clean, so B gives no success evidence.
-- Recommendation given to user: stop direction A; do not pursue the controllable-intentions paper as planned; fold E0 + bound +
-  B probes into the QSIA revision as a robustness analysis. The 11 B seed-1 jobs already running were left to finish.
-- 2026-11-30 23:30: all stage-2 jobs and tmux sessions killed by request (B seed-1: 6/17 done, the rest partial). GPU idle. Next: rethink the QSIA extension.
+- **Labels act on the representation.** A decoder on a frozen backbone floors at 0.05 on cube and scene, even with 1M
+  labels. Unfreezing `intention_rep` and `state_rep`, the low-level regime, reaches 0.17-0.31. Use the low-level
+  regime for manipulation.
+- **Budget matters on manipulation and not on antmaze.** From 1 % to 10 % of labels: scene +5.9 points, cube +4.1,
+  antmaze -2.2. Antmaze sits at about 0.36-0.39 in the low-level regime at every budget from 5k to 100k labels.
+- **Placement matters, and coverage-greedy placement is the worst.** k-center in z is 4.5-22 points below random at
+  1 %, because the z-space is heavy-tailed and k-center labels outliers. Density, not coverage, is the right objective.
+- **On antmaze the in-domain joint gain is a fresh-data effect.** Joint finetuning reaches 0.51-0.54, but the gain
+  comes from the high level seeing the held-out 100k transitions, not from co-training with BC. The high level scores
+  0.38 on the 900k pretraining split, 0.43 on the full file and 0.47 on the held-out split. That is one backbone, but
+  monotone. The labelled split therefore carries two separate budgets, labels and fresh action-free data.
+- **Provenance dominates budget.** These are low-level-regime scores, five backbones, two masks:
+
+| Labels from | 10k | 100k | In-domain 10k / 100k |
+|---|---:|---:|---:|
+| antmaze large-stitch | 0.35 | 0.35 | 0.38 / 0.36 |
+| antmaze medium-navigate (9 of 20 runs) | 0.40 | 0.35 | 0.38 / 0.36 |
+| antmaze large-explore | 0.19 | 0.11 | 0.38 / 0.36 |
+| cube-double-noisy | 0.035 | 0.026 | 0.124 / 0.166 |
+| scene-noisy | 0.045 | 0.080 | 0.249 / 0.308 |
+
+  On cube and scene every noisy-label run falls below every in-domain run. Ten times more noisy or explore labels buy
+  nothing or hurt. This is the Gate 1 transfer gap. It is provisional because the matched-density condition in the
+  gate needs the coverage probe, which is not built yet.
+- **The decoder is very sensitive to action-label noise.** These are in-domain states with synthetic noise added to
+  the actions:
+
+| Labels | cube 10k | cube 100k | scene 10k | scene 100k |
+|---|---:|---:|---:|---:|
+| clean | 0.123 | 0.154 | 0.259 | 0.303 |
+| sigma 0.1 | 0.071 | 0.103 | 0.141 | 0.218 |
+| sigma 0.2 | 0.020 | 0.022 | 0.065 | 0.040 |
+| sigma 0.4 | 0.002 | 0.001 | 0.006 | 0.006 |
+| real noisy source | 0.040 | 0.026 | 0.053 | 0.079 |
+
+  The response is monotone, and the real noisy source lands at about sigma 0.2. Budget helps at sigma 0.1 but not at
+  sigma 0.2 or above, which is a budget-by-quality interaction.
+- **Why noise is not averaged away.** This was checked offline on cube at 100k labels, backbone 0. The flow decoder is
+  nearly deterministic: the starting noise moves the action by only 0.02-0.04. It learns the label noise as a
+  deterministic function of z and carries it to held-out clean states, where error grows with sigma and the predicted
+  arm actions come out about a fifth too large at sigma 0.4. Each z is almost unique to its transition, so there are
+  no repeated contexts to average over. Fixes therefore belong in training, not in the sampler.
+
+**What failed, and why**
+
+- **Single-batch joint finetuning on cross-source labels is a confound, not a result.** `main_finetune.py` replaces the
+  whole training set with `--train_dataset`, so the high level retrains on the source data. Explore and medium labels
+  then score 0.00 and giant 0.02. The joint rows in `ladder_antmaze*.csv` are kept only as a record. Use the
+  low-level or mixed regime for any cross-source comparison.
+- **The sampling hypothesis is refuted offline.** The idea was that deterministic or averaged sampling would rescue
+  noisy decoders; the offline check above says it will not. Stage 6 will give the online number, and a null is
+  expected.
+- **Gripper error in the noisy source.** It is not explained by matched action noise. The noisy-source decoder's
+  gripper error is three times that of sigma 0.4, while its arm error sits between sigma 0.2 and 0.4. Something
+  gripper-specific in the noisy data, behaviour or state shift, adds harm. The noise-versus-state attribution is
+  therefore settled for the arm only.
+- **Antmaze is at a ceiling in the low-level regime.** "Matches in-domain" there, as with stitch and medium, is a weak
+  test of positive transfer. Manipulation has no clean related-source rung yet.
+
+**Operational failures, so they are not repeated**
+
+- **Editing a running launcher kills it.** Bash reads scripts by byte offset, so editing `gate0.sh` mid-run crashed
+  `run_ship.sh` on 12-04 and cost about 12 h. Never edit any `.sh` while an instance runs. Write a new file instead.
+- **Unattended NVIDIA upgrades break CUDA for new processes.** JAX then silently falls back to the CPU at 8 it/s. The
+  guard is `--require_gpu`; the fix is a reboot; prevention is the `apt-mark hold` command in §2.
+- **A `pgrep -f` pattern matches the shell that quotes it.** An idle check waited 4 h on an idle machine because of
+  this, and a pid lookup returned the wrong process. Bracket a character (`main_finetune[.]py`), anchor to the full
+  command line (`'^bash experiments/ship/run_x[.]sh$'`), and confirm with `ps` that jobs started within a minute.
+- **Launch long jobs detached**, with `setsid nohup bash <launcher> > logs/<name>.log 2>&1 < /dev/null &`.
+
+## 6. Next steps
+
+**When the queue ends**
+
+1. Collect `gate0_joint`, `h6_joint`, `gate0_mixed` and the four `ladder_antmaze*` groups, then run
+   `python experiments/ship/collect_deteval.py`.
+2. Read block B (expected flat, like every antmaze budget curve) and block C (whether joint finetuning still loses to
+   the low-level regime on cube and scene across five backbones).
+3. Read the mixed ladder against its in-domain reference of about 0.38, not 0.5.
+4. Add the results to `results/LADDER_2026-12-04.md`, or start a new dated note, and update the Gate 1 status.
+
+**Highest-value new experiments, in order**
+
+1. **Training-side noise fix.** Retrain the sigma 0.2 rung with labels smoothed across z-neighbours or over time,
+   about 20 runs on cube and scene. If success recovers, that is a method contribution and not only a diagnosis.
+2. **Gripper attribution.** Run synthetic noise on the arm dimensions only and on the gripper only, at sigma 0.2,
+   about 20 runs. This separates where the noisy source's extra damage comes from.
+3. **Coverage probe and Gate 2.** Build `probe_coverage.py` (`dens_z`, `cov_z`, `cov_deploy`; PLAN §3) and test it on
+   the existing Gate 0 masks and ladder runs. No new training is needed. `dens_z` must rank k-center below random.
+4. **Positive-transfer rung on manipulation.** Project cube-single labels to cube-double (PLAN Phase 2, item 1).
+5. **Acquisition pilot**, Phase 3, 20-30 runs. At 1 % on cube and scene, compare random against stratified,
+   typicality-first and tail-trimmed k-center.
+
+Still unimplemented from the plan: the subgoal-reaching rate in evaluation, the alias-synthetic and grasp-subsample
+masks for cases C and D, the state-conditioned decoder (H5), the flat-in-z baseline, the babbling collector, and the
+antmaze attribution regimes (`REGIME=mixed TRAINABLE=...`). The high-level fresh-data curve (mixed with 10k-100k
+held-out transitions, about 40 runs) is proposed but not queued.
