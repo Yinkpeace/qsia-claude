@@ -27,7 +27,8 @@ echo "$(date '+%F %T') anoise: envs=$ENVS sigmas=$SIGMAS workers=$WORKERS eval_w
 python experiments/ship/make_anoise_pools.py --envs "$ENVS" --sigmas "$SIGMAS" --budgets "10000 100000" --masks 0
 
 if [ "$WAIT_FOR_IDLE" = "1" ]; then
-  while pgrep -f 'main_finetune.py --env' > /dev/null; do sleep 60; done
+  # bracket trick: the pattern must not match the command line of a shell that quotes this script's text
+  while pgrep -f 'python main_finetune[.]py --env' > /dev/null; do sleep 60; done
   echo "$(date '+%F %T') anoise: machine idle, starting"
 fi
 
