@@ -189,6 +189,10 @@ python check_frozen.py --restore_path checkpoints/antmaze-large-navigate-v0__cle
 - `experiments/run_gate0_lowlevel.sh`: the Gate 0 grid in the lowlevel regime (50k steps, seeds 0–4, two masks).
 - `experiments/ship/run_ladder_lowlevel.sh`, `experiments/ship/run_ladder_mixed.sh`: the antmaze provenance ladder in the
   low-level and mixed regimes (the single-batch joint ladder of `run_ship.sh` is confounded, `results/LADDER_2026-12-04.md`).
+- `experiments/ship/make_anoise_pools.py`, `experiments/ship/run_anoise.sh`: synthetic action-noise rungs
+  (`<env>-100k-anoise<sigma>-n<budget>-random-m0.npz`, in-domain mask with clip(a + N(0, sigma^2)) actions) and the
+  sweep launcher (group `anoise`, run names `<short>_lowlevel_anoise<sigma>_n<budget>_random_m0_sd<seed>`; `THEN=`
+  chains another launcher afterwards, `WAIT_FOR_IDLE=1` waits for running finetunes first, `WORKERS` default 8).
 - `experiments/collect_steps.py <group>`: success at every evaluation step for every run of a group.
 - Never edit `gate0.sh` or any launcher while an instance is running (bash reads by byte offset; see SHIP.md §4b).
   `--require_gpu` (default True in gate0.sh) makes a run exit when JAX has no GPU backend instead of training on the CPU.

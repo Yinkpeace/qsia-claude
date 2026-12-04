@@ -41,6 +41,7 @@ tail -f logs/ship.log
 | A | provenance ladder at matched budget: `antmaze-large-{stitch,explore}`, `antmaze-{medium,giant}-navigate` labels for the antmaze-large backbone (joint regime; **confounded, see below**), `cube-double-noisy` and `scene-noisy` labels for the cube/scene backbones (low-level regime); 10k and 100k labels, 2 masks, 5 backbones | 120 | measured 12-13 h: 3 h 05-3 h 25 per antmaze source, evaluation of failing antmaze policies dominates |
 | A' | the four antmaze sources again in the low-level regime: `experiments/ship/run_ladder_lowlevel.sh` (same groups, `lowlevel` in the run name; `WAIT_PID=<pid of run_ship.sh>` chains it behind the main run) | 80 | about 2.5 h |
 | A'' | the four antmaze sources in the mixed regime (two-batch joint: high-level losses on the target's 900k action-free split, BC on the source labels) plus its in-domain reference: `experiments/ship/run_ladder_mixed.sh` (`BLOCKS="ref ladder"`, groups `gate0_mixed` and `ladder_<source>`, `mixed` in the run name) | 100 | about 10 h at the joint rate with two evaluations per run |
+| A''' | synthetic action-noise sweep on cube/scene in-domain labels (sigma 0.1/0.2/0.4, 10k/100k, mask 0, 5 backbones, low-level regime): `experiments/ship/run_anoise.sh`, group `anoise`; separates action noise from state shift in the noisy-source result | 60 | about 3 h at 8 workers |
 | B | antmaze budget ladder in the joint regime, 5 budgets x 2 masks x 5 backbones + 1M ceiling | 55 | about 9 h at the measured joint rate |
 | C | H6 check: joint finetune on the 100k split, cube and scene, backbones 2–4, evaluated every 10k steps | 6 | 1 h |
 
@@ -81,6 +82,15 @@ rsync -av user@server:qsia-claude/results/ ./results/
 - Every run now passes `--require_gpu=True` (`REQUIRE_GPU=0` to allow CPU), so a broken GPU fails fast instead of burning cores.
 - **Resume everything in order** once `nvidia-smi` works: `nohup bash experiments/ship/resume_all.sh > logs/resume_all.log 2>&1 &`
   (ship package, then low-level ladder, then mixed ladder; finished runs are skipped). About 22 h at 4 concurrent.
+
+### Queue change 2026-12-04 16:21 (5090 box)
+Block A finished 15:30; the first noisy-source numbers (cube 0.03, scene 0.05-0.08 vs 0.12-0.31 in-domain) made the
+action-noise sweep the most informative next block, so the chain was stopped after 7 block B runs (launchers killed,
+in-flight runs left to finish) and relaunched as `nohup bash experiments/ship/run_anoise.sh > logs/anoise.log 2>&1 &`,
+which waits for the machine to go idle, runs the sweep, then runs `resume_all.sh` (B remainder, C, low-level ladder,
+mixed ladder; its output keeps going to `logs/resume_all.log`).  Both run with `WORKERS=8 EVAL_WORKERS=12`: with four
+workers the GPU idled at 0-15 % whenever runs were in their CPU-only evaluations (load 34 of 128 threads, 26 of 125 GB
+RAM, 4 of 32 GB GPU memory), so eight concurrent runs fit.
 
 ## 5. What stays here and why (dependencies)
 
