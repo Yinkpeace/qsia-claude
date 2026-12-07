@@ -21,6 +21,8 @@ from utils.evaluation import evaluate
 from utils.flax_utils import param_drift, restore_agent, save_agent, set_trainable_modules
 from utils.log_utils import CsvLogger, get_exp_name, get_flag_dict, get_wandb_video, setup_wandb
 from utils.parallel_eval import evaluate_parallel
+from utils.protocol import (HeldOutLoss, holdout_by_trajectory, host_modules, is_val_step, load_modules,
+                            low_actor_val_batch, module_keys, save_modules)
 
 FLAGS = flags.FLAGS
 
@@ -67,6 +69,19 @@ flags.DEFINE_string('exo_preset', None, 'OGBench-Exo noise preset (see exo/noise
                     'loads the matching noisy validation set.')
 flags.DEFINE_bool('probe', False, 'Run linear leakage probes on the labeled split after training (probes.json).')
 flags.DEFINE_integer('probe_samples', 50000, 'Number of transitions used by the probes.')
+flags.DEFINE_float('val_frac', 0.0, 'Protocol W1 (PLAN_2026-12-07 §3, utils/protocol.py). > 0: hold out this fraction of the '
+                   'labelled transitions of the training label file, by whole trajectories, as the selection set (it counts '
+                   'inside the label budget); compute the low-level flow loss on it every 50 steps to 1k, 250 to 5k, 500 to '
+                   '20k and 2,500 after (val.csv); keep best.pkl (lowest held-out loss) and final.pkl with the trainable modules '
+                   'only; write run_meta.json with the selected step before the selected checkpoint is evaluated '
+                   '(eval_selected.csv). The env val split is never used for selection. 0 = legacy behaviour.')
+flags.DEFINE_integer('val_seed', 0, 'Seed of the trajectory hold-out. Independent of --seed, so a label file always gets '
+                     'the same split for every method and backbone.')
+flags.DEFINE_integer('val_draws', 4, 'Flow-noise draws per held-out transition (the same draws at every validation).')
+flags.DEFINE_string('eval_steps', None, 'Comma-separated training steps for closed-loop evaluation, e.g. '
+                    '"1000,2000,3000,5000,10000,25000,50000" (S0). Replaces --eval_interval and --eval_at_start.')
+flags.DEFINE_bool('eval_selected', True, 'With --val_frac > 0: evaluate the selected checkpoint after training '
+                  '(eval_selected.csv). A step that was already evaluated is reused, not run again.')
 
 config_flags.DEFINE_config_file('agent', 'agents/qsia.py', lock_config=False)
 
@@ -122,6 +137,14 @@ def main(_):
         'HGCDataset': HGCDataset,
     }
     dataset_class = dataset_class_dict[config['dataset_class']]
+    holdout_info, val_idxs = None, None
+    if FLAGS.val_frac > 0:
+        if config['agent_name'] != 'qsia':
+            raise NotImplementedError('--val_frac: the held-out selection loss is implemented for agents/qsia.py only')
+        fields = dict(train_dataset)
+        fields['valids'], val_idxs, holdout_info = holdout_by_trajectory(fields, FLAGS.val_frac, FLAGS.val_seed)
+        train_dataset = fields
+        print('Held-out selection split:', json.dumps({k: v for k, v in holdout_info.items() if k != 'val_trajectories'}))
     train_dataset = dataset_class(Dataset.create(**train_dataset), config)
     val_dataset = dataset_class(Dataset.create(**val_dataset), config)
     if hl_dataset is not None:
@@ -149,9 +172,93 @@ def main(_):
         print(f'Trainable modules: {trainable_modules}; all other modules receive zero updates '
               f'(low_actor_stop_grad={agent.config.get("low_actor_stop_grad", True)})')
 
+    # Protocol W1: held-out selection loss, checkpointed modules and the evaluation schedule.
+    heldout = None
+    if FLAGS.val_frac > 0:
+        heldout = HeldOutLoss(agent, low_actor_val_batch(train_dataset, val_idxs, config), draws=FLAGS.val_draws,
+                              seed=FLAGS.val_seed)
+        ckpt_keys = module_keys(agent.network.params, trainable_modules)
+        val_logger = CsvLogger(os.path.join(FLAGS.save_dir, 'val.csv'))
+        best = dict(step=None, loss=np.inf, modules=None)
+        val_curve = []
+        print(f'Held-out selection loss: {heldout.n} transitions x {FLAGS.val_draws} draws; checkpointed modules {ckpt_keys}')
+    eval_steps = None
+    if FLAGS.eval_steps:
+        eval_steps = sorted({int(s) for s in FLAGS.eval_steps.split(',') if s.strip()})
+        if not all(1 <= s <= FLAGS.offline_steps for s in eval_steps):
+            raise ValueError(f'--eval_steps must lie in [1, offline_steps]: {eval_steps}')
+
+    def is_eval_step(i):
+        if config.get('pretrain'):
+            return False
+        if eval_steps is not None:
+            return i in eval_steps
+        return FLAGS.eval_interval != 0 and ((i == 1 and FLAGS.eval_at_start) or i % FLAGS.eval_interval == 0)
+
+    def closed_loop_eval(eval_src):
+        """Closed-loop evaluation of `eval_src` on every task; returns the metrics dict (with a video if requested)."""
+        eval_start = time.time()
+        renders = []
+        eval_metrics = {}
+        overall_metrics = defaultdict(list)
+        task_infos = env.unwrapped.task_infos if hasattr(env.unwrapped, 'task_infos') else env.task_infos
+        num_tasks = len(task_infos)
+        task_results = []  # (task_name, eval_info, renders)
+        if FLAGS.eval_workers > 0 and FLAGS.video_episodes == 0:
+            per_task, par_info = evaluate_parallel(
+                agent=eval_src, config=config, env_name=FLAGS.env_name, task_ids=list(range(1, num_tasks + 1)),
+                num_eval_episodes=FLAGS.eval_episodes, num_workers=FLAGS.eval_workers, seed=FLAGS.seed,
+                eval_temperature=FLAGS.eval_temperature, eval_gaussian=FLAGS.eval_gaussian,
+                action_dim=example_batch['actions'].shape[-1], example_batch=example_batch,
+                exo_preset=FLAGS.exo_preset, frame_stack=config.get('frame_stack'), payload_dir=FLAGS.save_dir,
+            )
+            for task_id in range(1, num_tasks + 1):
+                task_results.append((task_infos[task_id - 1]['task_name'], per_task[task_id], []))
+            eval_metrics['time/eval_workers'] = par_info['num_workers']
+        else:
+            if FLAGS.eval_workers > 0:
+                print('eval_workers > 0 with video_episodes > 0: falling back to sequential evaluation')
+            eval_agent = jax.device_put(eval_src, device=jax.devices('cpu')[0])
+            for task_id in tqdm.trange(1, num_tasks + 1):
+                task_name = task_infos[task_id - 1]['task_name']
+                eval_info, trajs, cur_renders = evaluate(
+                    agent=eval_agent,
+                    env=env,
+                    env_name=FLAGS.env_name,
+                    goal_conditioned=True,
+                    task_id=task_id,
+                    config=config,
+                    num_eval_episodes=FLAGS.eval_episodes,
+                    num_video_episodes=FLAGS.video_episodes,
+                    video_frame_skip=FLAGS.video_frame_skip,
+                    eval_temperature=FLAGS.eval_temperature,
+                    eval_gaussian=FLAGS.eval_gaussian,
+                    action_dim=example_batch['actions'].shape[-1],
+                )
+                task_results.append((task_name, eval_info, cur_renders))
+        for task_name, eval_info, cur_renders in task_results:
+            renders.extend(cur_renders)
+            metric_names = ['success']
+            eval_metrics.update(
+                {f'evaluation/{task_name}_{k}': v for k, v in eval_info.items() if k in metric_names}
+            )
+            for k, v in eval_info.items():
+                if k in metric_names:
+                    overall_metrics[k].append(v)
+        for k, v in overall_metrics.items():
+            eval_metrics[f'evaluation/overall_{k}'] = np.mean(v)
+        eval_metrics['time/eval_time'] = time.time() - eval_start
+        eval_metrics['evaluation/episodes_per_task'] = FLAGS.eval_episodes
+
+        if FLAGS.video_episodes > 0:
+            video = get_wandb_video(renders=renders, n_cols=5)
+            eval_metrics['video'] = video
+        return eval_metrics
+
     # Train agent.
     train_logger = CsvLogger(os.path.join(FLAGS.save_dir, 'train.csv'))
     eval_logger = CsvLogger(os.path.join(FLAGS.save_dir, 'eval.csv'))
+    evaluated = {}  # step -> scalar eval metrics
     first_time = time.time()
     last_time = time.time()
 
@@ -181,66 +288,20 @@ def main(_):
             wandb.log(train_metrics, step=i)
             train_logger.log(train_metrics, step=i)
 
+        # Protocol W1: dense validation on the held-out source labels; keep the best checkpoint.
+        if heldout is not None and is_val_step(i, FLAGS.offline_steps):
+            loss = heldout(agent.network.params)
+            val_curve.append((i, loss))
+            if loss < best['loss']:
+                best.update(step=i, loss=loss, modules=host_modules(agent, ckpt_keys))
+                save_modules(best['modules'], os.path.join(FLAGS.save_dir, 'best.pkl'), i, dict(heldout_loss=loss))
+            val_logger.log({'heldout/low_actor_loss': loss, 'heldout/best_loss': best['loss'],
+                            'heldout/best_step': best['step']}, step=i)
+
         # Evaluate agent.
-        if (FLAGS.eval_interval != 0 and ((i == 1 and FLAGS.eval_at_start) or i % FLAGS.eval_interval == 0)
-                and not config.get('pretrain')):
-            eval_start = time.time()
-            renders = []
-            eval_metrics = {}
-            overall_metrics = defaultdict(list)
-            task_infos = env.unwrapped.task_infos if hasattr(env.unwrapped, 'task_infos') else env.task_infos
-            num_tasks = len(task_infos)
-            task_results = []  # (task_name, eval_info, renders)
-            if FLAGS.eval_workers > 0 and FLAGS.video_episodes == 0:
-                per_task, par_info = evaluate_parallel(
-                    agent=agent, config=config, env_name=FLAGS.env_name, task_ids=list(range(1, num_tasks + 1)),
-                    num_eval_episodes=FLAGS.eval_episodes, num_workers=FLAGS.eval_workers, seed=FLAGS.seed,
-                    eval_temperature=FLAGS.eval_temperature, eval_gaussian=FLAGS.eval_gaussian,
-                    action_dim=example_batch['actions'].shape[-1], example_batch=example_batch,
-                    exo_preset=FLAGS.exo_preset, frame_stack=config.get('frame_stack'), payload_dir=FLAGS.save_dir,
-                )
-                for task_id in range(1, num_tasks + 1):
-                    task_results.append((task_infos[task_id - 1]['task_name'], per_task[task_id], []))
-                eval_metrics['time/eval_workers'] = par_info['num_workers']
-            else:
-                if FLAGS.eval_workers > 0:
-                    print('eval_workers > 0 with video_episodes > 0: falling back to sequential evaluation')
-                eval_agent = jax.device_put(agent, device=jax.devices('cpu')[0])
-                for task_id in tqdm.trange(1, num_tasks + 1):
-                    task_name = task_infos[task_id - 1]['task_name']
-                    eval_info, trajs, cur_renders = evaluate(
-                        agent=eval_agent,
-                        env=env,
-                        env_name=FLAGS.env_name,
-                        goal_conditioned=True,
-                        task_id=task_id,
-                        config=config,
-                        num_eval_episodes=FLAGS.eval_episodes,
-                        num_video_episodes=FLAGS.video_episodes,
-                        video_frame_skip=FLAGS.video_frame_skip,
-                        eval_temperature=FLAGS.eval_temperature,
-                        eval_gaussian=FLAGS.eval_gaussian,
-                        action_dim=example_batch['actions'].shape[-1],
-                    )
-                    task_results.append((task_name, eval_info, cur_renders))
-            for task_name, eval_info, cur_renders in task_results:
-                renders.extend(cur_renders)
-                metric_names = ['success']
-                eval_metrics.update(
-                    {f'evaluation/{task_name}_{k}': v for k, v in eval_info.items() if k in metric_names}
-                )
-                for k, v in eval_info.items():
-                    if k in metric_names:
-                        overall_metrics[k].append(v)
-            for k, v in overall_metrics.items():
-                eval_metrics[f'evaluation/overall_{k}'] = np.mean(v)
-            eval_metrics['time/eval_time'] = time.time() - eval_start
-            eval_metrics['evaluation/episodes_per_task'] = FLAGS.eval_episodes
-
-            if FLAGS.video_episodes > 0:
-                video = get_wandb_video(renders=renders, n_cols=5)
-                eval_metrics['video'] = video
-
+        if is_eval_step(i):
+            eval_metrics = closed_loop_eval(agent)
+            evaluated[i] = {k: v for k, v in eval_metrics.items() if k != 'video'}
             wandb.log(eval_metrics, step=i)
             eval_logger.log(eval_metrics, step=i)
 
@@ -251,6 +312,46 @@ def main(_):
 
     train_logger.close()
     eval_logger.close()
+
+    if heldout is not None:
+        # Protocol W1: final.pkl, then run_meta.json with the selected step, then (only then) the selected checkpoint's
+        # closed-loop evaluation.
+        val_logger.close()
+        if best['step'] is None:
+            raise RuntimeError(f'the held-out loss was never finite: {val_curve[-5:]}')
+        save_modules(host_modules(agent, ckpt_keys), os.path.join(FLAGS.save_dir, 'final.pkl'), FLAGS.offline_steps,
+                     dict(heldout_loss=val_curve[-1][1]))
+        meta = dict(
+            protocol='W1 (PLAN_2026-12-07.md section 3)',
+            selection_rule='argmin over the dense validation steps of the low-level flow loss on held-out source labels '
+                           '(fixed flow noise)',
+            selected_step=best['step'], selected_heldout_loss=best['loss'],
+            final_step=FLAGS.offline_steps, final_heldout_loss=val_curve[-1][1],
+            env_val_split_used_for_selection=False,
+            holdout=holdout_info, val_draws=FLAGS.val_draws, val_rows=heldout.rows,
+            val_steps=[s for s, _ in val_curve], val_losses=[l for _, l in val_curve],
+            eval_steps=eval_steps, eval_selected=bool(FLAGS.eval_selected and not config.get('pretrain')),
+            env_name=FLAGS.env_name, train_dataset=FLAGS.train_dataset, restore_path=FLAGS.restore_path,
+            restore_epoch=FLAGS.restore_epoch, seed=FLAGS.seed, trainable_modules=trainable_modules,
+            checkpoint_modules=ckpt_keys, written_at=time.strftime('%Y-%m-%d %H:%M:%S'),
+        )
+        with open(os.path.join(FLAGS.save_dir, 'run_meta.json'), 'w') as f:
+            json.dump(meta, f, indent=2)
+        print(f"Selected step {best['step']} (held-out loss {best['loss']:.5f}; final {val_curve[-1][1]:.5f})")
+        if meta['eval_selected']:
+            if best['step'] in evaluated:
+                sel = dict(evaluated[best['step']], **{'selected/reused': 1})
+            else:
+                sel_agent = load_modules(agent, best['modules'])
+                check = heldout(sel_agent.network.params)
+                if not np.isclose(check, best['loss'], rtol=1e-4, atol=1e-6):
+                    raise RuntimeError(f"restored best checkpoint gives held-out loss {check}, expected {best['loss']}")
+                sel = closed_loop_eval(sel_agent)
+                sel = dict({k: v for k, v in sel.items() if k != 'video'}, **{'selected/reused': 0})
+            sel_logger = CsvLogger(os.path.join(FLAGS.save_dir, 'eval_selected.csv'))
+            sel_logger.log(sel, step=best['step'])
+            sel_logger.close()
+            print(f"Selected checkpoint, step {best['step']}: overall success {sel.get('evaluation/overall_success')}")
 
     if params_at_start is not None:
         drift = param_drift(params_at_start, agent.network.params)
