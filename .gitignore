@@ -1,6 +1,7 @@
 # experiment outputs and logs (bring results back as results/*.csv and the eval.csv/flags.json of each run)
 exp/
 logs/
+results_pack/
 wandb/
 # backbone weights and pretraining logs: transfer with rsync (see SHIP.md); flags.json is kept
 checkpoints/**/*.pkl

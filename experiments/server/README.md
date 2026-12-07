@@ -1,76 +1,108 @@
 # Server package (PLAN_2026-12-07 §9)
 
 These jobs pretrain backbones on a second machine. They use only code that is already in this repo and need no
-evaluation and no EGL rendering. Nothing local depends on them before Thu 12-17. Every job type was checked on the
-RTX 5090 at 300 steps through the same queue runner.
+evaluation and no EGL rendering. Nothing local depends on them before Thu 12-17.
 
 | List | Jobs | What | Est. GPU-h per job on a 5090-class GPU |
 |---|---:|---|---|
 | `jobs/jobs_pixel.tsv` | 8 | HIQL pixel backbones: visual cube-double and scene, seeds 0–3, 500k steps, `pretrain=True` (tier P1) | 2.0 (69 it/s measured) |
 | `jobs/jobs_state.tsv` | 35 | QSIA confirmatory backbones, cube-double and scene, seeds 5–9 (S9). HIQL state backbones, antmaze-large / cube-double / scene, seeds 0–4 (S5). HIQL-GCLAOM, cube-double / scene, seeds 0–4 (S5) | 0.7–1.6 |
 
-That is about 16 GPU-h of pixel work plus 35–55 GPU-h of state work. On 4 GPUs it takes about 4 h for the pixel jobs
-and 5–7 h for the state jobs.
+That is about 16 GPU-h of pixel work plus 35–55 GPU-h of state work, about 13–18 h on 4 GPUs. One queue runs
+everything: pixel jobs first, one per GPU, and state jobs, two per GPU, fill GPUs as they free up.
 
 ## Requirements
-- Linux x86_64 with conda on the PATH.
-- NVIDIA GPUs with 16 GB or more and a driver that supports CUDA 12 (version 570 or later for Blackwell).
-- About 30 GB of free RAM per concurrent pixel job.
-- About 60 GB of free disk.
-- Internet access to the OGBench mirror.
+- Linux x86_64 with glibc 2.28 or later (Ubuntu 20.04+, RHEL 8+), and conda on the PATH (Miniconda, Anaconda or
+  Miniforge). The env gets Python from conda-forge, so no Anaconda Terms-of-Service prompt can block it.
+- NVIDIA GPUs with 16 GB or more, a driver for CUDA 12 (570 or later for Blackwell), compute mode Default
+  (otherwise the run uses one job per GPU) and no MIG.
+- RAM: about 14 GB per running pixel job and 3 GB per state job. Smoke measures the real peak, and the queue reserves
+  1.3 times it per job and never starts a job that does not fit.
+- About 30 GB of free disk, and internet access to PyPI, conda-forge and the OGBench mirror.
 
 ## Run (one command, unattended)
 ```bash
-git clone https://github.com/Yinkpeace/qsia-claude.git && cd qsia-claude
+git clone --branch server-2026-12-07 https://github.com/Yinkpeace/qsia-claude.git && cd qsia-claude
+# optional, if you have sudo: keep the NVIDIA driver from being upgraded mid-run (an upgrade breaks CUDA for new jobs)
+#   sudo apt-mark hold $(dpkg-query -W -f='${Package}\n' | grep -E '^(lib)?nvidia')
 mkdir -p logs; setsid nohup bash experiments/server/run_all.sh > logs/server_run_all.log 2>&1 < /dev/null &
-cat logs/server/STATUS      # any time: SETUP, DATA, CHECKS, QUEUE_PIXEL, QUEUE_STATE, DONE ..., or STOPPED: <reason>
+cat logs/server/STATUS          # once, about an hour later: it should read QUEUE (...)
 ```
+When it ends, `logs/server/STATUS` reads `DONE: ...` or `STOPPED: <reason>`, and ends with the zip to bring back:
+`... bring back results_pack/qsia_server_<host>_<time>.zip (<size>, md5 <md5>)`.
+
 `run_all.sh` does the following, and stops at the first failed check:
-1. It creates the conda env `qsia` from `requirements-lock.txt`, without torch and without CUDA-13 wheels.
-2. It downloads the data and cuts the 900k/100k splits. It then checks them against this machine's copies
-   (`data_hashes.txt`): array contents for the regenerated state splits, file md5 for the downloads.
-3. It runs the smoke checks: the GPUs are visible, JAX runs on the GPU, the queue refuses an unusable GPU, and a short
-   pixel and state run works on every GPU. The it/s are logged next to the 5090 reference.
-4. It runs the queue: pixel jobs one per GPU, then state jobs two per GPU.
+1. **SETUP**: creates the conda env `qsia_server` from `requirements-lock.txt`, without torch and with the CUDA-12
+   wheels only. An existing env of another name is never touched.
+2. **DATA**: downloads the data and cuts the 900k/100k splits. Every split is checked for completeness, and a damaged
+   one is cut again. The state splits must match this machine's arrays and the downloads its file md5s
+   (`data_hashes.txt`).
+3. **CHECKS** (`smoke.sh`):
+   - the env's numpy and jax 0.6.2 are the ones imported, and JAX runs on the GPU;
+   - the queue gives up on a GPU it cannot use;
+   - a short pixel and state run works on every GPU. A GPU that fails is left out, with a note in
+     `logs/server/history`;
+   - every job type runs 300 steps on its real dataset, with peak RAM measured.
+4. **QUEUE**: all 43 jobs. `logs/queue/QUEUE_STATUS` shows the running jobs, any waiting reason and the counts, and is
+   rewritten every 20 s.
+   - A failed job is retried twice.
+   - A job whose log is silent for 45 min is killed and retried.
+   - A GPU that keeps failing is suspended, then retired, while the other GPUs carry on.
+   - If nothing can start for 3 h (no usable GPU, not enough free RAM), the run stops.
+5. **PACK**: one zip with every run's final weights (plus the pixel backbones' 300k and 400k), `flags.json`,
+   `train.csv` and all logs. Its `MANIFEST.json` lists each run's status, the final step reached, whether the weights are
+   all finite (no NaN), and an md5 for every file.
 
-Nobody needs to read the smoke output before the queue starts. The run is safe to start again after a stop: finished
-jobs are skipped (`logs/queue/<job>.DONE`), while an unfinished job restarts from step 0.
+Options, as environment variables in front of the command:
+- `GPUS=0,1` restricts the GPUs. An exported `CUDA_VISIBLE_DEVICES` is honoured the same way.
+- `STATE_PER_GPU=2` sets the state jobs per GPU, and `PIXEL_PER_GPU=1` the pixel jobs per GPU (at most
+  `STATE_PER_GPU`).
+- `RETRIES=2` sets how many times a failed job runs again.
 
-Options:
-- Restrict the GPUs with `GPUS=0,1`.
-- Change how many jobs share a GPU with `PIXEL_PER_GPU=2` or `STATE_PER_GPU=3`.
+Restart: run the same command again. The env, the data and finished jobs are reused (`logs/queue/<job>.DONE`); an
+unfinished job restarts from step 0. If the training code differs from the first launch, the relaunch stops instead of
+mixing two code versions. So do not `git pull` in this clone while a run is going or between relaunches.
 
-To stop the run:
+Stop:
 ```bash
-pkill -f '[r]un_all.sh'
-pkill -f '[r]un_queue.py'
-pkill -f '[m]ain_pretrain.py'
+touch logs/queue/DRAIN          # gently: no new jobs; once the running ones finish, the run packs the zip and ends
+pkill -f '[r]un_queue.py'       # now: the queue terminates its running jobs; run_all.sh then packs the zip (STOPPED)
+pkill -f '[r]un_all.sh'; pkill -f '[r]un_queue.py'; pkill -f '[m]ain_pretrain.py'    # everything, no zip
 ```
 
-## Bring back
-Run this on the RTX 5090 machine. Only the final weights, flags, training curves and logs come back:
+## Bring back (on the RTX 5090 machine)
 ```bash
-rsync -av --include='*/' --include='params_500000.pkl' --include='params_900000.pkl' --include='flags.json' \
-  --include='train.csv' --exclude='*' user@server:qsia-claude/exp/action-free-pretraining/ exp/action-free-pretraining/
-rsync -av user@server:qsia-claude/logs/queue/ logs/queue_server/
-rsync -av user@server:qsia-claude/logs/server/ user@server:qsia-claude/logs/smoke logs/server_remote/
+scp user@server:qsia-claude/results_pack/qsia_server_<host>_<time>.zip* results_pack/
+cd results_pack && md5sum -c qsia_server_<host>_<time>.zip.md5 && cd ..
+python experiments/server/unpack_results.py results_pack/qsia_server_<host>_<time>.zip
+```
+`unpack_results.py` does the following:
+- It checks every file's md5 and refuses unsafe paths.
+- It installs each finished run with finite weights into `checkpoints/<name>/`, where the launchers look
+  (`--restore_path=checkpoints/<name>`).
+- It never overwrites a local file.
+- It puts the logs in `logs/server_remote/<zip name>/`.
+- It prints the md5 of each new backbone for SETUP.md §3.
+
+If the run was started from the earlier package (commit eba9eb1, which had no zip step), let it finish, then pack it
+with this version's packer:
+```bash
+git fetch origin --tags && git checkout server-2026-12-07 -- experiments/server/pack_results.py
+python3 experiments/server/pack_results.py          # prints the zip path and md5 on its last line
 ```
 
-## Manual steps (the same as run_all.sh, one at a time)
+## Manual steps (what run_all.sh does, one at a time)
 ```bash
-bash experiments/server/setup_server.sh
-conda activate qsia
-bash experiments/server/prepare_data.sh      # exits 1 on any hash mismatch
-bash experiments/server/smoke.sh             # exits 1 on any failed hard check
-bash experiments/server/make_jobs.sh
-python experiments/server/run_queue.py experiments/server/jobs/jobs_pixel.tsv --per_gpu 1
-python experiments/server/run_queue.py experiments/server/jobs/jobs_state.tsv --per_gpu 2
+bash experiments/server/setup_server.sh && conda activate qsia_server
+bash experiments/server/prepare_data.sh             # exits 1 on any damaged split or hash mismatch
+bash experiments/server/make_jobs.sh                # experiments/server/jobs/jobs_{pixel,state}.tsv
+bash experiments/server/smoke.sh                    # exits 1 on any failed hard check
+python experiments/server/run_queue.py experiments/server/jobs/jobs_pixel.tsv:2 experiments/server/jobs/jobs_state.tsv:1 --per_gpu 2 --retries 2
+python experiments/server/pack_results.py
 ```
 
 ## Rules
-- Do not run `pip install` outside the `qsia` env. The scripts set `PYTHONNOUSERSITE=1`.
-- Do not edit a running queue's job file or `run_all.sh`. The runner reads the job file once at the start, so a
-  relaunch picks up any edits.
-- Keep the NVIDIA driver fixed during the run with `sudo apt-mark hold` on the nvidia packages.
-- Backbones trained here differ from local ones only by hardware. Record the server's GPU model (in
-  `logs/server/3_smoke.log`) for the reproducibility statement.
+- Do not run `pip install` outside the env; the scripts set `PYTHONNOUSERSITE=1` and unset `PYTHONPATH`.
+- Do not edit a running queue's job file or `run_all.sh`. The queue reads its job files once at start.
+- Backbones trained here differ from local ones only by hardware. `logs/server/provenance.txt` records the commit, the
+  GPUs, the driver, the CPU and the RAM for the reproducibility statement.
