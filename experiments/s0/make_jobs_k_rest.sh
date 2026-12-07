@@ -8,13 +8,15 @@
 # Usage (repo root, conda env qsia; after G0):
 #   STEPS=20000 bash experiments/s0/make_jobs_k_rest.sh      # writes experiments/s0/jobs_k_rest.tsv
 #   setsid nohup python experiments/server/run_queue.py experiments/s0/jobs_k_rest.tsv --gpus 0 --per_gpu 8 \
-#       --logdir logs/k_rest > logs/k_rest_queue.log 2>&1 < /dev/null &
+#       --cpus 0-39,64-103 --logdir logs/k_rest > logs/k_rest_queue.log 2>&1 < /dev/null &
+# CPU budget on the RTX 5090 machine: at most 80 logical CPUs (user, 2026-12-07). --cpus 0-39,64-103 is 40 whole
+# physical cores; with 8 runs at a time each run gets 10 of them (EVAL_CORES), hence 10 evaluation workers.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 STEPS=${STEPS:?set STEPS to the G0 cap, 20000 or 50000}
 OUT=experiments/s0/jobs_k_rest.tsv
 DATA=${DATA:-$HOME/.ogbench/data}
-EVAL_WORKERS=${EVAL_WORKERS:-12}
+EVAL_WORKERS=${EVAL_WORKERS:-10}
 GROUP=${GROUP:-k_rest}
 : > $OUT
 
