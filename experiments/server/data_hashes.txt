@@ -1,0 +1,15 @@
+# Reference hashes from the RTX 5090 machine (2026-12-07), checked by prepare_data.sh.
+# content = sha256 of the arrays (regenerated splits; compression may differ between machines); md5 = file md5 (downloads).
+content 61f01e583e587107f0ad678f0a78016f675a1fe050ff30efd90463e39afe601a antmaze-large-navigate-v0-900k.npz
+content 6af140e4cb96994b6c8a2af7cfdcc42d2558b860d8a4c248f21c548f6f30da4a antmaze-large-navigate-v0-100k.npz
+content 397935553c56ca319dfc4b525eb127325c7f6cbfd3838cd775e72624492f0698 cube-double-play-v0-900k.npz
+content 53a3a8387b3c5eb36f30901927491ef406ec868710aa403f2153a378776569a6 cube-double-play-v0-100k.npz
+content 1d55fc24698b4a8cf4f93922ac89bd2b0e040d0c908e98f2157849a6ae57eaa0 scene-play-v0-900k.npz
+content 50060f6b93e540af994e3c7294e3e9ed4010740a1a8aeb070fc34c7f537f2e76 scene-play-v0-100k.npz
+md5 f12e592eb31e2c96dd5b4b4780e3991f visual-cube-double-play-v0.npz
+md5 57ca0914df7cefce61fa645fb3747777 visual-scene-play-v0.npz
+md5 9ece691afd888937164304640e28597d visual-cube-double-play-v0-val.npz
+md5 8e8dcf1fc490166ad8de2f80af4ac800 visual-scene-play-v0-val.npz
+md5 b12b64c8e9cbd764a619ffd07cb9f4a2 antmaze-large-navigate-v0.npz
+md5 b18df6e0f59f2d64dca6428c3ac97fdb cube-double-play-v0.npz
+md5 2639c953ee4e522ef08070c48201105d scene-play-v0.npz

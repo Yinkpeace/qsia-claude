@@ -20,14 +20,30 @@ import numpy as np
 _WORKER = {}
 
 
-def _worker_init(payload_path, core_offset):
+def _pick_core(identity, core_offset, num_workers, n_cpu):
+    """CPU for the pool worker with multiprocessing identity `identity` (1-based; it keeps counting across the pools
+    a process creates, one pool per evaluation).
+
+    With EVAL_CORES (comma-separated CPU ids; run_queue.py sets a disjoint list per queue slot) worker i of a pool gets
+    EVAL_CORES[i mod len], so concurrent runs never share a CPU. Without it the old rule applies: a block starting at
+    `core_offset`, which is pseudo-random per process, so the blocks of concurrent runs can collide (on 2026-12-07 eight
+    S0 runs shared 54 of 128 CPUs).
+    """
+    cores = [int(c) for c in os.environ.get('EVAL_CORES', '').split(',') if c.strip()]
+    if cores:
+        i = (identity - 1) % num_workers if num_workers else identity - 1
+        return cores[i % len(cores)]
+    return (core_offset + identity - 1) % n_cpu
+
+
+def _worker_init(payload_path, core_offset, num_workers=None):
     # Pin this worker to one core *before* importing JAX: XLA sizes its CPU thread pools from the schedulable
     # CPUs, so a pinned worker gets a handful of threads instead of several hundred (measured: 431 -> 6 threads,
     # 4.9 s -> 3.3 s per antmaze episode, and no contention between workers).
     t_init = time.time()
     n_cpu = os.cpu_count() or 1
     identity = mp.current_process()._identity[0] if mp.current_process()._identity else 1
-    core = (core_offset + identity - 1) % n_cpu
+    core = _pick_core(identity, core_offset, num_workers, n_cpu)
     try:
         os.sched_setaffinity(0, {core})
     except (AttributeError, OSError):
@@ -87,9 +103,15 @@ def _run_job(job):
     return task_id, n_episodes, stats
 
 
-def make_jobs(task_ids, num_eval_episodes, num_workers, seed):
-    """Split each task's episodes into chunks so that the number of jobs is at least the number of workers."""
-    chunks_per_task = max(1, math.ceil(num_workers / len(task_ids)))
+def make_jobs(task_ids, num_eval_episodes, num_workers, seed, episodes_per_job=None):
+    """Split each task's episodes into small chunks; the pool hands them out one at a time.
+
+    Chunks of about `episodes_per_job` episodes (EVAL_EPISODES_PER_JOB, default 2), and at least as many jobs as workers.
+    Before 2026-12-07 a task had only ceil(workers / tasks) chunks: 15 jobs of ~17 episodes for 12 workers, so the
+    second wave kept 3 workers busy and 9 idle (about 62% efficiency).
+    """
+    per_job = max(1, int(episodes_per_job or os.environ.get('EVAL_EPISODES_PER_JOB', 2)))
+    chunks_per_task = max(1, math.ceil(num_workers / len(task_ids)), math.ceil(num_eval_episodes / per_job))
     chunks_per_task = min(chunks_per_task, num_eval_episodes)
     jobs = []
     for task_id in task_ids:
@@ -128,8 +150,8 @@ def evaluate_parallel(agent, config, env_name, task_ids, num_eval_episodes, num_
 
     Returns (per_task, info): per_task maps task_id to a dict of episode-mean statistics (same keys as
     `evaluate()`), info has timing.  `config` is the agent ConfigDict (FLAGS.agent) or a plain dict.
-    Workers are pinned to cores core_offset, core_offset+1, ... (mod cpu count); the default offset is
-    pseudo-random per process, or EVAL_CORE_OFFSET from the environment.
+    Each worker is pinned to one CPU: EVAL_CORES[i] when that list is set (run_queue.py gives every queue slot its own
+    CPUs), otherwise core_offset + i (mod cpu count) with a pseudo-random default offset or EVAL_CORE_OFFSET.
     """
     t0 = time.time()
     params = jax.tree_util.tree_map(np.asarray, agent.network.params)
@@ -157,7 +179,7 @@ def evaluate_parallel(agent, config, env_name, task_ids, num_eval_episodes, num_
     try:
         ctx = mp.get_context('spawn')
         with _lean_spawn():
-            pool = ctx.Pool(num_workers, initializer=_worker_init, initargs=(payload_path, int(core_offset)))
+            pool = ctx.Pool(num_workers, initializer=_worker_init, initargs=(payload_path, int(core_offset), int(num_workers)))
         with pool:
             if os.environ.get('EVAL_DEBUG'):
                 t_diag = time.time()

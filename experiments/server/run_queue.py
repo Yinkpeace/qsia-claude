@@ -6,6 +6,8 @@ Usage:
 JOBS.tsv: one job per line, tab-separated: <name> <min_free_ram_gb> <shell command>. Lines starting with # are skipped.
 - A job whose DONE marker (<logdir>/<name>.DONE) exists is skipped, so the queue can be restarted at any time.
 - Each job gets CUDA_VISIBLE_DEVICES=<gpu> and MUJOCO_EGL_DEVICE_ID=<gpu>; one JAX process per GPU slot.
+- Each slot also gets its own CPUs in EVAL_CORES (slot k: CPUs k, k + slots, k + 2 slots, ...), where
+  utils/parallel_eval.py pins that job's evaluation workers, so concurrent runs never share a CPU.
 - Before launching, the slot's GPU is checked with JAX (fails fast instead of silently running on the CPU), and the
   job waits until MemAvailable >= min_free_ram_gb.
 - The job list is read once at start: editing JOBS.tsv or this file while the queue runs is safe.
@@ -26,6 +28,14 @@ def mem_available_gb():
             if line.startswith('MemAvailable:'):
                 return int(line.split()[1]) / 1e6
     return 0.0
+
+
+def slot_cores(si, n_slots, n_cpu):
+    """Disjoint CPU list for slot `si`: si, si + n_slots, si + 2 n_slots, ... Interleaving puts the first workers of
+    every slot on separate physical cores when CPUs i and i + n_cpu / 2 are SMT siblings (as on the 5090 machine)."""
+    if n_slots >= n_cpu:
+        return str(si % n_cpu)
+    return ','.join(str(c) for c in range(si, n_cpu, n_slots))
 
 
 def log(msg):
@@ -85,7 +95,8 @@ def main():
             gpu = slots[si]
             env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, MUJOCO_EGL_DEVICE_ID=gpu,
                        CUDA_DEVICE_ORDER='PCI_BUS_ID', XLA_PYTHON_CLIENT_PREALLOCATE='false',
-                       WANDB_MODE=os.environ.get('WANDB_MODE', 'disabled'))
+                       WANDB_MODE=os.environ.get('WANDB_MODE', 'disabled'),
+                       EVAL_CORES=slot_cores(si, len(slots), os.cpu_count() or 1))
             chk = subprocess.run([sys.executable, '-c', CHECK_GPU], env=env, capture_output=True, text=True)
             if chk.returncode != 0:
                 log(f'GPU {gpu} not usable by JAX; stopping the queue. {chk.stderr.strip()[-300:]}')
