@@ -1,0 +1,5 @@
+# visual-cube-double: val (100100, 64, 64, 3), sources in-domain play (100100, 64, 64, 3), noisy source (100100, 64, 64, 3)
+visual-cube-double  pixel k=1  in-domain play  arm R2  0.745  gripper R2  0.421  (seed 0, steps 24000, best step 18000, 41s)
+visual-cube-double  pixel k=1  noisy source    arm R2  0.511  gripper R2 -3.553  (seed 0, steps 24000, best step 2000, 40s)
+visual-cube-double  pixel k=10 in-domain play  arm R2  0.554  gripper R2  0.610  (seed 0, steps 24000, best step 14000, 40s)
+visual-cube-double  pixel k=10 noisy source    arm R2  0.190  gripper R2 -3.795  (seed 0, steps 24000, best step 2000, 40s)

@@ -1,0 +1,7 @@
+# visual-scene: val (100100, 64, 64, 3), sources in-domain play (100100, 64, 64, 3), noisy source (100100, 64, 64, 3)
+visual-scene        pixel k=0  in-domain play  arm R2  0.120  gripper R2  0.425  (seed 0, step 3000, 11s)
+visual-scene        pixel k=0  noisy source    arm R2 -0.215  gripper R2 -4.433  (seed 0, step 2000, 10s)
+visual-scene        pixel k=1  in-domain play  arm R2  0.701  gripper R2  0.617  (seed 0, step 6000, 11s)
+visual-scene        pixel k=1  noisy source    arm R2  0.472  gripper R2 -4.344  (seed 0, step 2000, 11s)
+visual-scene        pixel k=10 in-domain play  arm R2  0.527  gripper R2  0.725  (seed 0, step 5500, 11s)
+visual-scene        pixel k=10 noisy source    arm R2  0.214  gripper R2 -4.070  (seed 0, step 1500, 11s)
