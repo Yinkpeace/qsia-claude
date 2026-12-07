@@ -1,0 +1,49 @@
+G0 analysis: 36 runs, 12 cells (exp/offlinerl-finetune/s0)
+
+1. Checkpoint-selection rules (pts). Regret = best evaluated - rule; success = mean over runs.
+rule                               regret, cells (n=12)   regret, runs (n=36)  success       vs ES, runs      vs 50k, runs
+ES dense argmin (W1, current)             6.00 +-  3.53         6.44 +-  1.72     8.12     0.00 +-  0.00    -5.03 +-  1.91
+fixed 500                                 7.84 +-  3.80         7.29 +-  1.97     7.28    -0.84 +-  1.99    -5.88 +-  1.96
+fixed 1k                                  6.03 +-  2.61         5.89 +-  1.28     8.68     0.56 +-  1.61    -4.48 +-  1.23
+fixed 2k                                  5.91 +-  3.08         5.93 +-  1.60     8.63     0.51 +-  1.71    -4.52 +-  1.63
+fixed 3k                                  4.14 +-  1.55         3.99 +-  1.01    10.58     2.46 +-  1.81    -2.58 +-  1.06
+fixed 5k                                  3.60 +-  1.40         3.91 +-  1.10    10.66     2.53 +-  1.69    -2.50 +-  1.38
+fixed 10k                                 2.93 +-  1.70         2.87 +-  0.95    11.70     3.58 +-  1.83    -1.46 +-  1.26
+fixed 25k                                 1.56 +-  0.78         1.93 +-  0.73    12.63     4.51 +-  1.60    -0.52 +-  1.09
+fixed 50k                                 1.64 +-  0.81         1.41 +-  0.64    13.16     5.03 +-  1.91     0.00 +-  0.00
+ES over the 8 eval steps                  5.56 +-  3.07         5.77 +-  1.67     8.80     0.68 +-  1.20    -4.36 +-  1.84
+ES over eval steps >= 5k                  2.69 +-  1.38         2.89 +-  1.02    11.68     3.56 +-  1.80    -1.48 +-  1.18
+ES over eval steps >= 10k                 2.87 +-  1.77         2.87 +-  0.99    11.70     3.58 +-  1.81    -1.46 +-  1.17
+   Rules meeting the cap criterion on cells (mean regret <= 2, 95% upper bound <= 4): fixed 25k, fixed 50k
+
+2. Noise floor: expected regret of a rule that always picks the truly best evaluated step (parametric bootstrap, 2000 draws, 50 episodes per task, observed rates as truth)
+   mean over cells 0.75 pts (cells range 0.28-1.32); mean over runs 0.69 pts
+   This part of any rule's regret is evaluation noise in the best-evaluated reference, not a bad choice of step.
+
+3. Spearman rho between held-out loss and success over the 8 fixed steps, per run (negative = lower loss goes with higher success)
+   mean 0.36 +- 0.11 (n = 36); positive in 29/36 runs
+   antmazelarge  mean  0.56 (n = 4)
+   cubedouble    mean  0.35 (n = 16)
+   sceneplay     mean  0.32 (n = 16)
+   selected steps: median 325, range 100-4250; held-out loss at 50k / at the selected step: median 2.22x
+
+4. K gap = id10k - source (pts, mean +- 95% t half-width over backbones) under each rule
+env / source                   ES dense argmin          fixed 5k         fixed 10k         fixed 25k         fixed 50k   ES over eval st
+antmazelarge explore10k (n=2)    29.80 +- 17.79    18.60 +- 17.79    19.60 +- 30.49    20.80 +-  5.08    22.20 +- 83.86    21.00 +- 73.69
+cubedouble noisy10k (n=5)        3.12 +-  2.52     5.52 +-  2.86     7.68 +-  3.41     6.80 +-  5.35     8.72 +-  3.11     6.80 +-  5.35
+cubedouble noisy100k (n=2)       0.40 +- 15.25     6.00 +- 15.25     7.00 +-  7.62     6.20 +- 12.71    11.00 +- 43.20     7.00 +- 17.79
+cubedouble id100k (n=2)        -16.80 +- 96.57    -5.20 +- 25.41    -9.60 +- 45.74    -9.40 +- 38.12    -2.40 +- 50.82    -9.60 +- 35.58
+cubedouble sig10k (n=2)          3.00 +- 12.71     6.60 +-  7.62     8.80 +-  5.08     7.40 +-  7.62    12.60 +- 48.28     7.40 +-  7.62
+sceneplay noisy10k (n=5)        16.56 +-  3.34    15.44 +-  3.98    16.96 +-  5.17    17.28 +-  3.71    20.64 +-  4.59    17.20 +-  2.41
+sceneplay noisy100k (n=2)       10.80 +-  0.00    15.00 +- 22.87    14.80 +- 45.74    14.00 +- 60.99    13.00 +- 48.28    14.80 +- 45.74
+sceneplay id100k (n=2)         -12.20 +- 33.04   -10.80 +- 45.74    -3.40 +- 63.53   -10.80 +- 25.41    -8.60 +- 43.20    -3.40 +- 63.53
+sceneplay sig10k (n=2)          14.00 +- 10.16    18.60 +-  7.62    14.00 +- 20.33    15.80 +- 58.45    16.00 +- 10.16    14.00 +- 20.33
+
+5. Costs (S0, 80 CPUs, 6-8 runs at a time, 12 workers per run)
+   antmazelarge  one 250-episode evaluation: median  14.4 min (IQR 12.5-17.7); 50k training steps + validation: median  14.7 min
+   cubedouble    one 250-episode evaluation: median   7.2 min (IQR 6.1-8.9); 50k training steps + validation: median  15.2 min
+   sceneplay     one 250-episode evaluation: median  10.3 min (IQR 8.3-12.6); 50k training steps + validation: median  14.4 min
+   Projection, k_rest (34 runs, 50k steps, 2 evaluations each, 6 at a time): about 3.5 h (upper estimate: evaluation times measured with 6-8 runs evaluating at once)
+   Wall time per run in the v2 queue (6 at a time), from logs/s0_rest_queue.log:
+   cubedouble       79 min median over 13 runs (9 evaluations each)
+   sceneplay       102 min median over 9 runs (9 evaluations each)
