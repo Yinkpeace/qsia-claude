@@ -7,16 +7,19 @@
 # STEPS is the low-level step cap fixed at G0 (20000 if the cap rule holds, else 50000).
 # Usage (repo root, conda env qsia; after G0):
 #   STEPS=20000 bash experiments/s0/make_jobs_k_rest.sh      # writes experiments/s0/jobs_k_rest.tsv
-#   setsid nohup python experiments/server/run_queue.py experiments/s0/jobs_k_rest.tsv --gpus 0 --per_gpu 8 \
+#   setsid nohup python experiments/server/run_queue.py experiments/s0/jobs_k_rest.tsv --gpus 0 --per_gpu 6 \
 #       --cpus 0-39,64-103 --logdir logs/k_rest > logs/k_rest_queue.log 2>&1 < /dev/null &
 # CPU budget on the RTX 5090 machine: at most 80 logical CPUs (user, 2026-12-07). --cpus 0-39,64-103 is 40 whole
-# physical cores; with 8 runs at a time each run gets 10 of them (EVAL_CORES), hence 10 evaluation workers.
+# physical cores. RAM is the tighter limit: a run with 12 evaluation workers peaks near 17 GB (S0, 12-07: 8 at a time
+# ran the 125 GB machine out of memory). So 6 runs at a time, 12 workers each (72 of the 80 CPUs), and each job
+# reserves 36 GB (6 runs leave at most about 31 GB free, 5 runs about 45), so the queue never starts a 7th. The worker count does not change results: episode seeds depend
+# only on the chunk index (utils/parallel_eval.py make_jobs).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 STEPS=${STEPS:?set STEPS to the G0 cap, 20000 or 50000}
 OUT=experiments/s0/jobs_k_rest.tsv
 DATA=${DATA:-$HOME/.ogbench/data}
-EVAL_WORKERS=${EVAL_WORKERS:-10}
+EVAL_WORKERS=${EVAL_WORKERS:-12}
 GROUP=${GROUP:-k_rest}
 : > $OUT
 
@@ -27,7 +30,7 @@ add () {  # $1 env, $2 cell tag, $3 label file, $4 backbone seed
   local name=${short}_K_${cell}_m0_sd${bb}
   [ -f "$DATA/$lab" ] || { echo "missing label file $DATA/$lab" >&2; exit 1; }
   [ -f "checkpoints/${env}__clean__qsia__sd${bb}/params_900000.pkl" ] || { echo "missing backbone ${env} sd${bb}" >&2; exit 1; }
-  printf '%s\t%s\t%s\n' "$name" 10 "python main_finetune.py --env_name=$env --train_dataset=$lab --agent=agents/qsia.py$args \
+  printf '%s\t%s\t%s\n' "$name" 36 "python main_finetune.py --env_name=$env --train_dataset=$lab --agent=agents/qsia.py$args \
 --trainable_modules=low_actor_flow,intention_rep,state_rep --restore_path=checkpoints/${env}__clean__qsia__sd${bb} \
 --restore_epoch=900000 --seed=$bb --offline_steps=$STEPS --eval_steps=$STEPS --eval_episodes=50 --video_episodes=0 \
 --eval_workers=$EVAL_WORKERS --require_gpu=True --save_agent=False --val_frac=0.1 --val_seed=0 --run_group=$GROUP \
