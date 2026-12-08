@@ -153,16 +153,37 @@ class QSIAAgent(flax.struct.PyTreeNode):
             intention_reps = jax.lax.stop_gradient(intention_reps)
 
         pred = self.network.select('low_actor_flow')(
-            intention_reps, None, x_t, t, params=grad_params
+            intention_reps, self.low_state(batch['observations']), x_t, t, params=grad_params
         )
 
-        actor_loss = jnp.mean((pred - y) ** 2)
-
-        actor_info = {
-            'actor_loss': actor_loss,
-        }
+        alpha = float(self.config.get('low_awr_alpha', 0.0))
+        if alpha > 0:
+            # K-AWR (PLAN §4): weight by exp(alpha * A), A = progress towards s_{t+k} in steps under the frozen
+            # high_value (V = sigmoid(logit) ~ gamma^distance, so A = (log V(s') - log V(s)) / -log(gamma)); the
+            # units of HIQL's low-actor advantage, so alpha = 3 matches HIQL's low_alpha. Weights capped at 100.
+            if self.config['value_loss_type'] != 'bce':
+                raise ValueError('low_awr_alpha needs value_loss_type bce (log V in steps)')
+            g = batch['low_actor_goals']
+            lv = jax.nn.log_sigmoid(self.network.select('high_value')(batch['observations'], g))
+            lnv = jax.nn.log_sigmoid(self.network.select('high_value')(batch['next_observations'], g))
+            adv = (lnv - lv) / -jnp.log(self.config['discount'])
+            weights = jnp.minimum(jnp.exp(alpha * adv), 100.0)
+            actor_loss = jnp.mean(weights * jnp.mean((pred - y) ** 2, axis=-1))
+            actor_info = {'actor_loss': actor_loss, 'awr_adv': adv.mean(), 'awr_weight': weights.mean(),
+                          'bc_loss': jnp.mean((pred - y) ** 2)}
+        else:
+            actor_loss = jnp.mean((pred - y) ** 2)
+            actor_info = {
+                'actor_loss': actor_loss,
+            }
 
         return actor_loss, actor_info
+
+    def low_state(self, observations):
+        """K-s (PLAN §4, H5): the first low_state_dims observation dims (the robot effect vector e_t) as an extra input
+        of low_actor_flow, next to z; None (the original K) when low_state_dims is 0."""
+        n = int(self.config.get('low_state_dims', 0))
+        return observations[..., :n] if n > 0 else None
 
     def high_level_loss(self, batch, grad_params, rng):
         """High-level losses (value, critic, dynamics, subgoal policy).  Uses no actions: any action-free batch works."""
@@ -318,11 +339,14 @@ class QSIAAgent(flax.struct.PyTreeNode):
         actions = jax.random.normal(low_seed, (*lead, *observations.shape[:-1], self.config['action_dim']))
         if low_noise_scale != 1.0:
             actions = actions * low_noise_scale
+        low_state = self.low_state(observations)
         if low_mean_samples > 1:
             intention_reps = jnp.repeat(jnp.expand_dims(intention_reps, 0), low_mean_samples, axis=0)
+            if low_state is not None:
+                low_state = jnp.repeat(jnp.expand_dims(low_state, 0), low_mean_samples, axis=0)
         for i in range(self.config['flow_steps']):
             t = jnp.full((*lead, *observations.shape[:-1], 1), i / self.config['flow_steps'])
-            vels = self.network.select('low_actor_flow')(intention_reps, None, actions, t)
+            vels = self.network.select('low_actor_flow')(intention_reps, low_state, actions, t)
             actions = actions + vels / self.config['flow_steps']
         if low_mean_samples > 1:
             actions = actions.mean(axis=0)
@@ -424,7 +448,10 @@ class QSIAAgent(flax.struct.PyTreeNode):
         )
         if not config['pretrain']:
             network_info.update(
-                low_actor_flow=(low_actor_flow_def, (ex_intentions, None, ex_actions, ex_times)),
+                low_actor_flow=(low_actor_flow_def, (ex_intentions,
+                                                     ex_observations[..., :config['low_state_dims']]
+                                                     if config.get('low_state_dims', 0) else None,
+                                                     ex_actions, ex_times)),
             )
         networks = {k: v[0] for k, v in network_info.items()}
         network_args = {k: v[1] for k, v in network_info.items()}
@@ -450,6 +477,8 @@ def get_config():
             agent_name='qsia',  # Agent name.
             lr=3e-4,  # Learning rate.
             pretrain=False, # Whether to train the low-level policy or not (True to skip low-level policy training)
+            low_state_dims=0,  # K-s: > 0 feeds the first n observation dims (e_t; 19 on cube/scene) to low_actor_flow
+            low_awr_alpha=0.0,  # K-AWR: > 0 weights K's loss by exp(alpha * progress in steps) under high_value
             batch_size=1024,  # Batch size.
             actor_hidden_dims=(512, 512, 512),  # Actor network hidden dimensions.
             value_hidden_dims=(512, 512, 512),  # Value network hidden dimensions.
