@@ -149,8 +149,8 @@ def main(_):
     dataset_class = dataset_class_dict[config['dataset_class']]
     holdout_info, val_idxs = None, None
     if FLAGS.val_frac > 0:
-        if config['agent_name'] not in ('qsia', 'hiql'):
-            raise NotImplementedError('--val_frac: the held-out selection loss is implemented for qsia and hiql only')
+        if config['agent_name'] not in ('qsia', 'hiql') and not hasattr(agents[config['agent_name']], 'heldout_loss'):
+            raise NotImplementedError('--val_frac: no held-out selection loss for this agent (utils.protocol)')
         fields = dict(train_dataset)
         fields['valids'], val_idxs, holdout_info = holdout_by_trajectory(fields, FLAGS.val_frac, FLAGS.val_seed)
         train_dataset = fields

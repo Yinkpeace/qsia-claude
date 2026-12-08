@@ -340,6 +340,10 @@ class HIQLAgent(flax.struct.PyTreeNode):
             network_info.update(
                 goal_rep=(goal_rep_def, (jnp.concatenate([ex_observations, ex_goals], axis=-1))),
             )
+        if config.get('flat_actor'):  # GCIVL-dagger (agents/gcivl_h.py): flat pi(a | s, g) next to the HIQL modules
+            flat_def = GCActor(hidden_dims=config['actor_hidden_dims'], action_dim=example_batch['actions'].shape[-1],
+                               state_dependent_std=False, const_std=config['const_std'])
+            network_info.update(flat_actor=(flat_def, (ex_observations, ex_goals)))
         networks = {k: v[0] for k, v in network_info.items()}
         network_args = {k: v[1] for k, v in network_info.items()}
 

@@ -71,13 +71,15 @@ def holdout_by_trajectory(data, frac, seed):
 
 def low_actor_val_batch(gc_dataset, idxs, config):
     """Held-out batch for the low-level actor loss, built exactly as HGCDataset.sample builds it (no augmentation)."""
-    k = config['subgoal_steps'] if config.get('actor_subgoal_steps') is None else config['actor_subgoal_steps']
+    k = config.get('heldout_goal_steps') or (config['subgoal_steps'] if config.get('actor_subgoal_steps') is None
+                                             else config['actor_subgoal_steps'])
     final_state_idxs = gc_dataset.terminal_locs[np.searchsorted(gc_dataset.terminal_locs, idxs)]
     goal_idxs = np.minimum(idxs + k, final_state_idxs)
     return dict(observations=np.asarray(gc_dataset.get_observations(idxs)),
                 next_observations=np.asarray(gc_dataset.get_observations(np.minimum(idxs + 1, final_state_idxs))),
                 actions=np.asarray(gc_dataset.dataset['actions'][idxs]),
-                low_actor_goals=np.asarray(gc_dataset.get_high_actions(goal_idxs, idxs)))
+                low_actor_goals=np.asarray(gc_dataset.get_high_actions(goal_idxs, idxs) if hasattr(gc_dataset, 'get_high_actions')
+                                           else gc_dataset.get_observations(goal_idxs)))
 
 
 def low_level_loss(agent):
@@ -85,6 +87,8 @@ def low_level_loss(agent):
     QSIA: the flow-matching loss (fixed noise from rng). HIQL: its AWR-weighted low-actor NLL (value and goal_rep
     frozen; needs next_observations, which low_actor_val_batch provides)."""
     name = agent.config['agent_name']
+    if hasattr(agent, 'heldout_loss'):  # flat baselines (agents/gcbc.py, agents/gcivl_h.py)
+        return lambda params, batch, rng: agent.heldout_loss(batch, params)
     if name in ('qsia', 'qsia_c'):
         return lambda params, batch, rng: agent.low_actor_loss(batch, params, rng)[0]
     if name == 'hiql':
