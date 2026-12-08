@@ -4,7 +4,8 @@ OGBench's GCIVL actor loss, -E[min(exp(alpha (V(s', g) - V(s, g))), 100) log pi(
 HIQL value V(s, phi([s; g])) of the restored backbone (not retrained: the dagger). Goals for the actor are uniform
 future states of the trajectory (HGCDataset's high_actor_goals: actor_p_trajgoal = 1, uniform, as GCIVL's actor goals). alpha = 10, GCIVL's default. Trainable: flat_actor
 only (--trainable_modules=flat_actor). The network is HIQL's plus the flat actor (agents/hiql.py, config flat_actor).
-heldout_loss uses the fixed goal s_{min(t+k, end)}, k = actor_subgoal_steps.
+heldout_loss (the selection signal) is the BC term, -log pi(a | s, g) unweighted, with the fixed goal
+s_{min(t+k, end)}, k = actor_subgoal_steps.
 """
 import jax
 import jax.numpy as jnp
@@ -28,7 +29,9 @@ class GCIVLHAgent(HIQLAgent):
                       'mse': jnp.mean((dist.mode() - batch['actions']) ** 2), 'std': jnp.mean(dist.scale_diag)}
 
     def heldout_loss(self, batch, params):
-        return self.flat_actor_loss(batch, params, 'low_actor_goals')[0]
+        """Selection signal (PLAN §3): the BC term, the unweighted NLL of the true source actions."""
+        dist = self.network.select('flat_actor')(batch['observations'], batch['low_actor_goals'], params=params)
+        return -dist.log_prob(batch['actions']).mean()
 
     @jax.jit
     def update_low_actor(self, batch):
