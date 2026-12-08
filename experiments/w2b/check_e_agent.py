@@ -8,6 +8,7 @@ Checks at full float32 matmul precision (max abs difference must be <= 1e-4):
   4. unbatched path: QSIAAgent.sample_actions with K's modules == E's planner + K decoder (same seed split)
   5. effect_tracking on the true effect changes == 0; sign rule gives +-1 gripper
   6. hot-swap: with_idm(another IDM) changes only the IDM output
+  7. gripper 'idm2': gripper dim from a second IDM (with_grip_idm), arm dims unchanged
 """
 import argparse
 import glob
@@ -110,6 +111,12 @@ def main():
         EffectModel.idm_input(e, e + de))), -1, 1)
     worst['6 hot-swap'] = np.abs(np.asarray(a_w) - other_ref).max()
     worst['6 hot-swap leaves de_hat'] = np.abs(np.asarray(info_w['de_hat']) - np.asarray(info['de_hat'])).max()
+
+    other_blob = pickle.load(open(f'{args.idm_root}/{other}/idm_h1_s{bb}.pkl', 'rb'))
+    mixed = agent.with_grip_idm(other_blob)
+    a_m, _ = dec(mixed.replace(config=mixed.config.copy({'e_gripper': 'idm2'})), obs, sub_r, lo)
+    worst['7 idm2: gripper from the second IDM'] = np.abs(np.asarray(a_m)[:, 4] - other_ref[:, 4]).max()
+    worst['7 idm2: arm from the main IDM'] = np.abs(np.asarray(a_m)[:, :4] - np.asarray(a_e)[:, :4]).max()
 
     ok = True
     for k, v in worst.items():

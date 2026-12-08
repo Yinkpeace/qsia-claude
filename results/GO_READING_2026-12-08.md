@@ -154,3 +154,10 @@ O4 (the in − noisy10k gap grows with h) holds after the retune:
 |---|---|---|---|---|
 | cube | 0.060 | 0.077 | 0.183 | 0.259 |
 | scene | 0.093 | 0.100 | 0.181 | 0.279 |
+
+**Decided 12-09 (user): scene's IDM is accepted at 0.895 with this note; the grid is not extended.** Reasons:
+- The 95% CI covers 0.90.
+- The optimum sits at the grid's lower edge (32×32), but an extension after target R² has been read would be a second
+  retune, and it could gain about 0.01 offline.
+- In closed loop the noisy10k IDM is far below what a 0.01 change could fix: E is 3.3 points against 16.8 from sig10k
+  (`results/E_PILOT_2026-12-08.md` §3). An arm/gripper swap on scene noisy10k (user 12-09) attributes that loss.

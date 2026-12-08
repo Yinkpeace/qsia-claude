@@ -13,6 +13,8 @@ Gripper rule (D-GO-4, 12-08; cube/scene action dim 4, relative gripper control),
   'sign'  sign of the IDM output (full open/close command; label-free)
   'k'     the gripper dim of the fine-tuned K decoder of the same label cell (its modules in extra['k'], same
           subgoal, K's own z): a diagnostic variant, not the method (it needs K's training)
+  'idm2'  the gripper dim of a second IDM (extra['idm2'], with_grip_idm) on the same e and F_e output: the arm/gripper
+          swap diagnostic (12-09), e.g. a noisy-source arm with an in-domain gripper and the reverse; not the method
 
 The class subclasses QSIAAgent so that QSIAAgent.create builds the backbone network (also in parallel-evaluation
 workers); evaluation calls sample_actions_info, which also returns the predicted effect change for tracking.
@@ -71,6 +73,8 @@ class QSIAEAgent(QSIAAgent):
                 a = a.at[..., g].set(jnp.sign(a[..., g]))
             elif rule == 'k':
                 a = a.at[..., g].set(self._k_actions(observations, subgoals, low_seed)[..., g])
+            elif rule == 'idm2':
+                a = a.at[..., g].set(self._mlp('idm2', jnp.concatenate([e, de], -1))[..., g])
             elif rule != 'idm':
                 raise ValueError(f'e_gripper {rule!r}')
         elif rule != 'idm':
@@ -103,6 +107,13 @@ class QSIAEAgent(QSIAAgent):
         config = self.config.copy({'e_idm_hidden': tuple(idm_blob['hidden_dims'])})
         check_compatible(config, idm_blob, 'idm')
         return self.replace(config=config, extra=dict(self.extra, idm=mlp_tree(idm_blob)))
+
+    def with_grip_idm(self, idm_blob):
+        """The same agent with a second IDM whose gripper dim rule 'idm2' uses (same effect reader and horizon)."""
+        hidden = tuple(idm_blob['hidden_dims'])
+        check_compatible(self.config.copy({'e_idm_hidden': hidden}), idm_blob, 'idm')
+        return self.replace(config=self.config.copy({'e_idm2_hidden': hidden}),
+                            extra=dict(self.extra, idm2=mlp_tree(idm_blob)))
 
     def effect_tracking(self, observations, de_hats, actions):
         """Closed-loop effect tracking of one episode (host side, NumPy).

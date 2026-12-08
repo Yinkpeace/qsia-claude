@@ -10,7 +10,8 @@ Nothing is trained here. The run loads
           only module that depends on the label set)
 and evaluates every (IDM, gripper rule) pair in one process: each pair swaps the IDM or the rule into the same agent
 (the hot-swap of PLAN §4), so a comma-separated --idm also evaluates other label sets' IDMs without reloading anything.
-Gripper rules (D-GO-4): idm (the method), sign, k (K's gripper from --k_run's final.pkl; a diagnostic).
+Gripper rules (D-GO-4): idm (the method), sign, k (K's gripper from --k_run's final.pkl; a diagnostic), and idm2
+(12-09 arm/gripper swap diagnostic: the gripper dim from --grip_idm, one file per --idm entry or one for all).
 
 Outputs in <save_dir>/<run_group>/<exp_name>/:
   flags.json      the arguments
@@ -91,7 +92,9 @@ def main():
     ap.add_argument('--fe', default=None)
     ap.add_argument('--idm_root', default='checkpoints/effects/idm_sel')
     ap.add_argument('--idm', default=None, help='comma-separated IDM files (hot-swap); default from --train_dataset')
-    ap.add_argument('--gripper', default='idm', help='comma-separated gripper rules: idm, sign, k')
+    ap.add_argument('--gripper', default='idm', help='comma-separated gripper rules: idm, sign, k, idm2')
+    ap.add_argument('--grip_idm', default=None, help="comma-separated IDM files for rule 'idm2' (gripper dim), one "
+                    'per --idm entry or one for all')
     ap.add_argument('--k_run', default=None, help="K run directory (final.pkl): gripper 'k' and K's training time")
     ap.add_argument('--eval_episodes', type=int, default=50, help='episodes per task')
     ap.add_argument('--eval_workers', type=int, default=12)
@@ -120,11 +123,19 @@ def main():
     else:
         ap.error('give --idm or --train_dataset')
     grippers = [g for g in args.gripper.split(',') if g]
-    for p in [fe_path, *idm_paths]:
+    grip_paths = [p for p in (args.grip_idm or '').split(',') if p]
+    if len(grip_paths) == 1:
+        grip_paths = grip_paths * len(idm_paths)
+    if grip_paths and len(grip_paths) != len(idm_paths):
+        ap.error('--grip_idm needs one file per --idm entry, or one for all')
+    if ('idm2' in grippers) != bool(grip_paths):
+        ap.error("gripper rule 'idm2' and --grip_idm go together")
+    for p in [fe_path, *idm_paths, *grip_paths]:
         if not os.path.exists(p):
             raise FileNotFoundError(p)
     fe_blob = load_blob(fe_path)
     idm_blobs = [load_blob(p) for p in idm_paths]
+    grip_blobs = [load_blob(p) for p in grip_paths] or [None] * len(idm_paths)
     if os.path.realpath(fe_blob['meta']['backbone']) != os.path.realpath(args.restore_path) or \
             int(fe_blob['meta']['restore_epoch']) != args.restore_epoch:
         raise ValueError(f'F_e {fe_path} was trained on {fe_blob["meta"]["backbone"]} @ {fe_blob["meta"]["restore_epoch"]}')
@@ -147,6 +158,7 @@ def main():
         method='QSIA-E (PLAN_2026-12-07.md §4; W2b)', env_name=args.env_name, backbone=args.restore_path,
         restore_epoch=args.restore_epoch, seed=args.seed, h=args.h, train_dataset=args.train_dataset,
         fe=blob_record(fe_path, fe_blob), idm=[blob_record(p, b) for p, b in zip(idm_paths, idm_blobs)],
+        grip_idm=[blob_record(p, b) for p, b in zip(grip_paths, grip_blobs)],
         gripper_rules=grippers, k_run=args.k_run, selection='IDM: held-out source labels (W1 hold-out of the label '
         'file); F_e: target val split, no actions. No checkpoint here is selected on closed-loop success.',
         env_val_split_actions_used=False, written_at=time.strftime('%Y-%m-%d %H:%M:%S'))
@@ -154,11 +166,15 @@ def main():
         json.dump(meta, f, indent=2)
 
     agent = qsia_e.build(base, args.env_name, fe_blob, idm_blobs[0], gripper=grippers[0], k_modules=k_modules)
+    if grip_blobs[0] is not None:
+        agent = agent.with_grip_idm(grip_blobs[0])
     cost = dict(
         labels=dict(idm_train=[b['n_train'] for b in idm_blobs], idm_selection=[b['n_selection'] for b in idm_blobs],
                     note='labelled pairs (t, t+h) of the label file; the hold-out counts inside the budget'),
         idm=[dict(path=p, fit_seconds=b['fit_seconds'], n_params=n_params(b['params']), hidden=list(b['hidden_dims']),
                   selected_step=b['selected_step']) for p, b in zip(idm_paths, idm_blobs)],
+        grip_idm=[dict(path=p, fit_seconds=b['fit_seconds'], n_params=n_params(b['params']))
+                  for p, b in zip(grip_paths, grip_blobs)],
         fe=dict(path=fe_path, fit_seconds=fe_blob['fit_seconds'], n_params=n_params(fe_blob['params']),
                 n_train=fe_blob['n_train'], amortised='one F_e head per backbone and h, shared by every label set'),
         k=dict(run=args.k_run, train_seconds=k_train_seconds(args.k_run) if args.k_run else None,
@@ -178,9 +194,11 @@ def main():
         print('decode latency (ms, CPU):', json.dumps({k: round(v, 2) for k, v in lat.items()}))
 
     rows = []
-    for idm_path, idm_blob in zip(idm_paths, idm_blobs):
+    for i, (idm_path, idm_blob) in enumerate(zip(idm_paths, idm_blobs)):
         for rule in grippers:
             variant = agent.with_idm(idm_blob)
+            if grip_blobs[i] is not None:
+                variant = variant.with_grip_idm(grip_blobs[i])
             variant = variant.replace(config=variant.config.copy({'e_gripper': rule}))
             t0 = time.time()
             per_task, info = evaluate_parallel(
@@ -188,8 +206,11 @@ def main():
                 num_eval_episodes=args.eval_episodes, num_workers=args.eval_workers, seed=args.seed,
                 eval_temperature=0, eval_gaussian=None, action_dim=action_dim,
                 example_batch=example_batch(ex_obs, action_dim), payload_dir=run_dir)
-            row = dict(variant=f'{os.path.basename(os.path.dirname(idm_path))}|{rule}', idm=idm_path, gripper=rule,
-                       h=args.h, episodes_per_task=args.eval_episodes)
+            name = f'{os.path.basename(os.path.dirname(idm_path))}|{rule}'
+            if rule == 'idm2':
+                name += f':{os.path.basename(os.path.dirname(grip_paths[i]))}'
+            row = dict(variant=name, idm=idm_path, gripper=rule, h=args.h, episodes_per_task=args.eval_episodes,
+                       grip_idm=grip_paths[i] if rule == 'idm2' else '')
             row['overall_success'] = float(np.mean([per_task[t]['success'] for t in task_ids]))
             for t in task_ids:
                 row[f'{task_infos[t - 1]["task_name"]}_success'] = per_task[t]['success']

@@ -20,16 +20,28 @@ import numpy as np
 _WORKER = {}
 
 
+def parse_cores(spec):
+    """CPU ids from '0,1,2' or '0-3,64-67' (a malformed list used to raise inside the pool initializer, and Pool
+    respawns failed workers forever, so the evaluation hung instead of failing)."""
+    cores = []
+    for part in spec.split(','):
+        part = part.strip()
+        if part:
+            lo, _, hi = part.partition('-')
+            cores.extend(range(int(lo), int(hi) + 1) if hi else [int(lo)])
+    return cores
+
+
 def _pick_core(identity, core_offset, num_workers, n_cpu):
     """CPU for the pool worker with multiprocessing identity `identity` (1-based; it keeps counting across the pools
     a process creates, one pool per evaluation).
 
-    With EVAL_CORES (comma-separated CPU ids; run_queue.py sets a disjoint list per queue slot) worker i of a pool gets
+    With EVAL_CORES (comma-separated CPU ids or ranges; run_queue.py sets a disjoint list per queue slot) worker i of a pool gets
     EVAL_CORES[i mod len], so concurrent runs never share a CPU. Without it the old rule applies: a block starting at
     `core_offset`, which is pseudo-random per process, so the blocks of concurrent runs can collide (on 2026-12-07 eight
     S0 runs shared 54 of 128 CPUs).
     """
-    cores = [int(c) for c in os.environ.get('EVAL_CORES', '').split(',') if c.strip()]
+    cores = parse_cores(os.environ.get('EVAL_CORES', ''))
     if cores:
         i = (identity - 1) % num_workers if num_workers else identity - 1
         return cores[i % len(cores)]
