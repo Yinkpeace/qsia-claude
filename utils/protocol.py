@@ -75,8 +75,21 @@ def low_actor_val_batch(gc_dataset, idxs, config):
     final_state_idxs = gc_dataset.terminal_locs[np.searchsorted(gc_dataset.terminal_locs, idxs)]
     goal_idxs = np.minimum(idxs + k, final_state_idxs)
     return dict(observations=np.asarray(gc_dataset.get_observations(idxs)),
+                next_observations=np.asarray(gc_dataset.get_observations(np.minimum(idxs + 1, final_state_idxs))),
                 actions=np.asarray(gc_dataset.dataset['actions'][idxs]),
                 low_actor_goals=np.asarray(gc_dataset.get_high_actions(goal_idxs, idxs)))
+
+
+def low_level_loss(agent):
+    """The agent's low-level training loss as fn(params, batch, rng) -> scalar, for the held-out selection loss.
+    QSIA: the flow-matching loss (fixed noise from rng). HIQL: its AWR-weighted low-actor NLL (value and goal_rep
+    frozen; needs next_observations, which low_actor_val_batch provides)."""
+    name = agent.config['agent_name']
+    if name in ('qsia', 'qsia_c'):
+        return lambda params, batch, rng: agent.low_actor_loss(batch, params, rng)[0]
+    if name == 'hiql':
+        return lambda params, batch, rng: agent.low_actor_loss(batch, params)[0]
+    raise NotImplementedError(f'held-out low-level loss for agent {name!r}')
 
 
 class HeldOutLoss:
@@ -98,7 +111,7 @@ class HeldOutLoss:
                                               val_batch) for c in range(n_chunks)]
         self.keys = list(jax.random.split(jax.random.PRNGKey(10_000 + int(seed)), n_chunks))
         self.n, self.rows, self.chunk = n, rows, chunk
-        self._fn = jax.jit(lambda params, batch, rng: agent.low_actor_loss(batch, params, rng)[0])
+        self._fn = jax.jit(low_level_loss(agent))
 
     def __call__(self, params):
         return float(np.mean([float(self._fn(params, b, k)) for b, k in zip(self.chunks, self.keys)]))

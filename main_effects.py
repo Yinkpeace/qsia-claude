@@ -1,4 +1,5 @@
-"""QSIA-E closed loop (PLAN_2026-12-07.md, W2b): evaluate a frozen backbone with effects decoding.
+"""QSIA-E / HIQL-E closed loop (PLAN_2026-12-07.md, W2b, W6a): evaluate a frozen backbone with effects decoding.
+The backbone's flags.json decides the host (QSIA or HIQL); F_e must have been trained on that host's features.
 
   python main_effects.py --env_name=cube-double-play-v0 --restore_path=checkpoints/cube-double-play-v0__clean__qsia__sd0 \
       --train_dataset=cube-double-noisy-v0-100k-n10000-random-m0.npz --seed=0 --gripper=idm,sign,k \
@@ -155,7 +156,7 @@ def main():
     base = restore_backbone(args.restore_path, ex_obs, action_dim, args.restore_epoch, backbone_config(args.restore_path))
 
     meta = dict(
-        method='QSIA-E (PLAN_2026-12-07.md §4; W2b)', env_name=args.env_name, backbone=args.restore_path,
+        method=f"{base.config['agent_name'].upper()}-E (PLAN_2026-12-07.md §4; W2b, W6a)", env_name=args.env_name, backbone=args.restore_path,
         restore_epoch=args.restore_epoch, seed=args.seed, h=args.h, train_dataset=args.train_dataset,
         fe=blob_record(fe_path, fe_blob), idm=[blob_record(p, b) for p, b in zip(idm_paths, idm_blobs)],
         grip_idm=[blob_record(p, b) for p, b in zip(grip_paths, grip_blobs)],
@@ -184,7 +185,8 @@ def main():
     if args.latency == 'True':
         cpu = jax.devices('cpu')[0]
         o, g = jax.device_put(ex_obs[0], cpu), jax.device_put(ex_obs[0], cpu)
-        fns = {'K (QSIA low_actor_flow)': jax.device_put(base, cpu).sample_actions}
+        k_label = 'K (QSIA low_actor_flow)' if base.config['agent_name'] == 'qsia' else 'K (HIQL low_actor)'
+        fns = {k_label: jax.device_put(base, cpu).sample_actions}
         for rule in grippers:
             fns[f'E gripper={rule}'] = jax.device_put(agent.replace(config=agent.config.copy({'e_gripper': rule})),
                                                       cpu).sample_actions

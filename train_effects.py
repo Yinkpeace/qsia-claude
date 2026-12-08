@@ -13,7 +13,8 @@ IDM_h on SOURCE labels:   a_t ~ IDM_h(e_t, e_{t+h} - e_t)
   -> checkpoints/effects/idm/<label file stem>/idm_h<h>_s<seed>.pkl
 
 F_e,h on TARGET action-free data, one head per backbone and horizon:   e_{t+h} - e_t ~ F_e,h(psi(s_t), e_t, z)
-  - psi = state_rep(s_t) and z = intention_rep(s_t, s_{min(t+k, end)}) of the frozen backbone, k = its subgoal_steps
+  - QSIA: psi = state_rep(s_t), z = intention_rep(s_t, s_{min(t+k, end)}), k = subgoal_steps; HIQL: psi = s_t,
+    z = goal_rep([s_t; s_{min(t+k, end)}]), k = actor_subgoal_steps (utils.effects.load_backbone)
     (the low-actor goal of training). The actions of the target files are never read.
   - Data: <env>-900k.npz (the backbone's pretraining split). Selection: the same loss on <env>-val.npz (target states,
     no actions: legitimate under §3), every 1,000 steps.
@@ -76,13 +77,13 @@ def train_idm(args):
 def train_fe(args):
     import jax.numpy as jnp
 
-    from utils.effects import Backbone, effect_dims, fit_mlp, goal_rows, pair_rows, save_blob
+    from utils.effects import effect_dims, fit_mlp, goal_rows, load_backbone, pair_rows, save_blob
 
     env = args.env_name
     tr_d = load_npz(args.data or f'{env}-900k.npz', ('observations', 'terminals'))      # no actions loaded
     sv_d = load_npz(args.sel_data or f'{env}-val.npz', ('observations', 'terminals'))
     act_dim = np.load(os.path.join(D, f'{env}-val.npz'))['actions'].shape[1]
-    bb = Backbone(args.backbone, tr_d['observations'], act_dim, epoch=args.restore_epoch)
+    bb = load_backbone(args.backbone, tr_d['observations'], act_dim, epoch=args.restore_epoch)
     k = bb.subgoal_steps
     dims = effect_dims(env, tr_d['observations'].shape[1], args.space)
     name = os.path.basename(os.path.normpath(args.backbone))
@@ -109,9 +110,8 @@ def train_fe(args):
         blob = fit_mlp(x_tr[tr], e_tr[tr + h] - e_tr[tr], x_sv[sv], e_sv[sv + h] - e_sv[sv], seed=args.seed,
                        steps=args.steps, eval_every=args.eval_every, hidden=args.hidden, log=log)
         blob.update(kind='fe', h=h, env_name=env, space=args.space, effect_dims=dims.tolist(),
-                    inputs='concat(psi(s_t) [state_rep], e_t, z [intention_rep(s_t, s_{min(t+k,end)})])',
-                    target='e_{t+h} - e_t', psi_dim=int(bb.config['state_rep_dim']),
-                    z_dim=int(bb.config['intention_dim']), subgoal_steps=k,
+                    inputs=bb.inputs, target='e_{t+h} - e_t', psi_dim=bb.psi_dim, z_dim=bb.z_dim, subgoal_steps=k,
+                    host=bb.config['agent_name'],
                     meta=dict(backbone=args.backbone, restore_epoch=args.restore_epoch,
                               data=args.data or f'{env}-900k.npz', selection_data=args.sel_data or f'{env}-val.npz',
                               selection='target val, standardised MSE (no actions)',

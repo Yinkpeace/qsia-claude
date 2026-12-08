@@ -30,8 +30,12 @@ from agents.qsia import QSIAAgent
 from utils.networks import MLP
 
 
-class QSIAEAgent(QSIAAgent):
-    extra: Any = None  # dict(fe=..., idm=..., [k=...]); see effect_extra()
+class EffectsDecoding:
+    """Mixin: effects decoding from a host's features (QSIAEAgent, agents/hiql_e.HIQLEAgent).
+
+    The host supplies psi and z; this part applies F_e and the IDM (from `extra`), the gripper rules, the hot-swaps
+    and the closed-loop effect tracking. The subclass defines the dataclass field `extra`.
+    """
 
     def _mlp(self, which, x):
         p = self.extra[which]
@@ -40,28 +44,10 @@ class QSIAEAgent(QSIAAgent):
             {'params': p['params']}, (x - p['in_mean']) / p['in_std'])
         return y * p['out_std'] + p['out_mean']
 
-    def _plan(self, observations, goals, high_seed):
-        """QSIAAgent.sample_actions' high level for one observation or a batch (same draws for one observation)."""
-        ns, fs = self.config['num_samples'], self.config['flow_steps']
-        n_subgoals = jax.random.normal(high_seed, (ns, *observations.shape[:-1], self.config['goal_dim']))
-        n_observations = jnp.repeat(jnp.expand_dims(observations, 0), ns, axis=0)
-        n_goals = jnp.repeat(jnp.expand_dims(goals, 0), ns, axis=0)
-        for i in range(fs):
-            t = jnp.full((ns, *observations.shape[:-1], 1), i / fs)
-            vels = self.network.select('high_actor_flow')(n_observations, n_goals, n_subgoals, t)
-            n_subgoals = n_subgoals + vels / fs
-        q = self.network.select('high_critic')(n_observations, goals=n_goals, actions=n_subgoals).min(axis=0)
-        best = jnp.argmax(q, axis=0)
-        if observations.ndim == 1:
-            return n_subgoals[best]
-        return n_subgoals[best, jnp.arange(observations.shape[0])]
-
-    def decode(self, observations, subgoals, low_seed):
-        """Effects decoding for given subgoals: (actions, info). Shared by sample_actions_info and the tests."""
+    def _effects_actions(self, observations, psi, z, k_action):
+        """(actions, info) from F_e(psi, e, z) and the IDM; k_action() gives the host's K actions (gripper rule 'k')."""
         dims = jnp.asarray(self.config['e_dims'])
         e = observations[..., dims]
-        z = self.network.select('intention_rep')(observations, subgoals)
-        psi = self.network.select('state_rep')(observations)
         de = self._mlp('fe', jnp.concatenate([psi, e, z], -1))
         a = self._mlp('idm', jnp.concatenate([e, de], -1))
         info = dict(de_hat=de)
@@ -72,7 +58,7 @@ class QSIAEAgent(QSIAAgent):
             if rule == 'sign':
                 a = a.at[..., g].set(jnp.sign(a[..., g]))
             elif rule == 'k':
-                a = a.at[..., g].set(self._k_actions(observations, subgoals, low_seed)[..., g])
+                a = a.at[..., g].set(k_action()[..., g])
             elif rule == 'idm2':
                 a = a.at[..., g].set(self._mlp('idm2', jnp.concatenate([e, de], -1))[..., g])
             elif rule != 'idm':
@@ -80,27 +66,6 @@ class QSIAEAgent(QSIAAgent):
         elif rule != 'idm':
             raise ValueError(f'e_gripper {rule!r} needs a gripper dim (cube/scene)')
         return jnp.clip(a, -1, 1), info
-
-    def _k_actions(self, observations, subgoals, low_seed):
-        """K's decoder (fine-tuned modules in extra['k']) on the same subgoal, one flow sample as in K's evaluation."""
-        params = dict(self.network.params, **self.extra['k'])
-        fs = self.config['flow_steps']
-        zk = self.network.select('intention_rep')(observations, subgoals, params=params)
-        a = jax.random.normal(low_seed, (*observations.shape[:-1], self.config['action_dim']))
-        for i in range(fs):
-            t = jnp.full((*observations.shape[:-1], 1), i / fs)
-            a = a + self.network.select('low_actor_flow')(zk, None, a, t, params=params) / fs
-        return jnp.clip(a, -1, 1)
-
-    @jax.jit
-    def sample_actions_info(self, observations, goals=None, seed=None, temperature=1.0):
-        high_seed, low_seed = jax.random.split(seed)
-        subgoals = self._plan(observations, goals, high_seed)
-        return self.decode(observations, subgoals, low_seed)
-
-    @jax.jit
-    def sample_actions(self, observations, goals=None, seed=None, temperature=1.0):
-        return self.sample_actions_info(observations, goals=goals, seed=seed, temperature=temperature)[0]
 
     def with_idm(self, idm_blob):
         """Hot-swap: the same agent with another IDM file (same effect reader and horizon)."""
@@ -142,6 +107,53 @@ class QSIAEAgent(QSIAAgent):
         return out
 
 
+class QSIAEAgent(EffectsDecoding, QSIAAgent):
+    extra: Any = None  # dict(fe=..., idm=..., [idm2=...], [k=...]); see effect_extra()
+
+    def _plan(self, observations, goals, high_seed):
+        """QSIAAgent.sample_actions' high level for one observation or a batch (same draws for one observation)."""
+        ns, fs = self.config['num_samples'], self.config['flow_steps']
+        n_subgoals = jax.random.normal(high_seed, (ns, *observations.shape[:-1], self.config['goal_dim']))
+        n_observations = jnp.repeat(jnp.expand_dims(observations, 0), ns, axis=0)
+        n_goals = jnp.repeat(jnp.expand_dims(goals, 0), ns, axis=0)
+        for i in range(fs):
+            t = jnp.full((ns, *observations.shape[:-1], 1), i / fs)
+            vels = self.network.select('high_actor_flow')(n_observations, n_goals, n_subgoals, t)
+            n_subgoals = n_subgoals + vels / fs
+        q = self.network.select('high_critic')(n_observations, goals=n_goals, actions=n_subgoals).min(axis=0)
+        best = jnp.argmax(q, axis=0)
+        if observations.ndim == 1:
+            return n_subgoals[best]
+        return n_subgoals[best, jnp.arange(observations.shape[0])]
+
+    def decode(self, observations, subgoals, low_seed):
+        """Effects decoding for given subgoals: (actions, info). Shared by sample_actions_info and the tests."""
+        z = self.network.select('intention_rep')(observations, subgoals)
+        psi = self.network.select('state_rep')(observations)
+        return self._effects_actions(observations, psi, z, lambda: self._k_actions(observations, subgoals, low_seed))
+
+    def _k_actions(self, observations, subgoals, low_seed):
+        """K's decoder (fine-tuned modules in extra['k']) on the same subgoal, one flow sample as in K's evaluation."""
+        params = dict(self.network.params, **self.extra['k'])
+        fs = self.config['flow_steps']
+        zk = self.network.select('intention_rep')(observations, subgoals, params=params)
+        a = jax.random.normal(low_seed, (*observations.shape[:-1], self.config['action_dim']))
+        for i in range(fs):
+            t = jnp.full((*observations.shape[:-1], 1), i / fs)
+            a = a + self.network.select('low_actor_flow')(zk, None, a, t, params=params) / fs
+        return jnp.clip(a, -1, 1)
+
+    @jax.jit
+    def sample_actions_info(self, observations, goals=None, seed=None, temperature=1.0):
+        high_seed, low_seed = jax.random.split(seed)
+        subgoals = self._plan(observations, goals, high_seed)
+        return self.decode(observations, subgoals, low_seed)
+
+    @jax.jit
+    def sample_actions(self, observations, goals=None, seed=None, temperature=1.0):
+        return self.sample_actions_info(observations, goals=goals, seed=seed, temperature=temperature)[0]
+
+
 # ------------------------------------------------------------------------------------------------ building helpers
 def mlp_tree(blob):
     """The pytree QSIAEAgent._mlp applies: params and the input/output statistics (float32)."""
@@ -169,7 +181,7 @@ def effect_config(config, env_name, fe_blob, idm_blob, gripper='idm'):
     dims = tuple(int(d) for d in fe_blob['effect_dims'])
     sl = action_slices(env_name, len(idm_blob['out_mean']))
     config.update(
-        agent_name='qsia_e', e_dims=dims, e_h=int(fe_blob['h']), e_space=fe_blob.get('space', 'robot'),
+        agent_name={'qsia': 'qsia_e', 'hiql': 'hiql_e'}[config['agent_name']], e_dims=dims, e_h=int(fe_blob['h']), e_space=fe_blob.get('space', 'robot'),
         e_fe_hidden=tuple(fe_blob['hidden_dims']), e_idm_hidden=tuple(idm_blob['hidden_dims']), e_gripper=gripper,
         e_gripper_dim=int(sl['gripper'][0]) if 'gripper' in sl else -1,
         e_groups=tuple((k, tuple(int(i) for i in v)) for k, v in effect_groups(env_name, len(dims)).items()),
@@ -185,12 +197,19 @@ def effect_extra(fe_blob, idm_blob, k_modules=None):
 
 
 def build(backbone_agent, env_name, fe_blob, idm_blob, gripper='idm', k_modules=None):
-    """QSIAEAgent from a restored QSIAAgent backbone and the two effect files. k_modules (a K run's final.pkl modules)
+    """QSIAEAgent (or HIQLEAgent, for a restored HIQLAgent) from a restored backbone and the two effect files. k_modules (a K run's final.pkl modules)
     are kept in extra['k'] whenever given, so any variant can switch to gripper 'k'."""
     if gripper == 'k' and k_modules is None:
         raise ValueError("gripper 'k' needs the K modules (final.pkl of the K run)")
+    host = backbone_agent.config['agent_name']
+    if fe_blob.get('host', 'qsia') != host:
+        raise ValueError(f"F_e was trained on {fe_blob.get('host', 'qsia')} features; the backbone is {host}")
     cfg = effect_config(backbone_agent.config, env_name, fe_blob, idm_blob, gripper)
     check_compatible(cfg, fe_blob, 'fe')
     check_compatible(cfg, idm_blob, 'idm')
-    return QSIAEAgent(backbone_agent.rng, network=backbone_agent.network, config=flax.core.FrozenDict(**cfg),
-                      extra=effect_extra(fe_blob, idm_blob, k_modules))
+    if host == 'hiql':
+        from agents.hiql_e import HIQLEAgent as cls
+    else:
+        cls = QSIAEAgent
+    return cls(backbone_agent.rng, network=backbone_agent.network, config=flax.core.FrozenDict(**cfg),
+               extra=effect_extra(fe_blob, idm_blob, k_modules))

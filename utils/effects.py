@@ -277,14 +277,17 @@ def pl_dataset(source, env_name, target_path, idm_blob, mode):
 
 # ----------------------------------------------------------------------------------------------- backbone access
 def backbone_config(backbone_dir):
-    """QSIA config of a pretrained backbone (its flags.json), with the low level enabled (pretrain=False)."""
+    """Config of a pretrained backbone (its flags.json; QSIA or HIQL by agent_name), with the low level enabled
+    (pretrain=False)."""
+    import importlib
     import json
-
-    from agents.qsia import get_config
 
     with open(os.path.join(backbone_dir, 'flags.json')) as f:
         saved = json.load(f)['agent']
-    config = get_config()
+    name = saved.get('agent_name', 'qsia')
+    if name not in ('qsia', 'hiql'):
+        raise ValueError(f'{backbone_dir}: backbone agent {name!r} (qsia or hiql)')
+    config = importlib.import_module(f'agents.{name}').get_config()
     for k, v in saved.items():
         if k in config and k not in ('pretrain', 'action_dim', 'goal_dim') and v is not None:
             config[k] = tuple(v) if isinstance(v, list) else v
@@ -299,13 +302,21 @@ def example_batch(example_obs, action_dim):
 
 
 def restore_backbone(backbone_dir, example_obs, action_dim, epoch=900000, config=None):
-    """Restore a frozen QSIA backbone (params_<epoch>.pkl) as a QSIAAgent."""
-    from agents.qsia import QSIAAgent
+    """Restore a frozen backbone (params_<epoch>.pkl) as a QSIAAgent or HIQLAgent (by the config's agent_name; the
+    low level, absent from an action-free checkpoint, is freshly initialised)."""
+    from agents import agents
     from utils.flax_utils import restore_agent
 
     config = config if config is not None else backbone_config(backbone_dir)
-    agent = QSIAAgent.create(0, example_batch(example_obs, action_dim), config)
+    agent = agents[config['agent_name']].create(0, example_batch(example_obs, action_dim), config)
     return restore_agent(agent, backbone_dir, epoch)
+
+
+def load_backbone(backbone_dir, example_obs, action_dim, epoch=900000, k_modules=None):
+    """Backbone (QSIA) or HIQLBackbone, by the backbone's agent_name."""
+    name = backbone_config(backbone_dir)['agent_name']
+    cls = HIQLBackbone if name == 'hiql' else Backbone
+    return cls(backbone_dir, example_obs, action_dim, epoch=epoch, k_modules=k_modules)
 
 
 class Backbone:
@@ -324,6 +335,8 @@ class Backbone:
             agent = load_modules(agent, k_modules)
         self.agent, self.config, self.dir = agent, agent.config, backbone_dir
         self.subgoal_steps = int(self.config['subgoal_steps'])
+        self.psi_dim, self.z_dim = int(self.config['state_rep_dim']), int(self.config['intention_dim'])
+        self.inputs = 'concat(psi(s_t) [state_rep], e_t, z [intention_rep(s_t, s_{min(t+k,end)})])'
         net, cfg = agent.network, agent.config
         self.params = net.params
         ns, fs = int(cfg['num_samples']), int(cfg['flow_steps'])
@@ -376,3 +389,64 @@ class Backbone:
                            jax.random.fold_in(jax.random.PRNGKey(seed), i // batch), m)
             mean.append(np.asarray(a)); one.append(np.asarray(b))
         return np.concatenate(mean), np.concatenate(one)
+
+
+class HIQLBackbone:
+    """Frozen HIQL backbone (pretrain=True; plus, optionally, a fine-tuned HIQL-K low actor): batched psi, z, planner.
+
+    HIQL-E's F_e inputs (PLAN §4): psi = s (the state; HIQL learns no separate state representation on state inputs, and
+    its low actor also reads s), z = phi_w = goal_rep([s; w]) for the subgoal w = s_{min(t+k, end)}, k =
+    actor_subgoal_steps, in hindsight. In closed loop phi_w is the high actor's sample, length-normalised exactly as
+    HIQLAgent.sample_actions does. Same interface as Backbone.
+    """
+
+    def __init__(self, backbone_dir, example_obs, action_dim, epoch=900000, k_modules=None):
+        from utils.protocol import load_modules
+
+        agent = restore_backbone(backbone_dir, example_obs, action_dim, epoch)
+        if not agent.config['use_rep'] or agent.config['encoder'] is not None:
+            raise ValueError('HIQLBackbone: state HIQL with use_rep=True only (pixels: the W9/W10 track)')
+        if k_modules is not None:
+            agent = load_modules(agent, k_modules)
+        self.agent, self.config, self.dir = agent, agent.config, backbone_dir
+        self.subgoal_steps = int(self.config['actor_subgoal_steps'])
+        self.psi_dim, self.z_dim = int(np.asarray(example_obs).shape[-1]), int(self.config['rep_dim'])
+        self.inputs = 'concat(psi = s_t, e_t, z = phi_w [goal_rep([s_t; s_{min(t+k,end)}])])'
+        net = agent.network
+        self.params = net.params
+
+        def z(params, o, g):
+            return net.select('goal_rep')(jnp.concatenate([o, g], -1), params=params)
+
+        def plan(params, o, g, key, temperature):
+            reps = net.select('high_actor')(o, g, temperature=temperature, params=params).sample(seed=key)
+            return reps / jnp.linalg.norm(reps, axis=-1, keepdims=True) * jnp.sqrt(reps.shape[-1])
+
+        def k_act(params, o, rep, key, temperature):
+            dist = net.select('low_actor')(o, rep, goal_encoded=True, temperature=temperature, params=params)
+            return jnp.clip(dist.mode(), -1, 1), jnp.clip(dist.sample(seed=key), -1, 1)
+
+        self._z, self._plan = jax.jit(z), jax.jit(plan)
+        self._k = jax.jit(k_act)
+
+    def psi(self, obs, batch=65536, host=True):
+        return np.asarray(obs, np.float32) if host else jnp.asarray(obs, jnp.float32)
+
+    def z(self, obs, goals, batch=65536, host=True):
+        return batched(lambda o, g: self._z(self.params, o, g), obs, goals, batch=batch, host=host)
+
+    def plan(self, obs, goals, seed, batch=4096, temperature=0.0):
+        """phi_w from the high actor (temperature 0 = its mode, as in evaluation with eval_temperature=0)."""
+        out = [np.asarray(self._plan(self.params, obs[i:i + batch], goals[i:i + batch],
+                                     jax.random.fold_in(jax.random.PRNGKey(seed), i // batch), temperature))
+               for i in range(0, len(obs), batch)]
+        return np.concatenate(out)
+
+    def k_actions(self, obs, reps, seed, m=None, batch=4096, temperature=0.0):
+        """(mode, one sample) of the HIQL-K low actor, both clipped to [-1, 1]."""
+        mode, one = [], []
+        for i in range(0, len(obs), batch):
+            a, b = self._k(self.params, obs[i:i + batch], reps[i:i + batch],
+                           jax.random.fold_in(jax.random.PRNGKey(seed), i // batch), temperature)
+            mode.append(np.asarray(a)); one.append(np.asarray(b))
+        return np.concatenate(mode), np.concatenate(one)

@@ -6,6 +6,7 @@ from agents.hiql_gclaom import HIQL_GCLAOMAgent
 from agents.qsia import QSIAAgent
 from agents.qsia_c import QSIACAgent
 from agents.qsia_e import QSIAEAgent
+from agents.hiql_e import HIQLEAgent
 
 agents = dict(
     hgcfbc=HGCFBCAgent,
@@ -16,4 +17,5 @@ agents = dict(
     qsia=QSIAAgent,
     qsia_c=QSIACAgent,
     qsia_e=QSIAEAgent,
+    hiql_e=HIQLEAgent,
 )
