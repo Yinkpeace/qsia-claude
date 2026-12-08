@@ -1,0 +1,37 @@
+Offline probes, antmaze-large-navigate-v0, backbones [0, 1, 2, 3, 4]: arm R2 on the target val split, mean +- 95% t over backbones
+
+Planner subgoal vs the data's s_t+k (effect dims, R2):  -0.430 +- 0.011 (n=5)
+
+O1  effect IDM on the true next effect (h=1); G-O needs >= 0.90
+  id10k       arm   0.842 +- 0.007 (n=5)   gripper     nan (n=0)
+  explore10k  arm   0.854 +- 0.005 (n=5)   gripper     nan (n=0)
+  id100k      arm   0.887 +- 0.002 (n=5)   gripper     nan (n=0)
+  explore100k arm   0.879 +- 0.006 (n=5)   gripper     nan (n=0)
+
+O2  F_e: R2 of e_{t+h} - e_t, position-like and velocity dims (plan z: distance from the data's future, not an error)
+  h=1  pos  hind   0.978 +- 0.000 (n=5)   plan   0.975 +- 0.000 (n=5)
+  h=1  vel  hind   0.932 +- 0.000 (n=5)   plan   0.922 +- 0.001 (n=5)
+
+cov_e  share of target (e_t, de) inside the source kNN radius
+  id10k         0.943 +- 0.000 (n=5)
+  explore10k    0.951 +- 0.000 (n=5)
+  id100k        0.955 +- 0.000 (n=5)
+  explore100k   0.958 +- 0.000 (n=5)
+
+O3  decoders with plan z (h=1 for E; K at its k=25); arm R2
+  id10k       K   0.760 +- 0.003 (n=5) | K1   0.760 +- 0.003 (n=5) | K_es   0.717 +- 0.008 (n=5) | E   0.732 +- 0.003 (n=5) | IDMtrue   0.842 +- 0.007 (n=5)
+  explore10k  K   0.478 +- 0.011 (n=5) | K1   0.478 +- 0.011 (n=5) | K_es   0.370 +- 0.013 (n=5) | E   0.618 +- 0.018 (n=5) | IDMtrue   0.854 +- 0.005 (n=5)
+  id100k      K   0.734 +- 0.005 (n=5) | K1   0.732 +- 0.005 (n=5) | K_es   0.776 +- 0.001 (n=5) | E   0.760 +- 0.003 (n=5) | IDMtrue   0.887 +- 0.002 (n=5)
+  explore100k K   0.055 +- 0.019 (n=5) | K1   0.043 +- 0.019 (n=5) | K_es   0.569 +- 0.012 (n=5) | E   0.632 +- 0.011 (n=5) | IDMtrue   0.879 +- 0.006 (n=5)
+  id10k vs explore10k: K gap   0.282 +- 0.011 (n=5) | closure   0.494 +- 0.074 (n=5) | IDMtrue - E   0.236 +- 0.020 (n=5) | D_off   0.168 +- 0.024 (n=5)
+    G-O (plan z): closure >= 0.5 FAIL; IDMtrue - E <= 0.08 FAIL; IDM >= 0.90 FAIL
+  id100k vs explore100k: K gap   0.680 +- 0.023 (n=5) | closure   0.850 +- 0.015 (n=5) | IDMtrue - E   0.247 +- 0.013 (n=5) | D_off   0.552 +- 0.028 (n=5)
+    G-O (plan z): closure >= 0.5 PASS; IDMtrue - E <= 0.08 FAIL; IDM >= 0.90 FAIL
+
+O3  decoders with hind z (h=1 for E; K at its k=25); arm R2
+  id10k       K   0.782 +- 0.003 (n=5) | K1   0.782 +- 0.003 (n=5) | K_es   0.746 +- 0.008 (n=5) | E   0.752 +- 0.004 (n=5) | IDMtrue   0.842 +- 0.007 (n=5)
+  explore10k  K   0.488 +- 0.011 (n=5) | K1   0.488 +- 0.011 (n=5) | K_es   0.379 +- 0.013 (n=5) | E   0.647 +- 0.017 (n=5) | IDMtrue   0.854 +- 0.005 (n=5)
+  id100k      K   0.767 +- 0.004 (n=5) | K1   0.765 +- 0.004 (n=5) | K_es   0.809 +- 0.002 (n=5) | E   0.782 +- 0.004 (n=5) | IDMtrue   0.887 +- 0.002 (n=5)
+  explore100k K   0.073 +- 0.019 (n=5) | K1   0.061 +- 0.019 (n=5) | K_es   0.578 +- 0.013 (n=5) | E   0.661 +- 0.010 (n=5) | IDMtrue   0.879 +- 0.006 (n=5)
+  id10k vs explore10k: K gap   0.294 +- 0.012 (n=5) | closure   0.538 +- 0.065 (n=5) | IDMtrue - E   0.207 +- 0.019 (n=5) | D_off   0.189 +- 0.025 (n=5)
+  id100k vs explore100k: K gap   0.694 +- 0.022 (n=5) | closure   0.847 +- 0.014 (n=5) | IDMtrue - E   0.218 +- 0.012 (n=5) | D_off   0.574 +- 0.026 (n=5)

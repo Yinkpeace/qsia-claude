@@ -1,0 +1,64 @@
+Offline probes, cube-double-play-v0, backbones [0, 1, 2, 3, 4]: arm R2 on the target val split, mean +- 95% t over backbones
+
+Planner subgoal vs the data's s_t+k (effect dims, R2):   0.854 +- 0.001 (n=5)
+
+O1  effect IDM on the true next effect (h=1); G-O needs >= 0.90
+  id10k       arm   0.996 +- 0.001 (n=5)   gripper   0.924 +- 0.002 (n=5)
+  noisy10k    arm   0.926 +- 0.013 (n=5)   gripper  -2.868 +- 0.330 (n=5)
+  sig10k      arm   0.973 +- 0.001 (n=5)   gripper   0.878 +- 0.005 (n=5)
+  id100k      arm   0.998 +- 0.000 (n=5)   gripper   0.938 +- 0.000 (n=5)
+  noisy100k   arm   0.947 +- 0.003 (n=5)   gripper  -2.626 +- 0.279 (n=5)
+
+O2  F_e: R2 of e_{t+h} - e_t, position-like and velocity dims (plan z: distance from the data's future, not an error)
+  h=1  pos  hind   0.797 +- 0.015 (n=5)   plan   0.510 +- 0.011 (n=5)
+  h=1  vel  hind   0.535 +- 0.029 (n=5)   plan  -0.187 +- 0.041 (n=5)
+  h=2  pos  hind   0.891 +- 0.004 (n=5)   plan   0.650 +- 0.006 (n=5)
+  h=2  vel  hind   0.722 +- 0.025 (n=5)   plan   0.261 +- 0.015 (n=5)
+  h=5  pos  hind   0.922 +- 0.007 (n=5)   plan   0.752 +- 0.003 (n=5)
+  h=5  vel  hind   0.756 +- 0.026 (n=5)   plan   0.600 +- 0.004 (n=5)
+  h=10 pos  hind   0.872 +- 0.010 (n=5)   plan   0.772 +- 0.004 (n=5)
+  h=10 vel  hind   0.764 +- 0.005 (n=5)   plan   0.736 +- 0.005 (n=5)
+
+cov_e  share of target (e_t, de) inside the source kNN radius
+  id10k         0.947 +- 0.000 (n=5)
+  noisy10k      0.999 +- 0.000 (n=5)
+  sig10k        0.947 +- 0.000 (n=5)
+  id100k        0.952 +- 0.000 (n=5)
+  noisy100k     0.996 +- 0.000 (n=5)
+
+O3  decoders with plan z (h=1 for E; K at its k=10); arm R2
+  id10k       K   0.851 +- 0.006 (n=5) | K1   0.851 +- 0.006 (n=5) | K_es   0.808 +- 0.008 (n=5) | E   0.823 +- 0.010 (n=5) | IDMtrue   0.996 +- 0.001 (n=5)
+  noisy10k    K   0.584 +- 0.041 (n=5) | K1   0.584 +- 0.042 (n=5) | K_es   0.370 +- 0.129 (n=5) | E   0.749 +- 0.020 (n=5) | IDMtrue   0.926 +- 0.013 (n=5)
+  sig10k      K   0.813 +- 0.012 (n=5) | K1   0.813 +- 0.012 (n=5) | K_es   0.741 +- 0.015 (n=5) | E   0.810 +- 0.010 (n=5) | IDMtrue   0.973 +- 0.001 (n=5)
+  id100k      K   0.806 +- 0.005 (n=5) | K1   0.804 +- 0.005 (n=5) | K_es   0.843 +- 0.004 (n=5) | E   0.825 +- 0.010 (n=5) | IDMtrue   0.998 +- 0.000 (n=5)
+  noisy100k   K   0.182 +- 0.042 (n=5) | K1   0.174 +- 0.044 (n=5) | K_es   0.521 +- 0.016 (n=5) | E   0.773 +- 0.011 (n=5) | IDMtrue   0.947 +- 0.003 (n=5)
+  id10k vs noisy10k: K gap   0.267 +- 0.037 (n=5) | closure   0.609 +- 0.129 (n=5) | IDMtrue - E   0.177 +- 0.011 (n=5) | D_off   0.193 +- 0.049 (n=5)
+    G-O (plan z): closure >= 0.5 PASS; IDMtrue - E <= 0.08 FAIL; IDM >= 0.90 PASS
+  id10k vs sig10k: K gap   0.038 +- 0.007 (n=5) | closure  -0.134 +- 0.466 (n=5) | IDMtrue - E   0.163 +- 0.010 (n=5) | D_off   0.025 +- 0.007 (n=5)
+    G-O (plan z): closure >= 0.5 FAIL; IDMtrue - E <= 0.08 FAIL; IDM >= 0.90 PASS
+  id100k vs noisy100k: K gap   0.623 +- 0.041 (n=5) | closure   0.948 +- 0.020 (n=5) | IDMtrue - E   0.174 +- 0.010 (n=5) | D_off   0.572 +- 0.042 (n=5)
+    G-O (plan z): closure >= 0.5 PASS; IDMtrue - E <= 0.08 FAIL; IDM >= 0.90 PASS
+
+O3  decoders with hind z (h=1 for E; K at its k=10); arm R2
+  id10k       K   0.929 +- 0.002 (n=5) | K1   0.929 +- 0.002 (n=5) | K_es   0.906 +- 0.009 (n=5) | E   0.927 +- 0.007 (n=5) | IDMtrue   0.996 +- 0.001 (n=5)
+  noisy10k    K   0.684 +- 0.039 (n=5) | K1   0.683 +- 0.038 (n=5) | K_es   0.474 +- 0.125 (n=5) | E   0.855 +- 0.021 (n=5) | IDMtrue   0.926 +- 0.013 (n=5)
+  sig10k      K   0.889 +- 0.010 (n=5) | K1   0.889 +- 0.010 (n=5) | K_es   0.843 +- 0.017 (n=5) | E   0.909 +- 0.007 (n=5) | IDMtrue   0.973 +- 0.001 (n=5)
+  id100k      K   0.915 +- 0.003 (n=5) | K1   0.914 +- 0.003 (n=5) | K_es   0.942 +- 0.001 (n=5) | E   0.929 +- 0.006 (n=5) | IDMtrue   0.998 +- 0.000 (n=5)
+  noisy100k   K   0.306 +- 0.044 (n=5) | K1   0.298 +- 0.046 (n=5) | K_es   0.627 +- 0.017 (n=5) | E   0.878 +- 0.010 (n=5) | IDMtrue   0.947 +- 0.003 (n=5)
+  id10k vs noisy10k: K gap   0.245 +- 0.037 (n=5) | closure   0.690 +- 0.125 (n=5) | IDMtrue - E   0.071 +- 0.010 (n=5) | D_off   0.173 +- 0.050 (n=5)
+  id10k vs sig10k: K gap   0.039 +- 0.008 (n=5) | closure   0.463 +- 0.261 (n=5) | IDMtrue - E   0.064 +- 0.007 (n=5) | D_off   0.021 +- 0.008 (n=5)
+  id100k vs noisy100k: K gap   0.609 +- 0.043 (n=5) | closure   0.939 +- 0.022 (n=5) | IDMtrue - E   0.069 +- 0.008 (n=5) | D_off   0.558 +- 0.045 (n=5)
+
+O4  horizon dose-response (in - src arm R2 gap; P2 predicts growth with h)
+  noisy10k    h=1  IDM_h on true e_t+h gap   0.070 +- 0.012 (n=5) | E-h (hind z) gap   0.072 +- 0.016 (n=5)
+  noisy10k    h=2  IDM_h on true e_t+h gap   0.098 +- 0.010 (n=5) | E-h (hind z) gap   0.102 +- 0.015 (n=5)
+  noisy10k    h=5  IDM_h on true e_t+h gap   0.184 +- 0.006 (n=5) | E-h (hind z) gap   0.169 +- 0.006 (n=5)
+  noisy10k    h=10 IDM_h on true e_t+h gap   0.283 +- 0.010 (n=5) | E-h (hind z) gap   0.251 +- 0.013 (n=5)
+  sig10k      h=1  IDM_h on true e_t+h gap   0.024 +- 0.001 (n=5) | E-h (hind z) gap   0.018 +- 0.001 (n=5)
+  sig10k      h=2  IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
+  sig10k      h=5  IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
+  sig10k      h=10 IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
+  noisy100k   h=1  IDM_h on true e_t+h gap   0.051 +- 0.003 (n=5) | E-h (hind z) gap   0.050 +- 0.005 (n=5)
+  noisy100k   h=2  IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
+  noisy100k   h=5  IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
+  noisy100k   h=10 IDM_h on true e_t+h gap     nan (n=0) | E-h (hind z) gap     nan (n=0)
