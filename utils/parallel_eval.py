@@ -68,6 +68,9 @@ def _worker_init(payload_path, core_offset, num_workers=None):
     payload['params'] = None  # drop the host copy
     # No optimizer is needed for evaluation; dropping its state saves two parameter-sized buffers per worker.
     agent = agent.replace(network=agent.network.replace(params=params, tx=None, opt_state=None))
+    if payload.get('extra') is not None:  # QSIA-E: the effect models (and K's modules), outside network.params
+        agent = agent.replace(extra=jax.device_put(payload['extra']))
+        payload['extra'] = None
     env = ogbench.make_env_and_datasets(payload['env_name'], env_only=True)
     if payload.get('frame_stack'):
         from envs.env_utils import FrameStackWrapper
@@ -160,6 +163,7 @@ def evaluate_parallel(agent, config, env_name, task_ids, num_eval_episodes, num_
         example_batch=jax.tree_util.tree_map(np.asarray, example_batch), env_name=env_name, seed=int(seed),
         eval_temperature=eval_temperature, eval_gaussian=eval_gaussian, action_dim=int(action_dim),
         exo_preset=exo_preset, frame_stack=frame_stack,
+        extra=jax.tree_util.tree_map(np.asarray, agent.extra) if getattr(agent, 'extra', None) is not None else None,
     )
     os.makedirs(payload_dir, exist_ok=True)
     payload_path = os.path.join(payload_dir, f'eval_payload_{os.getpid()}.pkl')

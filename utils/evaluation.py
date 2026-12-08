@@ -1,3 +1,4 @@
+import time
 from collections import defaultdict
 
 import jax
@@ -66,7 +67,11 @@ def evaluate(
     Returns:
         A tuple containing the statistics, trajectories, and rendered videos.
     """
-    actor_fn = supply_rng(agent.sample_actions, rng=jax.random.PRNGKey(np.random.randint(0, 2**32)))
+    # Agents with sample_actions_info (QSIA-E) also return per-step info; their effect_tracking() turns it into
+    # episode metrics (effect/*, action/*) that are averaged like the env's info. Other agents are unchanged.
+    info_fn = getattr(agent, 'sample_actions_info', None)
+    actor_fn = supply_rng(info_fn if info_fn is not None else agent.sample_actions,
+                          rng=jax.random.PRNGKey(np.random.randint(0, 2**32)))
     trajs = []
     stats = defaultdict(list)
 
@@ -87,8 +92,14 @@ def evaluate(
         step = 0
         render = []
         action_queue = []
+        de_hats = []
+        act_seconds = env_seconds = 0.0  # per-step decision and simulation time (cost log; the worker is pinned)
         while not done:
+            t_act = time.perf_counter()
             action = actor_fn(observations=observation, goals=goal, temperature=eval_temperature)
+            if info_fn is not None:
+                action, action_info = action
+                de_hats.append(np.asarray(action_info['de_hat']))
             
             if len(action_queue) == 0:
                 action = np.array(action)
@@ -97,12 +108,15 @@ def evaluate(
                     action_queue.append(a)
             
             action = action_queue.pop(0)
+            act_seconds += time.perf_counter() - t_act
 
             if eval_gaussian is not None:
                 action = np.random.normal(action, eval_gaussian)
             action = np.clip(action, -1, 1)
 
+            t_env = time.perf_counter()
             next_observation, reward, terminated, truncated, info = env.step(action)
+            env_seconds += time.perf_counter() - t_env
             done = terminated or truncated
             step += 1
 
@@ -124,7 +138,14 @@ def evaluate(
             add_to(traj, transition)
             observation = next_observation
         if i < num_eval_episodes:
-            add_to(stats, flatten(info))
+            episode_info = flatten(info)
+            episode_info.update({'time/act_ms': 1000 * act_seconds / max(step, 1),
+                                 'time/env_ms': 1000 * env_seconds / max(step, 1), 'time/steps': step})
+            if info_fn is not None:
+                episode_info.update(agent.effect_tracking(
+                    np.concatenate([np.asarray(traj['observation']), np.asarray(traj['next_observation'][-1:])]),
+                    np.asarray(de_hats), np.asarray(traj['action'])))
+            add_to(stats, episode_info)
             trajs.append(traj)
         else:
             renders.append(np.array(render))

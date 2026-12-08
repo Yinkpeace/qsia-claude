@@ -1,6 +1,6 @@
 # G-O reading (early): W2a offline probes. 12-08, 14:48 KST
 
-Scheduled read is Thu 12-10 18:00 / Fri 09:00 (PLAN_2026-12-07.md §8). This reading uses all 5 dev backbones. **Not decided:** the user decides how to read G-O.
+Scheduled read is Thu 12-10 18:00 / Fri 09:00 (PLAN_2026-12-07.md §8). This reading uses all 5 dev backbones. **Decided 12-08 (user): the recommendations on D-GO-1 to D-GO-4 are accepted (see §5); W2b started.**
 
 Sources:
 - `results/w2a/offline_{cube,scene,antmaze}.{txt,csv}`
@@ -119,7 +119,10 @@ E-h with hindsight z tracks these values.
   - regret of the ES rule = 5.85 pts (95% upper bound 8.96).
   - These are consistent with D-G0-1.
 
-## 5. Decisions for the user
+## 5. Decisions (user, 12-08: recommendations accepted)
+
+- Accepted: D-GO-1 (a); D-GO-2 retune by held-out source loss; D-GO-3 antmaze E exploratory; D-GO-4 gripper variants threshold and from-K alongside the plain IDM (the plan's main method stays plain IDM).
+
 
 - **D-GO-1, how to read G-O.**
   - (a) Proposed: 0.08 bound with hindsight z, closure with planner z. Cube passes, scene is marginal on the IDM floor.

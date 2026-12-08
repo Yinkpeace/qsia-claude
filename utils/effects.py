@@ -215,6 +215,38 @@ def fit_mlp(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size=102
 
 
 # ----------------------------------------------------------------------------------------------- backbone access
+def backbone_config(backbone_dir):
+    """QSIA config of a pretrained backbone (its flags.json), with the low level enabled (pretrain=False)."""
+    import json
+
+    from agents.qsia import get_config
+
+    with open(os.path.join(backbone_dir, 'flags.json')) as f:
+        saved = json.load(f)['agent']
+    config = get_config()
+    for k, v in saved.items():
+        if k in config and k not in ('pretrain', 'action_dim', 'goal_dim') and v is not None:
+            config[k] = tuple(v) if isinstance(v, list) else v
+    config['pretrain'] = False
+    return config
+
+
+def example_batch(example_obs, action_dim):
+    """The minimal batch QSIAAgent.create needs (observations, actions, high_actor_goals)."""
+    o = np.asarray(example_obs[:1], np.float32)
+    return dict(observations=o, actions=np.zeros((1, action_dim), np.float32), high_actor_goals=o)
+
+
+def restore_backbone(backbone_dir, example_obs, action_dim, epoch=900000, config=None):
+    """Restore a frozen QSIA backbone (params_<epoch>.pkl) as a QSIAAgent."""
+    from agents.qsia import QSIAAgent
+    from utils.flax_utils import restore_agent
+
+    config = config if config is not None else backbone_config(backbone_dir)
+    agent = QSIAAgent.create(0, example_batch(example_obs, action_dim), config)
+    return restore_agent(agent, backbone_dir, epoch)
+
+
 class Backbone:
     """Frozen QSIA backbone (plus, optionally, a fine-tuned K checkpoint's modules): batched psi, z, planner and K.
 
@@ -224,22 +256,9 @@ class Backbone:
     """
 
     def __init__(self, backbone_dir, example_obs, action_dim, epoch=900000, k_modules=None):
-        import json
-
-        from agents.qsia import QSIAAgent, get_config
-        from utils.flax_utils import restore_agent
         from utils.protocol import load_modules
 
-        with open(os.path.join(backbone_dir, 'flags.json')) as f:
-            saved = json.load(f)['agent']
-        config = get_config()
-        for k, v in saved.items():
-            if k in config and k not in ('pretrain', 'action_dim', 'goal_dim') and v is not None:
-                config[k] = tuple(v) if isinstance(v, list) else v
-        config['pretrain'] = False
-        example = dict(observations=np.asarray(example_obs[:1]), actions=np.zeros((1, action_dim), np.float32),
-                       high_actor_goals=np.asarray(example_obs[:1]))
-        agent = restore_agent(QSIAAgent.create(0, example, config), backbone_dir, epoch)
+        agent = restore_backbone(backbone_dir, example_obs, action_dim, epoch)
         if k_modules is not None:
             agent = load_modules(agent, k_modules)
         self.agent, self.config, self.dir = agent, agent.config, backbone_dir
