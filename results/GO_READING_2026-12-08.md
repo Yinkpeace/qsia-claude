@@ -133,3 +133,24 @@ E-h with hindsight z tracks these values.
 - **D-GO-3, antmaze.**
   - Keep E there as an exploratory row: report K and E, with no G-O claim. Or spend slack on a readout diagnostic: which effect group carries the composite loss.
 - **D-GO-4, gripper rule for closed-loop E in W2b.**
+
+## 6. D-GO-2 outcome (12-08 17:48): IDMs retuned on held-out source loss, probes reread
+
+Grid and selection: `results/w2a/idm_grid.txt`; rereads: `results/w2a/offline_{cube,scene,antmaze}_idmsel.txt`. The
+selection rule was fixed before any target R² was read.
+- **At 10k labels** the smallest size, 32×32, wins in every cell, at the edge of the grid. On cube noisy10k it also hits
+  the 40k-step cap.
+- **At 100k** wider nets win: 64×64×64, 128×128, 256×256.
+
+| Family (source cell) | IDM ≥ 0.90 | Closure, planner z | IDM-on-true − E, hindsight z | Reading under D-GO-1 |
+|---|---|---|---|---|
+| cube noisy10k | 0.926 → **0.937** | 0.61 → **0.66** | 0.071 → **0.071** | **pass** |
+| scene noisy10k | 0.887 → 0.895 ± 0.014 | 0.64 → **0.67** | 0.053 → **0.053** | IDM floor missed by 0.005; the CI covers 0.90 |
+| antmaze explore10k (exploratory) | 0.854 → 0.859 | 0.49 → 0.36 | 0.207 → 0.249 | fail; the better IDMs are *more* sensitive to F_e's error |
+
+O4 (the in − noisy10k gap grows with h) holds after the retune:
+
+| h | 1 | 2 | 5 | 10 |
+|---|---|---|---|---|
+| cube | 0.060 | 0.077 | 0.183 | 0.259 |
+| scene | 0.093 | 0.100 | 0.181 | 0.279 |

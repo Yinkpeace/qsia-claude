@@ -1,0 +1,187 @@
+IDM grid (D-GO-2): held-out source loss (standardised MSE), mean +- sd over seeds; * = chosen
+selection uses source labels only; target R2 is read afterwards by the probes
+
+antmaze-large-explore-v0-100k-n10000-random-m0  h=1
+    c32x32       0.1443 +- 0.0100   median step  39500  (at the cap)
+  * c64x64       0.1171 +- 0.0022   median step  39500  (at the cap)
+    c128x128     0.2011 +- 0.0099   median step  36750
+    c256x256     0.3670 +- 0.0063   median step   1250
+    c64x64x64    0.1320 +- 0.0031   median step  34000
+antmaze-large-explore-v0-100k-n100000-random-m0  h=1
+    c32x32       0.1487 +- 0.0056   median step  39750  (at the cap)
+    c64x64       0.0979 +- 0.0035   median step  39750  (at the cap)
+    c128x128     0.0831 +- 0.0044   median step  39750  (at the cap)
+  * c256x256     0.0723 +- 0.0025   median step  39750  (at the cap)
+    c64x64x64    0.0946 +- 0.0030   median step  39750  (at the cap)
+antmaze-large-navigate-v0-100k-n10000-random-m0  h=1
+    c32x32       0.1575 +- 0.0150   median step  39500  (at the cap)
+  * c64x64       0.1535 +- 0.0063   median step  39000  (at the cap)
+    c128x128     0.1686 +- 0.0021   median step   3750
+    c256x256     0.1706 +- 0.0050   median step   2000
+    c64x64x64    0.1790 +- 0.0050   median step   8500
+antmaze-large-navigate-v0-100k-n100000-random-m0  h=1
+    c32x32       0.1344 +- 0.0058   median step  39750  (at the cap)
+    c64x64       0.1039 +- 0.0047   median step  39750  (at the cap)
+    c128x128     0.0858 +- 0.0048   median step  39750  (at the cap)
+  * c256x256     0.0780 +- 0.0015   median step  39500  (at the cap)
+    c64x64x64    0.1043 +- 0.0056   median step  39750  (at the cap)
+cube-double-noisy-v0-100k-n10000-random-m0  h=1
+  * c32x32       0.0255 +- 0.0009   median step  39750  (at the cap)
+    c64x64       0.0302 +- 0.0008   median step  17750
+    c128x128     0.0359 +- 0.0011   median step   5750
+    c256x256     0.0419 +- 0.0008   median step   3250
+    c64x64x64    0.0342 +- 0.0007   median step   7750
+cube-double-noisy-v0-100k-n10000-random-m0  h=2
+  * c32x32       0.0647 +- 0.0017   median step  21000
+    c64x64       0.0740 +- 0.0031   median step   6250
+    c128x128     0.0821 +- 0.0019   median step   3500
+    c256x256     0.0901 +- 0.0018   median step   2250
+    c64x64x64    0.0803 +- 0.0019   median step   5000
+cube-double-noisy-v0-100k-n10000-random-m0  h=5
+  * c32x32       0.3775 +- 0.0083   median step   9000
+    c64x64       0.3981 +- 0.0101   median step   3500
+    c128x128     0.4083 +- 0.0046   median step   2000
+    c256x256     0.4138 +- 0.0027   median step   1000
+    c64x64x64    0.4149 +- 0.0049   median step   2000
+cube-double-noisy-v0-100k-n10000-random-m0  h=10
+  * c32x32       0.4829 +- 0.0061   median step   6500
+    c64x64       0.4939 +- 0.0067   median step   3000
+    c128x128     0.5075 +- 0.0026   median step   1250
+    c256x256     0.5142 +- 0.0011   median step    750
+    c64x64x64    0.5098 +- 0.0056   median step   1750
+cube-double-noisy-v0-100k-n100000-random-m0  h=1
+    c32x32       0.0231 +- 0.0002   median step  39250  (at the cap)
+    c64x64       0.0210 +- 0.0006   median step  38750  (at the cap)
+    c128x128     0.0202 +- 0.0000   median step  38500  (at the cap)
+    c256x256     0.0219 +- 0.0002   median step  22000
+  * c64x64x64    0.0201 +- 0.0002   median step  39750  (at the cap)
+cube-double-play-v0-100k-anoise0p2-n10000-random-m0  h=1
+  * c32x32       0.2401 +- 0.0022   median step   7500
+    c64x64       0.2502 +- 0.0027   median step   4000
+    c128x128     0.2625 +- 0.0015   median step   1750
+    c256x256     0.2734 +- 0.0020   median step    750
+    c64x64x64    0.2599 +- 0.0044   median step   2250
+cube-double-play-v0-100k-n10000-random-m0  h=1
+  * c32x32       0.0196 +- 0.0005   median step  37000
+    c64x64       0.0220 +- 0.0011   median step  12000
+    c128x128     0.0254 +- 0.0007   median step   5750
+    c256x256     0.0292 +- 0.0001   median step   4000
+    c64x64x64    0.0241 +- 0.0004   median step   9250
+cube-double-play-v0-100k-n10000-random-m0  h=2
+  * c32x32       0.0246 +- 0.0004   median step  37750
+    c64x64       0.0277 +- 0.0008   median step  12500
+    c128x128     0.0319 +- 0.0008   median step   6500
+    c256x256     0.0376 +- 0.0009   median step   3250
+    c64x64x64    0.0314 +- 0.0005   median step   8250
+cube-double-play-v0-100k-n10000-random-m0  h=5
+  * c32x32       0.0683 +- 0.0011   median step  39750  (at the cap)
+    c64x64       0.0740 +- 0.0013   median step  14750
+    c128x128     0.0822 +- 0.0021   median step   4750
+    c256x256     0.0868 +- 0.0009   median step   2000
+    c64x64x64    0.0815 +- 0.0023   median step   5750
+cube-double-play-v0-100k-n10000-random-m0  h=10
+  * c32x32       0.0994 +- 0.0019   median step  26500
+    c64x64       0.1050 +- 0.0022   median step   6750
+    c128x128     0.1107 +- 0.0018   median step   2750
+    c256x256     0.1150 +- 0.0016   median step   1750
+    c64x64x64    0.1107 +- 0.0019   median step   4250
+cube-double-play-v0-100k-n100000-random-m0  h=1
+    c32x32       0.0168 +- 0.0009   median step  39000  (at the cap)
+  * c64x64       0.0159 +- 0.0005   median step  37500
+    c128x128     0.0168 +- 0.0002   median step  18000
+    c256x256     0.0177 +- 0.0004   median step  11750
+    c64x64x64    0.0165 +- 0.0005   median step  26000
+scene-noisy-v0-100k-n10000-random-m0  h=1
+  * c32x32       0.0530 +- 0.0010   median step  19750
+    c64x64       0.0564 +- 0.0025   median step   7750
+    c128x128     0.0614 +- 0.0024   median step   5500
+    c256x256     0.0687 +- 0.0024   median step   3000
+    c64x64x64    0.0625 +- 0.0010   median step   6500
+scene-noisy-v0-100k-n10000-random-m0  h=2
+  * c32x32       0.0973 +- 0.0024   median step  16000
+    c64x64       0.1010 +- 0.0032   median step   7500
+    c128x128     0.1074 +- 0.0040   median step   4500
+    c256x256     0.1161 +- 0.0026   median step   2000
+    c64x64x64    0.1089 +- 0.0028   median step   4500
+scene-noisy-v0-100k-n10000-random-m0  h=5
+  * c32x32       0.4016 +- 0.0054   median step  21250
+    c64x64       0.4170 +- 0.0015   median step   4750
+    c128x128     0.4258 +- 0.0075   median step   2000
+    c256x256     0.4276 +- 0.0069   median step   1000
+    c64x64x64    0.4400 +- 0.0067   median step   2750
+scene-noisy-v0-100k-n10000-random-m0  h=10
+  * c32x32       0.5008 +- 0.0076   median step  23750
+    c64x64       0.5183 +- 0.0087   median step   4000
+    c128x128     0.5213 +- 0.0083   median step   1500
+    c256x256     0.5298 +- 0.0069   median step    750
+    c64x64x64    0.5412 +- 0.0039   median step   2250
+scene-noisy-v0-100k-n100000-random-m0  h=1
+    c32x32       0.0448 +- 0.0007   median step  39000  (at the cap)
+    c64x64       0.0418 +- 0.0015   median step  38500  (at the cap)
+    c128x128     0.0410 +- 0.0009   median step  35500
+    c256x256     0.0416 +- 0.0010   median step  13500
+  * c64x64x64    0.0410 +- 0.0009   median step  35500
+scene-play-v0-100k-anoise0p2-n10000-random-m0  h=1
+  * c32x32       0.2239 +- 0.0028   median step  11500
+    c64x64       0.2366 +- 0.0019   median step   4500
+    c128x128     0.2438 +- 0.0024   median step   2250
+    c256x256     0.2505 +- 0.0018   median step   1000
+    c64x64x64    0.2476 +- 0.0030   median step   3000
+scene-play-v0-100k-n10000-random-m0  h=1
+  * c32x32       0.0317 +- 0.0015   median step  23750
+    c64x64       0.0321 +- 0.0030   median step  13750
+    c128x128     0.0355 +- 0.0015   median step   7500
+    c256x256     0.0375 +- 0.0009   median step   6250
+    c64x64x64    0.0374 +- 0.0019   median step   9250
+scene-play-v0-100k-n10000-random-m0  h=2
+  * c32x32       0.0419 +- 0.0015   median step  33250
+    c64x64       0.0434 +- 0.0018   median step  12250
+    c128x128     0.0457 +- 0.0019   median step   8000
+    c256x256     0.0476 +- 0.0018   median step   4250
+    c64x64x64    0.0485 +- 0.0025   median step   9250
+scene-play-v0-100k-n10000-random-m0  h=5
+  * c32x32       0.0862 +- 0.0036   median step  38000  (at the cap)
+    c64x64       0.0925 +- 0.0026   median step  13500
+    c128x128     0.0979 +- 0.0023   median step   5500
+    c256x256     0.1004 +- 0.0027   median step   3000
+    c64x64x64    0.1005 +- 0.0018   median step   6250
+scene-play-v0-100k-n10000-random-m0  h=10
+  * c32x32       0.1243 +- 0.0029   median step  39000  (at the cap)
+    c64x64       0.1260 +- 0.0024   median step   8250
+    c128x128     0.1340 +- 0.0018   median step   4000
+    c256x256     0.1334 +- 0.0024   median step   2000
+    c64x64x64    0.1369 +- 0.0035   median step   4750
+scene-play-v0-100k-n100000-random-m0  h=1
+    c32x32       0.0234 +- 0.0008   median step  39500  (at the cap)
+    c64x64       0.0197 +- 0.0008   median step  39000  (at the cap)
+  * c128x128     0.0192 +- 0.0017   median step  36750
+    c256x256     0.0198 +- 0.0013   median step  28250
+    c64x64x64    0.0199 +- 0.0018   median step  39500  (at the cap)
+
+Chosen configuration per label file and h:
+  antmaze-large-explore-v0-100k-n10000-random-m0          h=1   c64x64
+  antmaze-large-explore-v0-100k-n100000-random-m0         h=1   c256x256
+  antmaze-large-navigate-v0-100k-n10000-random-m0         h=1   c64x64
+  antmaze-large-navigate-v0-100k-n100000-random-m0        h=1   c256x256
+  cube-double-noisy-v0-100k-n10000-random-m0              h=1   c32x32
+  cube-double-noisy-v0-100k-n10000-random-m0              h=2   c32x32
+  cube-double-noisy-v0-100k-n10000-random-m0              h=5   c32x32
+  cube-double-noisy-v0-100k-n10000-random-m0              h=10  c32x32
+  cube-double-noisy-v0-100k-n100000-random-m0             h=1   c64x64x64
+  cube-double-play-v0-100k-anoise0p2-n10000-random-m0     h=1   c32x32
+  cube-double-play-v0-100k-n10000-random-m0               h=1   c32x32
+  cube-double-play-v0-100k-n10000-random-m0               h=2   c32x32
+  cube-double-play-v0-100k-n10000-random-m0               h=5   c32x32
+  cube-double-play-v0-100k-n10000-random-m0               h=10  c32x32
+  cube-double-play-v0-100k-n100000-random-m0              h=1   c64x64
+  scene-noisy-v0-100k-n10000-random-m0                    h=1   c32x32
+  scene-noisy-v0-100k-n10000-random-m0                    h=2   c32x32
+  scene-noisy-v0-100k-n10000-random-m0                    h=5   c32x32
+  scene-noisy-v0-100k-n10000-random-m0                    h=10  c32x32
+  scene-noisy-v0-100k-n100000-random-m0                   h=1   c64x64x64
+  scene-play-v0-100k-anoise0p2-n10000-random-m0           h=1   c32x32
+  scene-play-v0-100k-n10000-random-m0                     h=1   c32x32
+  scene-play-v0-100k-n10000-random-m0                     h=2   c32x32
+  scene-play-v0-100k-n10000-random-m0                     h=5   c32x32
+  scene-play-v0-100k-n10000-random-m0                     h=10  c32x32
+  scene-play-v0-100k-n100000-random-m0                    h=1   c128x128
