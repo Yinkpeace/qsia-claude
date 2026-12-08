@@ -1,0 +1,298 @@
+"""Effects decoding (PLAN_2026-12-07.md, method E): a_t = IDM(e_t, e_t + F_e(psi(s_t), e_t, z)).
+
+Effect readers (plan §4, "IDM input"): e(s) is the robot-effect part of the state observation.
+  cube-*, scene-*, puzzle-*  dims 0-18: arm joint pos 6, joint vel 6, effector pos 3, effector yaw cos/sin 2,
+                             gripper opening 1, gripper contact 1
+  antmaze-*, humanoidmaze-*  obs[2:]: everything except the x-y position
+  space='full'               the whole observation (E-full ablation)
+Kitchen readers come with W7; pixel effects with the pixel track.
+
+Action slices used by every R2 readout: cube/scene/puzzle arm = action dims 0-3 (x, y, z, yaw), gripper = dim 4;
+the maze agents have no gripper, so 'arm' is every action dim.
+
+Models (one file each, applied with no other code than this module):
+  IDM_h   (e_t, e_{t+h} - e_t)          -> a_t              trained on SOURCE labels (any labelling policy)
+  F_e,h   (psi(s_t), e_t, z)            -> e_{t+h} - e_t    trained on TARGET action-free data, frozen backbone,
+                                                            z = intention_rep(s_t, s_{min(t+k, end)}) as in training
+An MLP (utils.networks.MLP: 3 x 512, GELU, LayerNorm) maps standardised inputs to standardised targets. The file keeps
+the input and output statistics, so EffectModel(x) takes and returns raw units.
+"""
+import os
+import pickle
+import time
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import optax
+
+from utils.networks import MLP
+
+HIDDEN = (512, 512, 512)
+STD_FLOOR = 1e-3  # dims that barely move (e.g. a wrist joint with sd 0.001) must not dominate a standardised loss
+
+
+def env_family(env_name):
+    name = env_name.split('/')[-1]
+    if name.startswith('visual-'):
+        raise ValueError(f'{env_name}: pixel effects are not defined here (pixel track)')
+    for fam in ('cube', 'scene', 'puzzle', 'antmaze', 'humanoidmaze', 'antsoccer'):
+        if name.startswith(fam):
+            return fam
+    raise ValueError(f'no effect reader for {env_name}')
+
+
+def effect_dims(env_name, obs_dim, space='robot'):
+    """Indices of the effect vector in the state observation."""
+    if space == 'full':
+        return np.arange(obs_dim)
+    if space != 'robot':
+        raise ValueError(f'effect space {space!r}: use robot or full (E-psi takes psi from the backbone instead)')
+    fam = env_family(env_name)
+    if fam in ('cube', 'scene', 'puzzle'):
+        return np.arange(19)
+    if fam in ('antmaze', 'humanoidmaze'):
+        return np.arange(2, obs_dim)
+    raise ValueError(f'no robot-effect reader for {env_name}')
+
+
+def effect_groups(env_name, n_effect):
+    """Position-like vs velocity dims of the robot effect vector (for F_e readouts: velocity deltas are accelerations)."""
+    fam = env_family(env_name)
+    if fam in ('cube', 'scene', 'puzzle'):
+        return {'pos': np.r_[0:6, 12:19], 'vel': np.arange(6, 12)}
+    if fam in ('antmaze', 'humanoidmaze'):  # obs[2:] = qpos[2:] (nv - 1 dims: free-joint quaternion) then qvel (nv)
+        n_pos = (n_effect - 1) // 2
+        return {'pos': np.arange(n_pos), 'vel': np.arange(n_pos, n_effect)}
+    return {'all': np.arange(n_effect)}
+
+
+def action_slices(env_name, action_dim):
+    """Named action-dim groups for R2 readouts."""
+    if env_family(env_name) in ('cube', 'scene', 'puzzle'):
+        return {'arm': np.arange(4), 'gripper': np.array([4])}
+    return {'arm': np.arange(action_dim)}
+
+
+def r2(pred, true, dims=None):
+    """1 - mean squared error / mean variance over `dims` (the convention of experiments/crossbench)."""
+    pred, true = np.asarray(pred), np.asarray(true)
+    if dims is not None:
+        pred, true = pred[:, dims], true[:, dims]
+    return float(1.0 - ((pred - true) ** 2).mean() / true.var(0).mean())
+
+
+def pair_rows(terminals, rows, h):
+    """The rows t of `rows` whose t + h lies in the same trajectory (a trajectory ends at its terminal row)."""
+    terminal_locs = np.nonzero(np.asarray(terminals) > 0)[0]
+    rows = np.asarray(rows)
+    end = terminal_locs[np.searchsorted(terminal_locs, rows)]
+    return rows[rows + h <= end]
+
+
+def goal_rows(terminals, rows, k):
+    """min(t + k, end of t's trajectory): the low-actor goal of HGCDataset (and of utils.protocol)."""
+    terminal_locs = np.nonzero(np.asarray(terminals) > 0)[0]
+    rows = np.asarray(rows)
+    return np.minimum(rows + k, terminal_locs[np.searchsorted(terminal_locs, rows)])
+
+
+def stats(x):
+    """Per-dim mean and std (floored at STD_FLOOR) as float32 NumPy; computed on the device for JAX inputs."""
+    if isinstance(x, jax.Array):
+        m = jnp.mean(x, 0)
+        s = jnp.sqrt(jnp.mean((x - m) ** 2, 0))
+        return np.asarray(m, np.float32), np.maximum(np.asarray(s, np.float32), STD_FLOOR)
+    x = np.asarray(x, np.float64)
+    return x.mean(0).astype(np.float32), np.maximum(x.std(0), STD_FLOOR).astype(np.float32)
+
+
+class EffectModel:
+    """A trained IDM or F_e head: callable on raw inputs (NumPy or JAX, batch first), jit-friendly."""
+
+    def __init__(self, blob):
+        self.blob = blob
+        self.module = MLP(hidden_dims=(*blob['hidden_dims'], len(blob['out_mean'])), layer_norm=True)
+        self.params = jax.tree_util.tree_map(jnp.asarray, blob['params'])
+        self.in_mean, self.in_std = jnp.asarray(blob['in_mean']), jnp.asarray(blob['in_std'])
+        self.out_mean, self.out_std = jnp.asarray(blob['out_mean']), jnp.asarray(blob['out_std'])
+        self.kind, self.h = blob['kind'], int(blob['h'])
+
+    def __call__(self, x):
+        y = self.module.apply({'params': self.params}, (x - self.in_mean) / self.in_std)
+        return y * self.out_std + self.out_mean
+
+    @classmethod
+    def load(cls, path):
+        with open(path, 'rb') as f:
+            return cls(pickle.load(f))
+
+    # Input builders, so callers never assemble the vectors by hand.
+    @staticmethod
+    def idm_input(e_t, e_next):
+        return jnp.concatenate([e_t, e_next - e_t], -1)
+
+    @staticmethod
+    def fe_input(psi, e_t, z):
+        return jnp.concatenate([psi, e_t, z], -1)
+
+
+def save_blob(path, blob):
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'wb') as f:
+        pickle.dump(blob, f)
+    os.replace(tmp, path)
+
+
+def batched(fn, *arrays, batch=65536, host=True):
+    """Apply a (jitted) function to row batches of equal-length arrays; a NumPy array, or a device array (host=False)."""
+    n = len(arrays[0])
+    out = [fn(*(a[i:i + batch] for a in arrays)) for i in range(0, n, batch)]
+    return np.concatenate([np.asarray(o) for o in out]) if host else jnp.concatenate(out)
+
+
+def fit_mlp(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size=1024, lr=3e-4, hidden=HIDDEN,
+            in_norm=None, log=print):
+    """MSE regression on standardised inputs and targets, keeping the checkpoint with the lowest selection loss.
+
+    Inputs may be NumPy or JAX arrays; standardisation happens on the device. x_sel/y_sel is the selection set (held-out source labels for an IDM, target val for F_e). The selection loss is the
+    standardised MSE averaged over output dims. in_norm: (mean, std) for the inputs (default: from x_tr).
+    Returns a blob with params, statistics and the selection curve (kind/h/meta are added by the caller).
+    """
+    t0 = time.time()
+    in_mean, in_std = in_norm if in_norm is not None else stats(x_tr)
+    out_mean, out_std = stats(y_tr)
+    norm = lambda a, m, s: (jnp.asarray(a, jnp.float32) - jnp.asarray(m)) / jnp.asarray(s)  # on the device
+    xt, yt = norm(x_tr, in_mean, in_std), norm(y_tr, out_mean, out_std)
+    xs, ys = norm(x_sel, in_mean, in_std), norm(y_sel, out_mean, out_std)
+    module = MLP(hidden_dims=(*hidden, yt.shape[1]), layer_norm=True)
+    key = jax.random.PRNGKey(seed)
+    key, init_key = jax.random.split(key)
+    params = module.init(init_key, xt[:1])['params']
+    tx = optax.adam(lr)
+    opt_state = tx.init(params)
+    n = xt.shape[0]
+    bs = min(batch_size, n)
+
+    def loss_fn(p, x, y):
+        return jnp.mean((module.apply({'params': p}, x) - y) ** 2)
+
+    @jax.jit
+    def train_chunk(params, opt_state, key, xt, yt):  # data as arguments: closed-over arrays become HLO constants
+        def body(_, carry):
+            params, opt_state, key = carry
+            key, k = jax.random.split(key)
+            idx = jax.random.randint(k, (bs,), 0, n)
+            grads = jax.grad(loss_fn)(params, xt[idx], yt[idx])
+            updates, opt_state = tx.update(grads, opt_state, params)
+            return optax.apply_updates(params, updates), opt_state, key
+        return jax.lax.fori_loop(0, eval_every, body, (params, opt_state, key))
+
+    @jax.jit
+    def sel_sum(params, x, y):
+        return jnp.sum(jnp.mean((module.apply({'params': params}, x) - y) ** 2, axis=1))
+
+    def sel_loss(params):
+        tot = sum(float(sel_sum(params, xs[i:i + 65536], ys[i:i + 65536])) for i in range(0, xs.shape[0], 65536))
+        return tot / xs.shape[0]
+
+    best = dict(loss=np.inf, step=None, params=None)
+    curve = []
+    for step in range(eval_every, steps + 1, eval_every):
+        params, opt_state, key = train_chunk(params, opt_state, key, xt, yt)
+        loss = sel_loss(params)
+        curve.append((step, loss))
+        if loss < best['loss']:
+            best = dict(loss=loss, step=step, params=jax.device_get(params))
+    final_loss = curve[-1][1]
+    log(f'    fit: {n} train rows, {xs.shape[0]} selection rows; selected step {best["step"]} (loss {best["loss"]:.4f}, '
+        f'final {final_loss:.4f}) in {time.time() - t0:.0f}s')
+    return dict(params=best['params'], hidden_dims=tuple(hidden), in_mean=in_mean, in_std=in_std, out_mean=out_mean,
+                out_std=out_std, selected_step=best['step'], selected_loss=best['loss'], final_step=steps,
+                final_loss=final_loss, curve=curve, n_train=int(n), n_selection=int(xs.shape[0]), seed=int(seed),
+                fit_seconds=time.time() - t0)
+
+
+# ----------------------------------------------------------------------------------------------- backbone access
+class Backbone:
+    """Frozen QSIA backbone (plus, optionally, a fine-tuned K checkpoint's modules): batched psi, z, planner and K.
+
+    plan() and k_actions() reproduce QSIAAgent.sample_actions for a batch: the planner draws num_samples subgoals from
+    high_actor_flow and keeps the one high_critic rates best; z = intention_rep(s, subgoal); K integrates
+    low_actor_flow(z) from Gaussian noise. Randomness comes from (seed, batch index), so results are reproducible.
+    """
+
+    def __init__(self, backbone_dir, example_obs, action_dim, epoch=900000, k_modules=None):
+        import json
+
+        from agents.qsia import QSIAAgent, get_config
+        from utils.flax_utils import restore_agent
+        from utils.protocol import load_modules
+
+        with open(os.path.join(backbone_dir, 'flags.json')) as f:
+            saved = json.load(f)['agent']
+        config = get_config()
+        for k, v in saved.items():
+            if k in config and k not in ('pretrain', 'action_dim', 'goal_dim') and v is not None:
+                config[k] = tuple(v) if isinstance(v, list) else v
+        config['pretrain'] = False
+        example = dict(observations=np.asarray(example_obs[:1]), actions=np.zeros((1, action_dim), np.float32),
+                       high_actor_goals=np.asarray(example_obs[:1]))
+        agent = restore_agent(QSIAAgent.create(0, example, config), backbone_dir, epoch)
+        if k_modules is not None:
+            agent = load_modules(agent, k_modules)
+        self.agent, self.config, self.dir = agent, agent.config, backbone_dir
+        self.subgoal_steps = int(self.config['subgoal_steps'])
+        net, cfg = agent.network, agent.config
+        self.params = net.params
+        ns, fs = int(cfg['num_samples']), int(cfg['flow_steps'])
+
+        def psi(params, o):
+            return net.select('state_rep')(o, params=params)
+
+        def z(params, o, g):
+            return net.select('intention_rep')(o, g, params=params)
+
+        def plan(params, o, g, key):
+            b = o.shape[0]
+            x = jax.random.normal(key, (ns, b, g.shape[-1]))
+            no, ng = jnp.broadcast_to(o, (ns, *o.shape)), jnp.broadcast_to(g, (ns, *g.shape))
+            for i in range(fs):
+                t = jnp.full((ns, b, 1), i / fs)
+                x = x + net.select('high_actor_flow')(no, ng, x, t, params=params) / fs
+            q = net.select('high_critic')(no, goals=ng, actions=x, params=params).min(axis=0)  # (ns, b)
+            return x[jnp.argmax(q, axis=0), jnp.arange(b)]
+
+        def k_act(params, o, sub, key, m):
+            zz = net.select('intention_rep')(o, sub, params=params)
+            zz = jnp.broadcast_to(zz, (m, *zz.shape))
+            a = jax.random.normal(key, (m, o.shape[0], action_dim))
+            for i in range(fs):
+                t = jnp.full((m, o.shape[0], 1), i / fs)
+                a = a + net.select('low_actor_flow')(zz, None, a, t, params=params) / fs
+            return jnp.clip(a.mean(0), -1, 1), jnp.clip(a[0], -1, 1)
+
+        self._psi, self._z, self._plan = jax.jit(psi), jax.jit(z), jax.jit(plan)
+        self._k = jax.jit(k_act, static_argnums=4)
+
+    def psi(self, obs, batch=65536, host=True):
+        return batched(lambda o: self._psi(self.params, o), obs, batch=batch, host=host)
+
+    def z(self, obs, goals, batch=65536, host=True):
+        return batched(lambda o, g: self._z(self.params, o, g), obs, goals, batch=batch, host=host)
+
+    def plan(self, obs, goals, seed, batch=4096):
+        out = [np.asarray(self._plan(self.params, obs[i:i + batch], goals[i:i + batch],
+                                     jax.random.fold_in(jax.random.PRNGKey(seed), i // batch)))
+               for i in range(0, len(obs), batch)]
+        return np.concatenate(out)
+
+    def k_actions(self, obs, subgoals, seed, m=16, batch=4096):
+        """(mean of m flow samples, first sample), both clipped to [-1, 1]. The first sample is what is executed."""
+        mean, one = [], []
+        for i in range(0, len(obs), batch):
+            a, b = self._k(self.params, obs[i:i + batch], subgoals[i:i + batch],
+                           jax.random.fold_in(jax.random.PRNGKey(seed), i // batch), m)
+            mean.append(np.asarray(a)); one.append(np.asarray(b))
+        return np.concatenate(mean), np.concatenate(one)
