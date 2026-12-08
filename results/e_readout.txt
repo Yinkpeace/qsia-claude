@@ -1,0 +1,46 @@
+QSIA-E vs K (protocol checkpoint 50k), success in points, mean +- 95% t over backbones
+D = E - K paired by backbone; pos = backbones with D > 0; tracking = closed-loop sMSE of F_e (offline loss)
+
+env           cell        rule   n  E               K@50k           D              pos  K_es            tracking (F_e off)   act ms
+antmazelarge  explore10k  idm    5    39.5 +-  5.0    18.3 +-  5.5    21.2 +-  9.6 5/5     0.1 +-  0.2  0.059 (0.062)        29.1
+antmazelarge  id10k       idm    5    37.0 +-  3.6    38.2 +-  4.7    -1.2 +-  3.2 1/5    31.0 +-  1.9  0.065 (0.062)        27.8
+antmazelarge  explore100k idm    5    39.3 +-  4.5    12.3 +-  3.2    27.0 +-  5.0 5/5     1.1 +-  1.1  0.054 (0.062)        27.0
+antmazelarge  id100k      idm    5    39.4 +-  4.0    35.0 +-  3.6     4.4 +-  1.9 5/5    33.7 +-  5.3  0.056 (0.062)        20.5
+cubedouble    noisy10k    idm    5    15.0 +-  2.2     4.7 +-  3.4    10.3 +-  4.8 5/5     0.2 +-  0.4  0.537 (0.242)        29.6
+cubedouble    noisy10k    sign   5    16.5 +-  5.4     4.7 +-  3.4    11.8 +-  6.0 5/5     0.2 +-  0.4  0.592 (0.242)        31.8
+cubedouble    noisy10k    k      5    20.1 +-  3.1     4.7 +-  3.4    15.4 +-  3.2 5/5     0.2 +-  0.4  0.661 (0.242)        47.4
+cubedouble    id10k       idm    5    18.6 +-  4.7    13.4 +-  4.1     5.2 +-  4.5 4/5     3.4 +-  2.5  0.209 (0.242)        26.0
+cubedouble    id10k       sign   5    14.9 +-  4.0    13.4 +-  4.1     1.4 +-  5.8 3/5     3.4 +-  2.5  0.699 (0.242)        30.6
+cubedouble    id10k       k      5    16.7 +-  3.6    13.4 +-  4.1     3.3 +-  2.9 4/5     3.4 +-  2.5  0.217 (0.242)        43.1
+cubedouble    sig10k      idm    5    13.4 +-  2.8     2.6 +-  2.3    10.8 +-  4.4 5/5     0.4 +-  1.1  0.318 (0.242)        24.8
+cubedouble    sig10k      sign   5     9.4 +-  1.5     2.6 +-  2.3     6.7 +-  3.4 5/5     0.4 +-  1.1  1.027 (0.242)        25.2
+cubedouble    sig10k      k      5     9.1 +-  2.7     2.6 +-  2.3     6.5 +-  3.2 5/5     0.4 +-  1.1  0.572 (0.242)        38.9
+cubedouble    noisy100k   idm    5    18.4 +-  8.0     3.8 +-  1.4    14.6 +-  8.9 5/5     2.7 +-  0.6  0.293 (0.242)        31.0
+cubedouble    noisy100k   sign   5    21.7 +-  3.6     3.8 +-  1.4    17.9 +-  4.4 5/5     2.7 +-  0.6  0.397 (0.242)        30.4
+cubedouble    noisy100k   k      5    21.1 +-  3.5     3.8 +-  1.4    17.4 +-  3.9 5/5     2.7 +-  0.6  0.705 (0.242)        37.6
+cubedouble    id100k      idm    5    17.7 +-  3.3    15.5 +-  6.8     2.2 +-  7.1 4/5    20.1 +-  6.7  0.196 (0.242)        30.3
+cubedouble    id100k      sign   5    14.0 +-  2.1    15.5 +-  6.8    -1.5 +-  6.0 1/5    20.1 +-  6.7  0.757 (0.242)        28.8
+cubedouble    id100k      k      5    17.8 +-  4.0    15.5 +-  6.8     2.2 +-  9.0 4/5    20.1 +-  6.7  0.254 (0.242)        38.0
+sceneplay     noisy10k    idm    5     3.3 +-  2.3     4.2 +-  1.2    -0.9 +-  1.3 1/5     0.7 +-  0.4  1.085 (0.217)        29.3
+sceneplay     noisy10k    sign   5     5.0 +-  5.1     4.2 +-  1.2     0.9 +-  4.3 3/5     0.7 +-  0.4  1.290 (0.217)        27.0
+sceneplay     noisy10k    k      5     1.0 +-  0.8     4.2 +-  1.2    -3.2 +-  2.0 0/5     0.7 +-  0.4  1.005 (0.217)        37.5
+sceneplay     id10k       idm    5    28.2 +-  6.2    24.8 +-  5.0     3.4 +-  6.6 4/5    17.3 +-  3.2  0.427 (0.217)        28.9
+sceneplay     id10k       sign   5    13.8 +-  5.5    24.8 +-  5.0   -11.0 +-  6.7 0/5    17.3 +-  3.2  0.526 (0.217)        26.6
+sceneplay     id10k       k      5    28.2 +-  7.7    24.8 +-  5.0     3.4 +-  7.6 4/5    17.3 +-  3.2  0.376 (0.217)        38.8
+sceneplay     sig10k      idm    5    16.8 +-  4.4     5.7 +-  3.2    11.1 +-  4.1 5/5     3.4 +-  1.6  0.523 (0.217)        28.3
+sceneplay     sig10k      sign   5     9.0 +-  1.0     5.7 +-  3.2     3.4 +-  3.8 4/5     3.4 +-  1.6  0.663 (0.217)        26.6
+sceneplay     sig10k      k      5    14.9 +-  2.6     5.7 +-  3.2     9.2 +-  3.9 5/5     3.4 +-  1.6  0.518 (0.217)        37.2
+sceneplay     noisy100k   idm    5    14.3 +-  7.5     8.2 +-  2.5     6.2 +-  7.1 5/5     5.4 +-  2.1  0.825 (0.217)        28.8
+sceneplay     noisy100k   sign   5    11.8 +-  2.9     8.2 +-  2.5     3.7 +-  4.9 4/5     5.4 +-  2.1  0.952 (0.217)        27.6
+sceneplay     noisy100k   k      5     4.2 +-  2.5     8.2 +-  2.5    -3.9 +-  3.8 0/5     5.4 +-  2.1  0.776 (0.217)        37.4
+sceneplay     id100k      idm    5    28.3 +-  7.6    31.8 +-  2.9    -3.4 +-  8.2 1/5    31.3 +-  6.5  0.310 (0.217)        30.4
+sceneplay     id100k      sign   5    14.2 +-  4.1    31.8 +-  2.9   -17.6 +-  6.1 0/5    31.3 +-  6.5  0.470 (0.217)        27.2
+sceneplay     id100k      k      5    32.5 +-  7.9    31.8 +-  2.9     0.7 +-  8.0 3/5    31.3 +-  6.5  0.292 (0.217)        37.1
+
+G1-prelim / G1-final reading (rule idm; informational until the confirmatory backbones):
+  antmazelarge  D on explore10k: +21.2 pts, D > 0 on 5/5 backbones
+  antmazelarge  E_in - K_in (id10k): -1.2 pts (G1-final needs >= -5)
+  cubedouble    D on noisy10k: +10.3 pts, D > 0 on 5/5 backbones
+  cubedouble    E_in - K_in (id10k): +5.2 pts (G1-final needs >= -5)
+  sceneplay     D on noisy10k: -0.9 pts, D > 0 on 1/5 backbones
+  sceneplay     E_in - K_in (id10k): +3.4 pts (G1-final needs >= -5)
