@@ -214,6 +214,67 @@ def fit_mlp(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size=102
                 fit_seconds=time.time() - t0)
 
 
+# ------------------------------------------------------------------------------------------- QSIA-PL (W3, 12-09)
+def pseudo_label(env_name, observations, terminals, idm_blob, batch=65536):
+    """Label an action-free split with a source-trained effect IDM: a_t = clip(IDM(e_t, e_{t+1}), -1, 1).
+
+    The same IDM file (and so the same gripper treatment, plain IDM) as QSIA-E. Rows whose t + 1 leaves the
+    trajectory (the terminal rows) get no label (valid 0). The caller passes observations and terminals only, so a
+    split's stored actions are never read. Returns (actions float32 (n, action_dim), valids float32 (n,), info).
+    """
+    if idm_blob['kind'] != 'idm' or int(idm_blob['h']) != 1:
+        raise ValueError(f'pseudo-labels need a one-step IDM, got kind={idm_blob["kind"]} h={idm_blob["h"]}')
+    t0 = time.time()
+    obs = np.asarray(observations, np.float32)
+    dims = effect_dims(env_name, obs.shape[1], idm_blob.get('space', 'robot'))
+    if tuple(int(d) for d in dims) != tuple(int(d) for d in idm_blob['effect_dims']):
+        raise ValueError(f'IDM effect dims {idm_blob["effect_dims"]} differ from the reader for {env_name}')
+    model = EffectModel(idm_blob)
+    rows = pair_rows(terminals, np.arange(len(obs)), 1)
+    e = obs[:, dims]
+    fn = jax.jit(lambda e_t, e_next: jnp.clip(model(EffectModel.idm_input(e_t, e_next)), -1.0, 1.0))
+    pred = np.asarray(batched(fn, e[rows], e[rows + 1], batch=batch), np.float32)
+    actions = np.zeros((len(obs), pred.shape[1]), np.float32)
+    actions[rows] = pred
+    valids = np.zeros(len(obs), np.float32)
+    valids[rows] = 1.0
+    info = dict(n_rows=int(len(obs)), n_pseudo=int(len(rows)), label_seconds=time.time() - t0,
+                pseudo_abs_mean=[float(v) for v in np.abs(pred).mean(0)],
+                pseudo_clip_frac=float((np.abs(pred) >= 1.0 - 1e-6).mean()))
+    return actions, valids, info
+
+
+def pl_dataset(source, env_name, target_path, idm_blob, mode):
+    """Training fields for QSIA-PL: the label file's rows first, then the pseudo-labelled target split.
+
+    Keeping the source rows first leaves their indices, trajectories and held-out split (utils.protocol) unchanged, so
+    the held-out loss on true source labels is the same as K's. mode 'union' (SS-ORL style): the source's labelled
+    training rows keep their true actions, the target rows get pseudo-labels, and batches draw uniformly from both.
+    mode 'pseudo' (VPT style): only the target rows train (source valids 0); the source rows stay for the held-out
+    loss. Only observations and terminals of the target are loaded.
+    """
+    if mode not in ('union', 'pseudo'):
+        raise ValueError(f'pl mode {mode!r}: union or pseudo')
+    with np.load(target_path) as d:
+        t_obs = np.asarray(d['observations'], np.float32)
+        t_term = np.asarray(d['terminals'], np.float32)
+    acts, t_valids, info = pseudo_label(env_name, t_obs, t_term, idm_blob)
+    s_term = np.asarray(source['terminals'], np.float32)
+    if s_term[-1] <= 0 or t_term[-1] <= 0:
+        raise ValueError('source and target must each end with a terminal row')
+    n_src = len(s_term)
+    s_valids = np.asarray(source['valids'], np.float32) if 'valids' in source else np.ones(n_src, np.float32)
+    if mode == 'pseudo':
+        s_valids = np.zeros_like(s_valids)
+    fields = dict(observations=np.concatenate([np.asarray(source['observations'], np.float32), t_obs]),
+                  actions=np.concatenate([np.asarray(source['actions'], np.float32), acts]),
+                  terminals=np.concatenate([s_term, t_term]),
+                  valids=np.concatenate([s_valids, t_valids]))
+    info.update(mode=mode, target=os.path.basename(target_path), n_source_rows=int(n_src),
+                n_true_train=int(s_valids.sum()), pseudo_share=float(t_valids.sum() / max(fields['valids'].sum(), 1)))
+    return fields, info
+
+
 # ----------------------------------------------------------------------------------------------- backbone access
 def backbone_config(backbone_dir):
     """QSIA config of a pretrained backbone (its flags.json), with the low level enabled (pretrain=False)."""

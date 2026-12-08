@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import pickle
 import random
 import time
 from collections import defaultdict
@@ -83,6 +84,15 @@ flags.DEFINE_string('eval_steps', None, 'Comma-separated training steps for clos
 flags.DEFINE_bool('eval_selected', True, 'With --val_frac > 0: evaluate the selected checkpoint after training '
                   '(eval_selected.csv). A step that was already evaluated is reused, not run again.')
 
+flags.DEFINE_string('pl_idm', None, 'QSIA-PL (PLAN_2026-12-07.md §4, W3): effect-IDM file (train_effects.py; the same file '
+                    'QSIA-E uses) that pseudo-labels --pl_dataset, a_t = IDM(e_t, e_t+1). Training then runs on the label '
+                    "file's rows plus the pseudo-labelled target (utils.effects.pl_dataset); the held-out split and loss "
+                    'stay those of the label file. Writes pl.json (labelling time and counts).')
+flags.DEFINE_string('pl_dataset', None, 'Action-free target split to pseudo-label (default <env_name>-900k.npz, the '
+                    "backbone's pretraining split and F_e's data). Its stored actions are never read.")
+flags.DEFINE_string('pl_mode', 'union', "QSIA-PL: 'union' (true source labels + pseudo-labelled target, SS-ORL style) or "
+                    "'pseudo' (pseudo-labelled target only, VPT style; S3 control PL-pseudo)")
+
 config_flags.DEFINE_config_file('agent', 'agents/qsia.py', lock_config=False)
 
 
@@ -145,6 +155,19 @@ def main(_):
         fields['valids'], val_idxs, holdout_info = holdout_by_trajectory(fields, FLAGS.val_frac, FLAGS.val_seed)
         train_dataset = fields
         print('Held-out selection split:', json.dumps({k: v for k, v in holdout_info.items() if k != 'val_trajectories'}))
+    pl_info = None
+    if FLAGS.pl_idm is not None:
+        from utils.effects import pl_dataset
+        with open(FLAGS.pl_idm, 'rb') as f:
+            pl_blob = pickle.load(f)
+        pl_target = os.path.join(os.path.expanduser('~/.ogbench/data'), FLAGS.pl_dataset or f'{FLAGS.env_name}-900k.npz')
+        train_dataset, pl_info = pl_dataset(dict(train_dataset), FLAGS.env_name, pl_target, pl_blob, FLAGS.pl_mode)
+        pl_info.update(idm=FLAGS.pl_idm, idm_resolved=os.path.realpath(FLAGS.pl_idm), idm_hidden=list(pl_blob['hidden_dims']),
+                       idm_fit_seconds=pl_blob['fit_seconds'], idm_selected_step=pl_blob['selected_step'],
+                       idm_n_train=pl_blob['n_train'], train_dataset=FLAGS.train_dataset)
+        with open(os.path.join(FLAGS.save_dir, 'pl.json'), 'w') as f:
+            json.dump(pl_info, f, indent=2)
+        print('QSIA-PL:', json.dumps({k: v for k, v in pl_info.items() if k != 'pseudo_abs_mean'}))
     train_dataset = dataset_class(Dataset.create(**train_dataset), config)
     val_dataset = dataset_class(Dataset.create(**val_dataset), config)
     if hl_dataset is not None:
@@ -333,7 +356,7 @@ def main(_):
             eval_steps=eval_steps, eval_selected=bool(FLAGS.eval_selected and not config.get('pretrain')),
             env_name=FLAGS.env_name, train_dataset=FLAGS.train_dataset, restore_path=FLAGS.restore_path,
             restore_epoch=FLAGS.restore_epoch, seed=FLAGS.seed, trainable_modules=trainable_modules,
-            checkpoint_modules=ckpt_keys, written_at=time.strftime('%Y-%m-%d %H:%M:%S'),
+            checkpoint_modules=ckpt_keys, written_at=time.strftime('%Y-%m-%d %H:%M:%S'), pl=pl_info,
         )
         with open(os.path.join(FLAGS.save_dir, 'run_meta.json'), 'w') as f:
             json.dump(meta, f, indent=2)
