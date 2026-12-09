@@ -1,0 +1,22 @@
+cubedouble per-bb D [6.  6.  5.  4.  5.6]  D_PL [15.4  3.4  4.   4.8  7.8]
+cubedouble E2 D (mask mean)        n=5 mean   5.32 sd  0.84 95%CI [  4.27,  6.37] p(D>0) t 0.0001 flip 0.0312 | p(D>5) t 0.222 | pos 5/5
+cubedouble D_PL (mask mean)        n=5 mean   7.08 sd  4.95 95%CI [  0.94, 13.22] p(D>0) t 0.0165 flip 0.0312 | p(D>5) t 0.200 | pos 5/5
+cubedouble K gap                   n=5 mean   9.28 sd  2.93 95%CI [  5.64, 12.92] p(D>0) t 0.0010 flip 0.0312 | p(D>5) t 0.015 | pos 5/5
+cubedouble E_in - K_in             n=5 mean   5.52 sd  2.04 95%CI [  2.98,  8.06] p(D>0) t 0.0019 flip 0.0312 | p(D>5) t 0.300 | pos 5/5
+sceneplay per-bb D [-6.2 -7.6 -6.2  4.4 -0.4]  D_PL [ -7.  -10.2  -8.4  -5.2   1.6]
+sceneplay E2 D (mask mean)         n=5 mean  -3.20 sd  5.07 95%CI [ -9.50,  3.10] p(D>0) t 0.8844 flip 0.9375 | p(D>5) t 0.989 | pos 1/5
+sceneplay D_PL (mask mean)         n=5 mean  -5.84 sd  4.55 95%CI [-11.48, -0.20] p(D>0) t 0.9773 flip 0.9688 | p(D>5) t 0.997 | pos 1/5
+sceneplay K gap                    n=5 mean  19.64 sd  4.16 95%CI [ 14.47, 24.81] p(D>0) t 0.0002 flip 0.0312 | p(D>5) t 0.001 | pos 5/5
+sceneplay E_in - K_in              n=5 mean   2.68 sd  4.16 95%CI [ -2.48,  7.84] p(D>0) t 0.1114 flip 0.0938 | p(D>5) t 0.860 | pos 4/5
+POOLED E2 (n=10)                   n=10 mean   1.06 sd  5.65 95%CI [ -2.98,  5.10] p(D>0) t 0.2838 flip 0.2705 | p(D>5) t 0.973 | pos 6/10
+pooled with env FE: mean 1.06 se 1.15 t 0.92 p 0.1918; within-env sd 3.64
+POOLED D_PL (n=10)                 n=10 mean   0.62 sd  8.15 95%CI [ -5.21,  6.45] p(D>0) t 0.4077 flip 0.4102 | p(D>5) t 0.938 | pos 6/10
+
+cubedouble HIQL D (noisy10k)       n=5 mean  -0.80 sd  0.75 95%CI [ -1.73,  0.13] p(D>0) t 0.9624 flip 1.0000 | p(D>5) t 1.000 | pos 0/5
+cubedouble QSIA D m0 (noisy10k)    n=5 mean   5.12 sd  3.33 95%CI [  0.99,  9.25] p(D>0) t 0.0131 flip 0.0312 | p(D>5) t 0.470 | pos 5/5
+sceneplay HIQL D (noisy10k)        n=5 mean -24.32 sd  5.63 95%CI [-31.31,-17.33] p(D>0) t 0.9997 flip 1.0000 | p(D>5) t 1.000 | pos 0/5
+sceneplay QSIA D m0 (noisy10k)     n=5 mean  -4.32 sd  5.51 95%CI [-11.16,  2.52] p(D>0) t 0.9228 flip 0.9375 | p(D>5) t 0.990 | pos 1/5
+antmazelarge HIQL D (explore10k)   n=5 mean  54.00 sd  6.11 95%CI [ 46.41, 61.59] p(D>0) t 0.0000 flip 0.0312 | p(D>5) t 0.000 | pos 5/5
+antmazelarge QSIA D m0 (explore10k) n=5 mean  22.40 sd  7.80 95%CI [ 12.72, 32.08] p(D>0) t 0.0015 flip 0.0312 | p(D>5) t 0.004 | pos 5/5
+antmazelarge QSIA D_PL (explore10k) n=5 mean  21.68 sd  8.04 95%CI [ 11.70, 31.66] p(D>0) t 0.0019 flip 0.0312 | p(D>5) t 0.005 | pos 5/5
+antmaze K [38.16 18.32] E [36.96 39.52] PL [36.16 38.  ] HK [41.44  0.  ] HE [76.32 88.88]
