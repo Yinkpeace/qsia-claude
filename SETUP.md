@@ -118,7 +118,8 @@ python main_pretrain.py --dataset_name=antmaze-large-navigate-v0-900k.npz --agen
 
 Pretrained with the server package (`experiments/server/`, tag `server-2026-12-07`, commit 539039b) on the user's
 4090/5090 workstation (ecis-server2), zip `qsia_server_ecis-server2-SPC741D8-2L2T-BCM_20261209-032408.zip`, installed
-with `experiments/server/unpack_results.py` (report in `logs/server_remote/<zip name>/unpack_report.txt`). A second
+with `experiments/server/unpack_results.py` (report and the zip's MANIFEST.json in `logs/server_remote/<zip name>/`;
+the zip and an earlier partial pack were deleted on 12-10 after checking that every file is installed byte-identical). A second
 complete set with the same seeds (node111111, 8x A100, `qsia_server_node111111_20261209-034451.zip`) is kept
 unextracted in `results_pack/` as an archive; the user chose the workstation set on 12-10 by rule (the tagged
 package), before any closed-loop run on these backbones. Final losses of QSIA 5-9 match dev seeds 0-4.
