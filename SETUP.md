@@ -114,6 +114,27 @@ python main_pretrain.py --dataset_name=antmaze-large-navigate-v0-900k.npz --agen
 (about 4–5 hours each on the 5090; output under `exp/action-free-pretraining/stage1_e0/`; move or symlink it into
 `checkpoints/` for the launcher).
 
+### 3.1 Server backbones (installed 2026-12-10)
+
+Pretrained with the server package (`experiments/server/`, tag `server-2026-12-07`, commit 539039b) on the user's
+4090/5090 workstation (ecis-server2), zip `qsia_server_ecis-server2-SPC741D8-2L2T-BCM_20261209-032408.zip`, installed
+with `experiments/server/unpack_results.py` (report in `logs/server_remote/<zip name>/unpack_report.txt`). A second
+complete set with the same seeds (node111111, 8x A100, `qsia_server_node111111_20261209-034451.zip`) is kept
+unextracted in `results_pack/` as an archive; the user chose the workstation set on 12-10 by rule (the tagged
+package), before any closed-loop run on these backbones. Final losses of QSIA 5-9 match dev seeds 0-4.
+
+| Backbones | md5 of the final params (params_900000.pkl; pixels params_500000.pkl), by seed |
+|---|---|
+| QSIA (confirmatory S9): cube-double-play-v0 sd5-9 | df875675fb50f5b782bbf910ce9f0479 / ebda4d478b17007f6a42d8e49406fed7 / b1d30b9a9e94814f2e118f618c992f9f / 27c1eb17e1da39b60e2250acec98e802 / c1071fa59e6e61c919f3d4531aa9fc2a |
+| QSIA (confirmatory S9): scene-play-v0 sd5-9 | 51a41043914a19acc82e949b450af359 / c82b9e138edb0a3c3dbdda9b60207af9 / ae4477fa3d1a1cf754e0b93f24ba7798 / 687c64d1509fdfdc16bda6c0d30f32ea / 0b9678bd252f4e1d78a8e4f49f734cb5 |
+| HIQL state: antmaze-large-navigate-v0 sd0-4 | d051004e5dea3dd00e41e61748b9dd91 / c2d677460349a63f649b9b72d1ddfe64 / ec9da94e73964f158ce2b12f606ce885 / 676cf33da83c34368d884119dd1ee7fd / 4ddc0211a81d7cceae335702d9f8a7e2 |
+| HIQL state: cube-double-play-v0 sd0-4 | 52c42f414217be781497356b8ef7136a / a5640f3cd7fafdefaa3dd7228a4be3ec / 5a21c8032602ee530bf5638f078c86bf / 98e7789416a38a38753fda25b9cb7544 / d4c23a40ef194da6768f8dca3b078e82 |
+| HIQL state: scene-play-v0 sd0-4 | 4aed42a76c001d8436c119c13154a194 / 2bee18515f8de68ee4b772c917c428e2 / d386d92372a170ee8a880fc463519279 / aeff992d640624e41453a44e27ecdb34 / a5400c302579aac93915c339121f520f |
+| HIQL-GCLAOM: cube-double-play-v0 sd0-4 | 554888e315ffca196e2dc08994d63616 / e7b6df2267d18c2c41cdd9ea684591d0 / 6d06837aeef743addaa54011c686ec20 / c42b3681d1b5636c779846f41d069efd / 74cfa5aa682191f325e7461ac5517ae4 |
+| HIQL-GCLAOM: scene-play-v0 sd0-4 | 359ed93c3bb6be882c56af11b84968d4 / bd1e288965d6b43cce3b77801ccc7341 / d240d90f16b53b870d7238b256aeb09c / 3f2776b7876f5a012d493456e87badd6 / 53a6ddf0348521d96004a3f38218e75c |
+| HIQL pixels: visual-cube-double-play-v0 sd0-3 | 581225e2230814b3be4314873010f8d1 / 434b92472d7b32113e526151dc93bffa / 1f289a1734185df50b07381974a5ba44 / a5a2f97f5e654632682ae17800bd5854 |
+| HIQL pixels: visual-scene-play-v0 sd0-3 | b722df093b1ac3347093ac414e7c94e7 / fdaa35d6dc5ad67e5365f00736c51190 / 7f4c5f1092818f293e7ef1f26ce5c055 / 7141383925190d5d40c01e8ff648595f |
+
 ## 4. Running
 
 ### 4.1 Label masks

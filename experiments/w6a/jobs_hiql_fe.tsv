@@ -1,0 +1,15 @@
+fe_cube-double-play-v0__hiql__sd0	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=cube-double-play-v0 --backbone=checkpoints/cube-double-play-v0__hiql__sd0 --h=1
+fe_cube-double-play-v0__hiql__sd1	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=cube-double-play-v0 --backbone=checkpoints/cube-double-play-v0__hiql__sd1 --h=1
+fe_cube-double-play-v0__hiql__sd2	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=cube-double-play-v0 --backbone=checkpoints/cube-double-play-v0__hiql__sd2 --h=1
+fe_cube-double-play-v0__hiql__sd3	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=cube-double-play-v0 --backbone=checkpoints/cube-double-play-v0__hiql__sd3 --h=1
+fe_cube-double-play-v0__hiql__sd4	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=cube-double-play-v0 --backbone=checkpoints/cube-double-play-v0__hiql__sd4 --h=1
+fe_scene-play-v0__hiql__sd0	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=scene-play-v0 --backbone=checkpoints/scene-play-v0__hiql__sd0 --h=1
+fe_scene-play-v0__hiql__sd1	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=scene-play-v0 --backbone=checkpoints/scene-play-v0__hiql__sd1 --h=1
+fe_scene-play-v0__hiql__sd2	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=scene-play-v0 --backbone=checkpoints/scene-play-v0__hiql__sd2 --h=1
+fe_scene-play-v0__hiql__sd3	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=scene-play-v0 --backbone=checkpoints/scene-play-v0__hiql__sd3 --h=1
+fe_scene-play-v0__hiql__sd4	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=scene-play-v0 --backbone=checkpoints/scene-play-v0__hiql__sd4 --h=1
+fe_antmaze-large-navigate-v0__hiql__sd0	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=antmaze-large-navigate-v0 --backbone=checkpoints/antmaze-large-navigate-v0__hiql__sd0 --h=1
+fe_antmaze-large-navigate-v0__hiql__sd1	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=antmaze-large-navigate-v0 --backbone=checkpoints/antmaze-large-navigate-v0__hiql__sd1 --h=1
+fe_antmaze-large-navigate-v0__hiql__sd2	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=antmaze-large-navigate-v0 --backbone=checkpoints/antmaze-large-navigate-v0__hiql__sd2 --h=1
+fe_antmaze-large-navigate-v0__hiql__sd3	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=antmaze-large-navigate-v0 --backbone=checkpoints/antmaze-large-navigate-v0__hiql__sd3 --h=1
+fe_antmaze-large-navigate-v0__hiql__sd4	24	python logs/w6a/code_hiql/train_effects.py fe --env_name=antmaze-large-navigate-v0 --backbone=checkpoints/antmaze-large-navigate-v0__hiql__sd4 --h=1
