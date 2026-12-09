@@ -1,0 +1,26 @@
+QSIA-PL vs K and E (protocol checkpoint 50k), success in points, mean +- 95% t over backbones
+PL - K and E - PL paired by backbone; pos = backbones with a positive difference
+
+env           arm  cell         n  PL              K@50k           E               PL - K         pos  E - PL         pos
+antmazelarge  PL   explore10k   5    38.0 +-  4.0    18.3 +-  5.5    39.5 +-  5.0    19.7 +-  7.9 5/5     1.5 +-  3.2 4/5
+antmazelarge  PL   id10k        5    36.2 +-  3.1    38.2 +-  4.7    37.0 +-  3.6    -2.0 +-  3.0 1/5     0.8 +-  3.2 2/5
+antmazelarge  PL   explore100k  5    35.4 +-  4.1    12.3 +-  3.2    39.3 +-  4.5    23.1 +-  3.0 5/5     3.8 +-  4.8 4/5
+antmazelarge  PL   id100k       5    37.7 +-  6.8    35.0 +-  3.6    39.4 +-  4.0     2.7 +-  3.7 5/5     1.7 +-  4.4 3/5
+cubedouble    PL   noisy10k     5    21.7 +-  6.0     4.7 +-  3.4    15.0 +-  2.2    17.0 +-  6.9 5/5    -6.6 +-  7.6 1/5
+cubedouble    PL   id10k        5    22.0 +-  3.2    13.4 +-  4.1    18.6 +-  4.7     8.6 +-  3.0 5/5    -3.4 +-  4.2 1/5
+cubedouble    PL   sig10k       5    19.4 +-  3.5     2.6 +-  2.3    13.4 +-  2.8    16.8 +-  5.1 5/5    -6.0 +-  3.9 0/5
+cubedouble    PL   noisy100k    5    23.1 +-  7.0     3.8 +-  1.4    18.4 +-  8.0    19.4 +-  8.3 5/5    -4.7 +-  6.1 1/5
+cubedouble    PL   id100k       5    21.4 +-  4.0    15.5 +-  6.8    17.7 +-  3.3     5.9 +-  4.4 5/5    -3.8 +-  6.0 1/5
+sceneplay     PL   noisy10k     5    10.6 +-  4.3     4.2 +-  1.2     3.3 +-  2.3     6.4 +-  3.9 5/5    -7.3 +-  4.3 0/5
+sceneplay     PL   id10k        5    36.2 +-  9.5    24.8 +-  5.0    28.2 +-  6.2    11.4 +-  8.8 4/5    -8.0 +-  7.3 1/5
+sceneplay     PL   sig10k       5    25.1 +-  6.2     5.7 +-  3.2    16.8 +-  4.4    19.4 +-  4.4 5/5    -8.3 +-  6.9 0/5
+sceneplay     PL   noisy100k    5    25.6 +-  7.7     8.2 +-  2.5    14.3 +-  7.5    17.4 +-  7.5 5/5   -11.3 +-  2.2 0/5
+sceneplay     PL   id100k       5    35.3 +-  9.3    31.8 +-  2.9    28.3 +-  7.6     3.5 +- 10.6 3/5    -7.0 +-  8.3 0/5
+
+Cost (median over runs; min-max)
+  antmazelarge  pseudo-labelling s                 1.4  (0.9-2.3)
+  antmazelarge  PL training s (50k steps)        161.4  (98.7-234.6)
+  cubedouble    pseudo-labelling s                 0.9  (0.7-1.1)
+  cubedouble    PL training s (50k steps)        161.9  (145.3-218.6)
+  sceneplay     pseudo-labelling s                 0.9  (0.8-2.1)
+  sceneplay     PL training s (50k steps)        165.0  (144.5-247.3)
