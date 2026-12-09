@@ -52,7 +52,7 @@ T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8:
 def label_file(env, cell):
     """Cell tag -> label file (as experiments/s0/make_jobs_k_rest.sh)."""
     noisy = env.replace('play', 'noisy')
-    if cell.startswith('gain'):  # W5c gain-shift source: gain2p5_10k, gain5_10k, gain10_10k
+    if cell.startswith(('gain', 'wp')):  # W5c sources: gain2p5_10k, gain5_10k, gain10_10k; R3 waypoint: wphigh_10k
         return f'{env.replace("-play-v0", "")}-{cell.split("_")[0]}-v0-100k-n10000-random-m0.npz'
     return {'id10k': f'{env}-100k-n10000-random-m0.npz', 'id100k': f'{env}-100k-n100000-random-m0.npz',
             'noisy10k': f'{noisy}-100k-n10000-random-m0.npz', 'noisy100k': f'{noisy}-100k-n100000-random-m0.npz',
