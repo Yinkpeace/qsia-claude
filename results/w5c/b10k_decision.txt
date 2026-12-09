@@ -1,0 +1,6 @@
+B10k decision for wphigh_10k (2026-12-10 02:14), rule fixed by the user 12-10 before any data: PASS on both envs -> B10k; else R3 option 1
+
+cube-double-play-v0: h=10 gap +0.016 (n=5, need >= 0.10), h=1 gap +0.001 (n=5, need <= 0.03) -> fail
+scene-play-v0: h=10 gap +0.030 (n=5, need >= 0.10), h=1 gap +0.007 (n=5, need <= 0.03) -> fail
+
+DECISION: fail -> R3 option 1 (E1 -> antmaze explore + cs, T)
