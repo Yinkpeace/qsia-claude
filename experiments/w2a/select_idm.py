@@ -68,9 +68,14 @@ def main():
         for seed in seeds:
             dst = os.path.join(args.out_dir, stem, f'idm_h{h}_s{seed}.pkl')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            if os.path.lexists(dst):
-                os.remove(dst)
-            os.symlink(rec[(stem, h)][best[0]][seed][3], dst)
+            target = rec[(stem, h)][best[0]][seed][3]
+            if os.path.islink(dst) and os.readlink(dst) == target:
+                continue  # unchanged: leave it alone (running jobs may be reading it)
+            tmp = dst + '.tmp'
+            if os.path.lexists(tmp):
+                os.remove(tmp)
+            os.symlink(target, tmp)
+            os.replace(tmp, dst)  # atomic: a reader never sees the link missing
 
     lines += ['', 'Chosen configuration per label file and h:']
     lines += [f'  {stem:55s} h={h:<3d} {cfg}' for (stem, h), cfg in sorted(chosen.items())]
