@@ -153,13 +153,19 @@ def batched(fn, *arrays, batch=65536, host=True):
 
 
 def fit_mlp(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size=1024, lr=3e-4, hidden=HIDDEN,
-            in_norm=None, log=print):
+            in_norm=None, log=print, noise=None):
     """MSE regression on standardised inputs and targets, keeping the checkpoint with the lowest selection loss.
 
     Inputs may be NumPy or JAX arrays; standardisation happens on the device. x_sel/y_sel is the selection set (held-out source labels for an IDM, target val for F_e). The selection loss is the
     standardised MSE averaged over output dims. in_norm: (mean, std) for the inputs (default: from x_tr).
+    noise (A7 only; default None leaves the fit unchanged): dict(pool=(P, d) raw-unit vectors, cols=(c0, c1), scale=c):
+    each training batch adds c * pool[j] (j uniform per row, whole vectors) to input columns c0:c1. The caller adds its
+    own fixed draw to x_sel.
     Returns a blob with params, statistics and the selection curve (kind/h/meta are added by the caller).
     """
+    if noise is not None:
+        return _fit_mlp_noisy(x_tr, y_tr, x_sel, y_sel, seed=seed, steps=steps, eval_every=eval_every,
+                              batch_size=batch_size, lr=lr, hidden=hidden, in_norm=in_norm, log=log, noise=noise)
     t0 = time.time()
     in_mean, in_std = in_norm if in_norm is not None else stats(x_tr)
     out_mean, out_std = stats(y_tr)
@@ -212,6 +218,70 @@ def fit_mlp(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size=102
                 out_std=out_std, selected_step=best['step'], selected_loss=best['loss'], final_step=steps,
                 final_loss=final_loss, curve=curve, n_train=int(n), n_selection=int(xs.shape[0]), seed=int(seed),
                 fit_seconds=time.time() - t0)
+
+
+def _fit_mlp_noisy(x_tr, y_tr, x_sel, y_sel, *, seed, steps, eval_every, batch_size, lr, hidden, in_norm, log, noise):
+    """fit_mlp with per-batch input noise (A7, PLAN §4): see fit_mlp's `noise`. A separate path, so the default fit is
+    untouched."""
+    t0 = time.time()
+    in_mean, in_std = in_norm if in_norm is not None else stats(x_tr)
+    out_mean, out_std = stats(y_tr)
+    norm = lambda a, m, s: (jnp.asarray(a, jnp.float32) - jnp.asarray(m)) / jnp.asarray(s)
+    xt, yt = norm(x_tr, in_mean, in_std), norm(y_tr, out_mean, out_std)
+    xs, ys = norm(x_sel, in_mean, in_std), norm(y_sel, out_mean, out_std)
+    c0, c1 = noise['cols']
+    pool = jnp.asarray(noise['pool'], jnp.float32) * float(noise['scale']) / jnp.asarray(in_std[c0:c1])  # standardised
+    assert pool.shape[1] == c1 - c0
+    module = MLP(hidden_dims=(*hidden, yt.shape[1]), layer_norm=True)
+    key = jax.random.PRNGKey(seed)
+    key, init_key = jax.random.split(key)
+    params = module.init(init_key, xt[:1])['params']
+    tx = optax.adam(lr)
+    opt_state = tx.init(params)
+    n, n_pool = xt.shape[0], pool.shape[0]
+    bs = min(batch_size, n)
+
+    def loss_fn(p, x, y):
+        return jnp.mean((module.apply({'params': p}, x) - y) ** 2)
+
+    @jax.jit
+    def train_chunk(params, opt_state, key, xt, yt, pool):
+        def body(_, carry):
+            params, opt_state, key = carry
+            key, k, kn = jax.random.split(key, 3)
+            idx = jax.random.randint(k, (bs,), 0, n)
+            j = jax.random.randint(kn, (bs,), 0, n_pool)
+            xb = xt[idx].at[:, c0:c1].add(pool[j])
+            grads = jax.grad(loss_fn)(params, xb, yt[idx])
+            updates, opt_state = tx.update(grads, opt_state, params)
+            return optax.apply_updates(params, updates), opt_state, key
+        return jax.lax.fori_loop(0, eval_every, body, (params, opt_state, key))
+
+    @jax.jit
+    def sel_sum(params, x, y):
+        return jnp.sum(jnp.mean((module.apply({'params': params}, x) - y) ** 2, axis=1))
+
+    def sel_loss(params):
+        tot = sum(float(sel_sum(params, xs[i:i + 65536], ys[i:i + 65536])) for i in range(0, xs.shape[0], 65536))
+        return tot / xs.shape[0]
+
+    best = dict(loss=np.inf, step=None, params=None)
+    curve = []
+    for step in range(eval_every, steps + 1, eval_every):
+        params, opt_state, key = train_chunk(params, opt_state, key, xt, yt, pool)
+        loss = sel_loss(params)
+        curve.append((step, loss))
+        if loss < best['loss']:
+            best = dict(loss=loss, step=step, params=jax.device_get(params))
+    final_loss = curve[-1][1]
+    log(f'    fit (input noise x{noise["scale"]} on cols {c0}:{c1}, pool {n_pool}): {n} train rows, {xs.shape[0]} '
+        f'selection rows; selected step {best["step"]} (loss {best["loss"]:.4f}, final {final_loss:.4f}) '
+        f'in {time.time() - t0:.0f}s')
+    return dict(params=best['params'], hidden_dims=tuple(hidden), in_mean=in_mean, in_std=in_std, out_mean=out_mean,
+                out_std=out_std, selected_step=best['step'], selected_loss=best['loss'], final_step=steps,
+                final_loss=final_loss, curve=curve, n_train=int(n), n_selection=int(xs.shape[0]), seed=int(seed),
+                fit_seconds=time.time() - t0, input_noise=dict(scale=float(noise['scale']), cols=[int(c0), int(c1)],
+                                                                pool_size=int(n_pool)))
 
 
 # ------------------------------------------------------------------------------------------- QSIA-PL (W3, 12-09)

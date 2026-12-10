@@ -54,7 +54,14 @@ def train_idm(args):
     train_valids, val_idxs, info = holdout_by_trajectory(data, args.val_frac, args.val_seed)
     train_rows = np.nonzero(train_valids > 0)[0]
     stem = os.path.splitext(args.train_dataset)[0]
-    out_dir = os.path.join(args.out_dir, stem + ('' if args.space == 'robot' else f'__{args.space}'))
+    tag = '' if args.space == 'robot' else f'__{args.space}'
+    variant = None
+    if args.variant != 'none':  # A1 / A7 (PLAN §4 "True vs F-predicted next effect"), h = 1, one backbone's F_e
+        if args.h != [1] or not args.fe_blob or args.space != 'robot':
+            raise SystemExit('--variant needs --h=1, --fe_blob and the robot effect space')
+        variant = fe_variant(args, obs, term, e, dims, act.shape[1])
+        tag += variant['tag']
+    out_dir = os.path.join(args.out_dir, stem + tag)
     for h in args.h:
         path = os.path.join(out_dir, f'idm_h{h}_s{args.seed}.pkl')
         if os.path.exists(path) and not args.overwrite:
@@ -62,16 +69,69 @@ def train_idm(args):
             continue
         tr, sv = pair_rows(term, train_rows, h), pair_rows(term, val_idxs, h)
         allr = pair_rows(term, np.arange(len(obs)), h)
-        x = lambda r: np.concatenate([e[r], e[r + h] - e[r]], 1)
-        log(f'IDM h={h} {args.train_dataset}: {len(tr)} train / {len(sv)} held-out labelled pairs')
-        blob = fit_mlp(x(tr), act[tr], x(sv), act[sv], seed=args.seed, steps=args.steps, eval_every=args.eval_every,
-                       hidden=args.hidden, in_norm=stats(x(allr)), log=log)
+        if variant and variant['kind'] == 'a1':
+            nxt = variant['fe_next']  # F_e's predicted e_{t+1} - e_t at every pair row of the label file
+            x = lambda r: np.concatenate([e[r], nxt[r]], 1)
+        else:
+            x = lambda r: np.concatenate([e[r], e[r + h] - e[r]], 1)
+        log(f'IDM h={h} {args.train_dataset}: {len(tr)} train / {len(sv)} held-out labelled pairs'
+            + (f' ({variant["desc"]})' if variant else ''))
+        noise, x_sv = None, x(sv)
+        if variant and variant['kind'] == 'a7':
+            pool = variant['pool']
+            noise = dict(pool=pool, cols=(len(dims), 2 * len(dims)), scale=args.noise_scale)
+            draw = np.random.default_rng(args.seed + 1000).integers(len(pool), size=len(sv))
+            x_sv = x_sv.copy()
+            x_sv[:, len(dims):] += args.noise_scale * pool[draw]  # one fixed draw for the held-out selection
+        blob = fit_mlp(x(tr), act[tr], x_sv, act[sv], seed=args.seed, steps=args.steps, eval_every=args.eval_every,
+                       hidden=args.hidden, in_norm=stats(x(allr)), log=log, noise=noise)
         blob.update(kind='idm', h=h, env_name=args.env_name, space=args.space, effect_dims=dims.tolist(),
                     inputs='concat(e_t, e_{t+h} - e_t)', target='a_t',
                     meta=dict(train_dataset=args.train_dataset, holdout=info, selection='held-out source labels, '
-                              'standardised MSE', written_at=time.strftime('%Y-%m-%d %H:%M:%S')))
+                              'standardised MSE', written_at=time.strftime('%Y-%m-%d %H:%M:%S'),
+                              variant=(dict(kind=variant['kind'], desc=variant['desc'], fe_blob=args.fe_blob,
+                                            noise_scale=args.noise_scale) if variant else None)))
         save_blob(path, blob)
         log(f'  -> {path}')
+
+
+def fe_variant(args, obs, term, e, dims, act_dim):
+    """A1: F_e's predicted next effect for every pair row of the label file (hindsight z from the file's own trajectory,
+    as F_e was trained). A7: the pool of F_e residuals (e_{t+1} - e_t) - F_e on the target val split (no actions)."""
+    import pickle
+
+    from utils.effects import EffectModel, batched, goal_rows, load_backbone, pair_rows
+
+    with open(args.fe_blob, 'rb') as f:
+        fb = pickle.load(f)
+    if fb['kind'] != 'fe' or int(fb['h']) != 1 or list(fb['effect_dims']) != dims.tolist():
+        raise SystemExit(f'{args.fe_blob}: need an h = 1 F_e on effect dims {dims.tolist()}')
+    fe = EffectModel(fb)
+    bb = load_backbone(fb['meta']['backbone'], obs, act_dim, epoch=int(fb['meta']['restore_epoch']))
+    if bb.subgoal_steps != int(fb['subgoal_steps']):
+        raise SystemExit('backbone subgoal_steps differ from the F_e file')
+
+    def predict(o, t, ee):
+        rows = pair_rows(t, np.arange(len(o)), 1)
+        x = np.concatenate([bb.psi(o[rows]), ee[rows], bb.z(o[rows], o[goal_rows(t, rows, bb.subgoal_steps)])], 1)
+        return rows, batched(fe, x)
+
+    if args.variant == 'a1':
+        rows, pred = predict(obs, term, e)
+        nxt = np.full(e.shape, np.nan, np.float32)
+        nxt[rows] = pred
+        return dict(kind='a1', tag='__a1', fe_next=nxt,
+                    desc=f'A1: IDM input e_t, F_e(psi, e_t, z_hindsight) from {args.fe_blob}')
+    if args.variant == 'a7':
+        v = load_npz(f'{args.env_name}-val.npz', ('observations', 'terminals'))
+        ev = v['observations'][:, dims]
+        rows, pred = predict(v['observations'], v['terminals'], ev)
+        pool = ((ev[rows + 1] - ev[rows]) - pred).astype(np.float32)
+        tag = f'__a7x{args.noise_scale:g}'.replace('.', 'p')
+        return dict(kind='a7', tag=tag, pool=pool,
+                    desc=f'A7: true next effect + {args.noise_scale:g} x bootstrap F_e residual ({len(pool)} target val '
+                         f'residuals from {args.fe_blob})')
+    raise SystemExit(f'unknown variant {args.variant}')
 
 
 def train_fe(args):
@@ -135,6 +195,10 @@ def main():
     ap.add_argument('--train_dataset', help='idm: label file')
     ap.add_argument('--val_frac', type=float, default=0.1)
     ap.add_argument('--val_seed', type=int, default=0)
+    ap.add_argument('--variant', default='none', choices=['none', 'a1', 'a7'],
+                    help='idm: A1 (input = F_e-predicted next effect) or A7 (true next effect + bootstrap F_e residual)')
+    ap.add_argument('--fe_blob', default=None, help='idm --variant: the h = 1 F_e file of the backbone the IDM serves')
+    ap.add_argument('--noise_scale', type=float, default=1.0, help='idm --variant=a7: residual scale (0.5 or 1)')
     ap.add_argument('--backbone', help='fe: backbone directory (params_<epoch>.pkl and flags.json)')
     ap.add_argument('--restore_epoch', type=int, default=900000)
     ap.add_argument('--data', default=None, help='fe: target action-free file (default <env>-900k.npz)')
