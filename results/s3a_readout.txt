@@ -1,0 +1,37 @@
+S3 part a: E-h and PL-pseudo; protocol checkpoint 50k, dev backbones 0-4, mask m0 (informational)
+success in points, mean +- 95% t over backbones; differences paired by backbone (pos = backbones > 0)
+
+cubedouble
+  E-h        id10k          noisy10k       gap (id - noisy)     D_h = K gap - gap   
+    h = 1      18.6 +-  4.7   15.0 +-  2.2    3.6 +-  6.3 4/5      5.1 +-  4.1 5/5
+    h = 2      13.6 +-  3.5    5.4 +-  3.3    8.2 +-  3.1 5/5      0.6 +-  3.5 3/5
+    h = 5      12.8 +-  2.4    2.9 +-  2.0    9.9 +-  2.6 5/5     -1.2 +-  2.9 2/5
+    h = 10     10.0 +-  4.7    1.4 +-  0.9    8.6 +-  4.3 5/5      0.1 +-  5.1 3/5
+    K (50k)    13.4 +-  4.1    4.7 +-  3.4    8.7 +-  3.1 5/5
+    slope on h (pts per step of h): id10k   -0.8 +-  0.4 0/5 (flat if |slope| <= 1); noisy10k   -1.2 +-  0.3; gap    0.4 +-  0.6 4/5
+    Page trend on the gap over h = (1, 2, 5, 10): L = 141, p = 0.0065 (Monte Carlo)
+  PL-pseudo  id10k          noisy10k       gap                  D (K gap - gap)     
+    K            13.4 +-  4.1    4.7 +-  3.4    8.7 +-  3.1 5/5   
+    E (h = 1)    18.6 +-  4.7   15.0 +-  2.2    3.6 +-  6.3 4/5      5.1 +-  4.1 5/5
+    PL union     22.0 +-  3.2   21.7 +-  6.0    0.3 +-  4.1 2/5      8.4 +-  6.9 4/5
+    PL pseudo    20.3 +-  3.7   21.8 +-  5.5   -1.4 +-  5.0 1/5     10.2 +-  7.6 4/5
+    id10k     PL pseudo - PL union   -1.7 +-  3.5 1/5     PL pseudo - E    1.7 +-  3.4 4/5
+    noisy10k  PL pseudo - PL union    0.1 +-  3.1 2/5     PL pseudo - E    6.7 +-  7.2 4/5
+
+sceneplay
+  E-h        id10k          noisy10k       gap (id - noisy)     D_h = K gap - gap   
+    h = 1      28.2 +-  6.2    3.3 +-  2.3   25.0 +-  5.7 5/5     -4.3 +-  6.8 1/5
+    h = 2      21.6 +-  6.8    1.9 +-  1.8   19.7 +-  6.9 5/5      1.0 +-  4.1 3/5
+    h = 5      16.0 +-  2.3    1.0 +-  1.1   15.0 +-  2.5 5/5      5.7 +-  2.3 5/5
+    h = 10     11.2 +-  4.5    1.0 +-  1.0   10.2 +-  4.6 5/5     10.5 +-  3.5 5/5
+    K (50k)    24.8 +-  5.0    4.2 +-  1.2   20.6 +-  4.6 5/5
+    slope on h (pts per step of h): id10k   -1.7 +-  0.4 0/5 (flat if |slope| <= 1); noisy10k   -0.2 +-  0.3; gap   -1.5 +-  0.3 0/5
+    Page trend on the gap over h = (1, 2, 5, 10): L = 101, p = 1.0000 (Monte Carlo)
+  PL-pseudo  id10k          noisy10k       gap                  D (K gap - gap)     
+    K            24.8 +-  5.0    4.2 +-  1.2   20.6 +-  4.6 5/5   
+    E (h = 1)    28.2 +-  6.2    3.3 +-  2.3   25.0 +-  5.7 5/5     -4.3 +-  6.8 1/5
+    PL union     36.2 +-  9.5   10.6 +-  4.3   25.7 +-  9.0 5/5     -5.0 +-  8.6 1/5
+    PL pseudo    36.9 +-  8.4    9.2 +-  8.6   27.7 +-  7.8 5/5     -7.0 +-  6.8 0/5
+    id10k     PL pseudo - PL union    0.6 +-  7.1 2/5     PL pseudo - E    8.6 +-  8.1 5/5
+    noisy10k  PL pseudo - PL union   -1.4 +-  4.4 1/5     PL pseudo - E    5.9 +-  8.5 4/5
+
