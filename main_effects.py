@@ -137,6 +137,10 @@ def main():
     fe_blob = load_blob(fe_path)
     idm_blobs = [load_blob(p) for p in idm_paths]
     grip_blobs = [load_blob(p) for p in grip_paths] or [None] * len(idm_paths)
+    for b in idm_blobs:
+        if b.get('space', 'robot') == 'psi' and \
+                os.path.realpath(b['meta'].get('backbone') or '') != os.path.realpath(args.restore_path):
+            raise ValueError(f"psi IDM trained on {b['meta'].get('backbone')}, not on {args.restore_path}")
     if os.path.realpath(fe_blob['meta']['backbone']) != os.path.realpath(args.restore_path) or \
             int(fe_blob['meta']['restore_epoch']) != args.restore_epoch:
         raise ValueError(f'F_e {fe_path} was trained on {fe_blob["meta"]["backbone"]} @ {fe_blob["meta"]["restore_epoch"]}')

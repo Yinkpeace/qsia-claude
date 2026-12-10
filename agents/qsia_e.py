@@ -46,8 +46,11 @@ class EffectsDecoding:
 
     def _effects_actions(self, observations, psi, z, k_action):
         """(actions, info) from F_e(psi, e, z) and the IDM; k_action() gives the host's K actions (gripper rule 'k')."""
-        dims = jnp.asarray(self.config['e_dims'])
-        e = observations[..., dims]
+        if self.config.get('e_space', 'robot') == 'psi':  # E-psi (PLAN §4): the effect is the backbone's psi itself
+            e = psi
+        else:
+            dims = jnp.asarray(self.config['e_dims'])
+            e = observations[..., dims]
         de = self._mlp('fe', jnp.concatenate([psi, e, z], -1))
         a = self._mlp('idm', jnp.concatenate([e, de], -1))
         info = dict(de_hat=de)
@@ -87,9 +90,12 @@ class EffectsDecoding:
         e_{t+h} - e_t; actions: (T, action_dim) executed. Errors are standardised by F_e's output sd, so they compare
         with F_e's offline selection loss (standardised MSE on the target val split with hindsight z).
         """
-        dims = np.asarray(self.config['e_dims'])
         h = int(self.config['e_h'])
-        e = np.asarray(observations)[:, dims]
+        if self.config.get('e_space', 'robot') == 'psi':
+            e = np.asarray(self.psi_of(jnp.asarray(np.asarray(observations), jnp.float32)))
+        else:
+            dims = np.asarray(self.config['e_dims'])
+            e = np.asarray(observations)[:, dims]
         de_hats = np.asarray(de_hats)
         n = min(len(de_hats), len(e) - h)
         out = {'effect/track_steps': float(n)}
@@ -144,6 +150,11 @@ class QSIAEAgent(EffectsDecoding, QSIAAgent):
         return jnp.clip(a, -1, 1)
 
     @jax.jit
+    def psi_of(self, observations):
+        """psi = state_rep(s) (E-psi effect tracking)."""
+        return self.network.select('state_rep')(observations)
+
+    @jax.jit
     def sample_actions_info(self, observations, goals=None, seed=None, temperature=1.0):
         high_seed, low_seed = jax.random.split(seed)
         subgoals = self._plan(observations, goals, high_seed)
@@ -184,7 +195,8 @@ def effect_config(config, env_name, fe_blob, idm_blob, gripper='idm'):
         agent_name={'qsia': 'qsia_e', 'hiql': 'hiql_e'}[config['agent_name']], e_dims=dims, e_h=int(fe_blob['h']), e_space=fe_blob.get('space', 'robot'),
         e_fe_hidden=tuple(fe_blob['hidden_dims']), e_idm_hidden=tuple(idm_blob['hidden_dims']), e_gripper=gripper,
         e_gripper_dim=int(sl['gripper'][0]) if 'gripper' in sl else -1,
-        e_groups=tuple((k, tuple(int(i) for i in v)) for k, v in effect_groups(env_name, len(dims)).items()),
+        e_groups=(tuple((k, tuple(int(i) for i in v)) for k, v in effect_groups(env_name, len(dims)).items())
+                  if fe_blob.get('space', 'robot') != 'psi' else (('all', tuple(range(len(dims)))),)),
     )
     return config
 
@@ -204,6 +216,8 @@ def build(backbone_agent, env_name, fe_blob, idm_blob, gripper='idm', k_modules=
     host = backbone_agent.config['agent_name']
     if fe_blob.get('host', 'qsia') != host:
         raise ValueError(f"F_e was trained on {fe_blob.get('host', 'qsia')} features; the backbone is {host}")
+    if fe_blob.get('space', 'robot') == 'psi' and host != 'qsia':
+        raise ValueError('E-psi is defined for the QSIA host only (HIQL-E already uses psi = s_t)')
     cfg = effect_config(backbone_agent.config, env_name, fe_blob, idm_blob, gripper)
     check_compatible(cfg, fe_blob, 'fe')
     check_compatible(cfg, idm_blob, 'idm')

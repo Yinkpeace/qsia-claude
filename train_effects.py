@@ -49,8 +49,18 @@ def train_idm(args):
 
     data = load_npz(args.train_dataset, ('observations', 'actions', 'terminals', 'valids'))
     obs, act, term = data['observations'], data['actions'], data['terminals']
-    dims = effect_dims(args.env_name, obs.shape[1], args.space)
-    e = obs[:, dims]
+    psi_backbone = None
+    if args.space == 'psi':  # E-psi: the effect is psi = state_rep(s) of one backbone; the IDM serves that backbone only
+        from utils.effects import load_backbone
+        if not args.backbone or not os.path.normpath(args.backbone).endswith(f'sd{args.seed}'):
+            raise SystemExit('--space=psi needs --backbone=<...__sd<seed>> (the IDM of seed b serves backbone b)')
+        bbm = load_backbone(args.backbone, obs, act.shape[1], epoch=args.restore_epoch)
+        e = bbm.psi(obs)
+        dims = np.arange(e.shape[1])
+        psi_backbone = args.backbone
+    else:
+        dims = effect_dims(args.env_name, obs.shape[1], args.space)
+        e = obs[:, dims]
     train_valids, val_idxs, info = holdout_by_trajectory(data, args.val_frac, args.val_seed)
     train_rows = np.nonzero(train_valids > 0)[0]
     stem = os.path.splitext(args.train_dataset)[0]
@@ -88,7 +98,7 @@ def train_idm(args):
         blob.update(kind='idm', h=h, env_name=args.env_name, space=args.space, effect_dims=dims.tolist(),
                     inputs='concat(e_t, e_{t+h} - e_t)', target='a_t',
                     meta=dict(train_dataset=args.train_dataset, holdout=info, selection='held-out source labels, '
-                              'standardised MSE', written_at=time.strftime('%Y-%m-%d %H:%M:%S'),
+                              'standardised MSE', written_at=time.strftime('%Y-%m-%d %H:%M:%S'), backbone=psi_backbone,
                               variant=(dict(kind=variant['kind'], desc=variant['desc'], fe_blob=args.fe_blob,
                                             noise_scale=args.noise_scale) if variant else None)))
         save_blob(path, blob)
@@ -145,7 +155,12 @@ def train_fe(args):
     act_dim = np.load(os.path.join(D, f'{env}-val.npz'))['actions'].shape[1]
     bb = load_backbone(args.backbone, tr_d['observations'], act_dim, epoch=args.restore_epoch)
     k = bb.subgoal_steps
-    dims = effect_dims(env, tr_d['observations'].shape[1], args.space)
+    if args.space == 'psi':
+        if bb.config['agent_name'] != 'qsia':
+            raise SystemExit('--space=psi is defined for QSIA backbones only')
+        dims = np.arange(bb.psi_dim)
+    else:
+        dims = effect_dims(env, tr_d['observations'].shape[1], args.space)
     name = os.path.basename(os.path.normpath(args.backbone))
     out_dir = os.path.join(args.out_dir, name + ('' if args.space == 'robot' else f'__{args.space}'))
 
@@ -153,8 +168,9 @@ def train_fe(args):
         o, t = d['observations'], d['terminals']
         rows = np.arange(len(o))
         t0 = time.time()
-        e = jnp.asarray(o[:, dims])
-        x = jnp.concatenate([bb.psi(o, host=False), e, bb.z(o, o[goal_rows(t, rows, k)], host=False)], 1)  # on device
+        psi = bb.psi(o, host=False)
+        e = psi if args.space == 'psi' else jnp.asarray(o[:, dims])
+        x = jnp.concatenate([psi, e, bb.z(o, o[goal_rows(t, rows, k)], host=False)], 1)  # on device
         log(f'  psi and z for {len(o)} states (k={k}) in {time.time() - t0:.0f}s')
         return x, e, t
 
@@ -186,7 +202,8 @@ def main():
     ap.add_argument('--env_name', required=True, help='target environment (effect reader and, for fe, the data)')
     ap.add_argument('--h', default='1', help='comma-separated horizons')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--space', default='robot', choices=['robot', 'full'])
+    ap.add_argument('--space', default='robot', choices=['robot', 'full', 'psi'],
+                    help='psi: E-psi (effect = the backbone state_rep); idm then needs --backbone')
     ap.add_argument('--hidden', default=None, help='hidden widths, e.g. 64,64; default: 64,64 (idm), 512,512,512 (fe)')
     ap.add_argument('--steps', type=int, default=None, help='default: 20000 (both)')
     ap.add_argument('--eval_every', type=int, default=None, help='default: 250 (idm), 1000 (fe)')
@@ -199,7 +216,7 @@ def main():
                     help='idm: A1 (input = F_e-predicted next effect) or A7 (true next effect + bootstrap F_e residual)')
     ap.add_argument('--fe_blob', default=None, help='idm --variant: the h = 1 F_e file of the backbone the IDM serves')
     ap.add_argument('--noise_scale', type=float, default=1.0, help='idm --variant=a7: residual scale (0.5 or 1)')
-    ap.add_argument('--backbone', help='fe: backbone directory (params_<epoch>.pkl and flags.json)')
+    ap.add_argument('--backbone', help='fe (and idm --space=psi): backbone directory (params_<epoch>.pkl, flags.json)')
     ap.add_argument('--restore_epoch', type=int, default=900000)
     ap.add_argument('--data', default=None, help='fe: target action-free file (default <env>-900k.npz)')
     ap.add_argument('--sel_data', default=None, help='fe: selection file (default <env>-val.npz; actions unused)')
