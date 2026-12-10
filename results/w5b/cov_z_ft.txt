@@ -1,0 +1,562 @@
+cov_z on the Gate 0 runs (COVERAGE_DESIGN.md): 332 non-ceiling runs; space: fine-tuned z (lowlevel/joint runs; decoder runs keep pretrained z)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd0/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_clusterholdout_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_kcenter_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m1_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m0_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m1_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m0_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m1_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m0_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m1_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m0_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m1_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m0_sd0/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m1_sd0/params_50000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd0: r = 10.640 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd1/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_clusterholdout_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_kcenter_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m1_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m0_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m1_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m0_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m1_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m0_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m1_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m0_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m1_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m0_sd1/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m1_sd1/params_50000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd1: r = 10.447 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd2/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_clusterholdout_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_kcenter_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m1_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m0_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m1_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m0_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m1_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m0_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m1_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m0_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m1_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m0_sd2/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m1_sd2/params_50000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd2: r = 10.722 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd3/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_clusterholdout_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_kcenter_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m1_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m0_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m1_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m0_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m1_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m0_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m1_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m0_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m1_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m0_sd3/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m1_sd3/params_50000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd3: r = 10.504 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd4/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n100000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_clusterholdout_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_kcenter_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n10000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n20000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n50000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/antmazelarge_lowlevel_n5000_random_m1_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m0_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n100000_random_m1_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m0_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n10000_random_m1_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m0_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n20000_random_m1_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m0_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n50000_random_m1_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m0_sd4/params_50000.pkl
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_joint/antmazelarge_joint_n5000_random_m1_sd4/params_50000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd4: r = 11.155 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd0/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_clusterholdout_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_kcenter_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m1_sd0/params_50000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd0: r = 14.733 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd1/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_clusterholdout_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_kcenter_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m1_sd1/params_50000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd1: r = 16.588 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd2/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_clusterholdout_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_kcenter_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m1_sd2/params_50000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd2: r = 14.842 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd3/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_clusterholdout_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_kcenter_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m1_sd3/params_50000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd3: r = 17.627 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd4/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n100000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_clusterholdout_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_kcenter_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n10000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n20000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n50000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/cubedouble_lowlevel_n5000_random_m1_sd4/params_50000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd4: r = 19.794 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd0/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_clusterholdout_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_kcenter_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m1_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m0_sd0/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m1_sd0/params_50000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd0: r = 15.169 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd1/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_clusterholdout_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_kcenter_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m1_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m0_sd1/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m1_sd1/params_50000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd1: r = 17.959 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd2/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_clusterholdout_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_kcenter_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m1_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m0_sd2/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m1_sd2/params_50000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd2: r = 17.086 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd3/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_clusterholdout_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_kcenter_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m1_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m0_sd3/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m1_sd3/params_50000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd3: r = 15.878 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd4/params_900000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n100000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_clusterholdout_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_kcenter_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n10000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n20000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n50000_random_m1_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m0_sd4/params_50000.pkl
+Full restore failed (The size of the list and the state dict do not match, got 2 and 3 at path ./netw...); restoring network parameters only.
+Restored from /home/admin1/Documents/qsia-claude/exp/offlinerl-finetune/gate0_lowlevel/sceneplay_lowlevel_n5000_random_m1_sd4/params_50000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd4: r = 17.495 (pretrained z, dim 128, k = 10)
+
+Means over backbones, per env x regime x mask (success in points; cov_z; d50; dmax; cl_min):
+  antmaze-large-navigate-v0 / decoder (2 backbones)
+    random5k-m0        succ  32.0  cov_z 0.926  d50   7.93  d99  12.34  dmax  30.16  cl_min 0.443  cl<0.5  0.5
+    random5k-m1        succ  35.6  cov_z 0.915  d50   7.94  d99  12.41  dmax  33.67  cl_min 0.402  cl<0.5  0.5
+    random5k-m2        succ  34.8  cov_z 0.927  d50   7.93  d99  12.43  dmax  25.39  cl_min 0.435  cl<0.5  0.5
+    random10k-m0       succ  34.0  cov_z 0.950  d50   7.56  d99  11.99  dmax  24.68  cl_min 0.490  cl<0.5  0.5
+    random10k-m1       succ  34.2  cov_z 0.942  d50   7.57  d99  11.98  dmax  23.31  cl_min 0.439  cl<0.5  0.5
+    random10k-m2       succ  34.6  cov_z 0.949  d50   7.57  d99  11.99  dmax  24.08  cl_min 0.463  cl<0.5  0.5
+    random20k-m0       succ  34.0  cov_z 0.965  d50   7.22  d99  11.60  dmax  23.23  cl_min 0.571  cl<0.5  0.5
+    random20k-m1       succ  32.6  cov_z 0.970  d50   7.22  d99  11.57  dmax  23.31  cl_min 0.618  cl<0.5  0.5
+    random20k-m2       succ  34.2  cov_z 0.969  d50   7.21  d99  11.59  dmax  22.73  cl_min 0.618  cl<0.5  0.5
+    random50k-m0       succ  33.0  cov_z 0.983  d50   6.82  d99  10.98  dmax  18.89  cl_min 0.712  cl<0.5  0.0
+    random50k-m1       succ  34.2  cov_z 0.984  d50   6.80  d99  11.00  dmax  20.20  cl_min 0.722  cl<0.5  0.0
+    random50k-m2       succ  36.6  cov_z 0.984  d50   6.81  d99  10.98  dmax  20.54  cl_min 0.678  cl<0.5  0.5
+    random100k-m0      succ  32.8  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    random100k-m1      succ  34.4  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    random100k-m2      succ  35.0  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    cluster10k-m0      succ  29.6  cov_z 0.853  d50   8.37  d99  13.76  dmax  34.42  cl_min 0.187  cl<0.5  3.0
+    kcenter10k-m0      succ  34.2  cov_z 0.953  d50   8.77  d99  11.58  dmax  18.75  cl_min 0.535  cl<0.5  0.5
+  antmaze-large-navigate-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  35.8  cov_z 0.924  d50   7.46  d99  13.40  dmax  17.37  cl_min 0.071  cl<0.5  4.8
+    random5k-m1        succ  39.2  cov_z 0.923  d50   7.49  d99  13.57  dmax  23.90  cl_min 0.044  cl<0.5  4.6
+    random10k-m0       succ  38.0  cov_z 0.950  d50   7.35  d99  14.34  dmax  18.01  cl_min 0.120  cl<0.5  3.2
+    random10k-m1       succ  38.0  cov_z 0.941  d50   7.34  d99  13.96  dmax  28.63  cl_min 0.043  cl<0.5  4.0
+    random20k-m0       succ  39.4  cov_z 0.963  d50   7.34  d99  14.21  dmax  17.73  cl_min 0.104  cl<0.5  2.4
+    random20k-m1       succ  38.8  cov_z 0.960  d50   7.33  d99  14.76  dmax  22.07  cl_min 0.054  cl<0.5  2.8
+    random50k-m0       succ  39.6  cov_z 0.967  d50   7.55  d99  14.76  dmax  27.20  cl_min 0.087  cl<0.5  2.0
+    random50k-m1       succ  36.3  cov_z 0.967  d50   7.64  d99  14.40  dmax  19.38  cl_min 0.064  cl<0.5  2.4
+    random100k-m0      succ  35.9  cov_z 0.971  d50   7.63  d99  13.29  dmax  17.87  cl_min 0.279  cl<0.5  1.6
+    random100k-m1      succ  35.6  cov_z 0.972  d50   7.62  d99  13.30  dmax  17.94  cl_min 0.148  cl<0.5  2.0
+    cluster10k-m0      succ  32.5  cov_z 0.897  d50   7.84  d99  15.03  dmax  18.53  cl_min 0.002  cl<0.5  5.8
+    kcenter10k-m0      succ  33.5  cov_z 0.821  d50   7.81  d99  12.90  dmax  15.94  cl_min 0.006  cl<0.5  5.4
+  antmaze-large-navigate-v0 / joint (5 backbones)
+    random5k-m0        succ  13.8  cov_z 0.901  d50   7.83  d99  12.26  dmax  16.20  cl_min 0.135  cl<0.5  2.6
+    random5k-m1        succ  14.8  cov_z 0.868  d50   7.82  d99  12.57  dmax  16.13  cl_min 0.040  cl<0.5  3.8
+    random10k-m0       succ  35.3  cov_z 0.950  d50   7.73  d99  12.60  dmax  19.29  cl_min 0.180  cl<0.5  2.6
+    random10k-m1       succ  35.4  cov_z 0.941  d50   7.72  d99  12.55  dmax  16.36  cl_min 0.137  cl<0.5  3.0
+    random20k-m0       succ  57.5  cov_z 0.959  d50   7.63  d99  12.98  dmax  20.17  cl_min 0.251  cl<0.5  1.8
+    random20k-m1       succ  55.3  cov_z 0.957  d50   7.61  d99  12.89  dmax  16.67  cl_min 0.211  cl<0.5  2.2
+    random50k-m0       succ  51.2  cov_z 0.975  d50   7.65  d99  12.10  dmax  16.06  cl_min 0.222  cl<0.5  1.0
+    random50k-m1       succ  47.4  cov_z 0.976  d50   7.67  d99  12.11  dmax  18.46  cl_min 0.442  cl<0.5  1.0
+    random100k-m0      succ  45.0  cov_z 0.988  d50   7.51  d99  11.30  dmax  16.96  cl_min 0.776  cl<0.5  0.0
+    random100k-m1      succ  45.0  cov_z 0.989  d50   7.51  d99  11.26  dmax  16.18  cl_min 0.862  cl<0.5  0.0
+  cube-double-play-v0 / decoder (2 backbones)
+    random5k-m0        succ   0.0  cov_z 0.946  d50   4.54  d99  38.33  dmax  78.35  cl_min 0.000  cl<0.5 20.5
+    random5k-m1        succ   0.0  cov_z 0.946  d50   4.53  d99  39.22  dmax  74.28  cl_min 0.000  cl<0.5 20.5
+    random5k-m2        succ   0.0  cov_z 0.946  d50   4.55  d99  39.15  dmax  63.05  cl_min 0.000  cl<0.5 20.0
+    random10k-m0       succ   0.2  cov_z 0.950  d50   4.40  d99  37.06  dmax  65.01  cl_min 0.000  cl<0.5 20.0
+    random10k-m1       succ   0.2  cov_z 0.950  d50   4.39  d99  37.35  dmax  74.28  cl_min 0.000  cl<0.5 20.0
+    random10k-m2       succ   0.6  cov_z 0.950  d50   4.42  d99  36.55  dmax  60.81  cl_min 0.000  cl<0.5 20.0
+    random20k-m0       succ   0.4  cov_z 0.953  d50   4.27  d99  35.67  dmax  57.70  cl_min 0.000  cl<0.5 19.5
+    random20k-m1       succ   0.6  cov_z 0.953  d50   4.25  d99  35.40  dmax  74.28  cl_min 0.000  cl<0.5 19.5
+    random20k-m2       succ   1.2  cov_z 0.953  d50   4.27  d99  35.25  dmax  55.81  cl_min 0.000  cl<0.5 20.0
+    random50k-m0       succ   1.6  cov_z 0.956  d50   4.10  d99  33.53  dmax  57.70  cl_min 0.000  cl<0.5 19.0
+    random50k-m1       succ   0.2  cov_z 0.956  d50   4.10  d99  33.78  dmax  55.24  cl_min 0.000  cl<0.5 19.0
+    random50k-m2       succ   2.0  cov_z 0.956  d50   4.10  d99  33.31  dmax  55.37  cl_min 0.000  cl<0.5 19.0
+    random100k-m0      succ   1.8  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    random100k-m1      succ   1.0  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    random100k-m2      succ   2.0  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    cluster10k-m0      succ   0.4  cov_z 0.951  d50   4.63  d99  35.62  dmax  57.07  cl_min 0.000  cl<0.5 20.5
+    kcenter10k-m0      succ   0.0  cov_z 0.955  d50   7.22  d99  32.40  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+  cube-double-play-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  11.1  cov_z 0.907  d50   5.32  d99   9.54  dmax  21.26  cl_min 0.483  cl<0.5  0.4
+    random5k-m1        succ   9.3  cov_z 0.900  d50   5.05  d99   8.93  dmax 140.48  cl_min 0.455  cl<0.5  0.6
+    random10k-m0       succ  12.3  cov_z 0.950  d50   5.34  d99   9.20  dmax  19.51  cl_min 0.641  cl<0.5  0.0
+    random10k-m1       succ  12.6  cov_z 0.943  d50   5.31  d99   9.22  dmax  18.89  cl_min 0.693  cl<0.5  0.0
+    random20k-m0       succ  14.7  cov_z 0.966  d50   5.51  d99   9.39  dmax  20.43  cl_min 0.802  cl<0.5  0.0
+    random20k-m1       succ  12.1  cov_z 0.964  d50   5.53  d99   9.50  dmax  20.71  cl_min 0.783  cl<0.5  0.0
+    random50k-m0       succ  16.7  cov_z 0.976  d50   5.96  d99  10.14  dmax  19.94  cl_min 0.862  cl<0.5  0.0
+    random50k-m1       succ  15.3  cov_z 0.975  d50   5.97  d99  10.14  dmax  57.28  cl_min 0.709  cl<0.5  0.2
+    random100k-m0      succ  15.4  cov_z 0.977  d50   6.08  d99  10.94  dmax  24.42  cl_min 0.550  cl<0.5  0.4
+    random100k-m1      succ  17.7  cov_z 0.977  d50   6.08  d99  10.95  dmax  27.05  cl_min 0.732  cl<0.5  0.2
+    cluster10k-m0      succ   7.7  cov_z 0.870  d50   5.31  d99  10.52  dmax  33.21  cl_min 0.337  cl<0.5  6.8
+    kcenter10k-m0      succ   3.3  cov_z 0.724  d50   5.61  d99  11.96  dmax  17.22  cl_min 0.064  cl<0.5 18.6
+  scene-play-v0 / decoder (2 backbones)
+    random5k-m0        succ   0.8  cov_z 0.945  d50   2.96  d99  35.78  dmax 117.05  cl_min 0.000  cl<0.5 19.5
+    random5k-m1        succ   0.2  cov_z 0.943  d50   2.98  d99  36.02  dmax 132.61  cl_min 0.000  cl<0.5 19.5
+    random5k-m2        succ   1.4  cov_z 0.943  d50   2.99  d99  35.80  dmax 113.22  cl_min 0.000  cl<0.5 20.0
+    random10k-m0       succ   0.6  cov_z 0.950  d50   2.83  d99  34.66  dmax 111.88  cl_min 0.000  cl<0.5 19.0
+    random10k-m1       succ   0.6  cov_z 0.950  d50   2.83  d99  34.07  dmax 132.53  cl_min 0.000  cl<0.5 19.0
+    random10k-m2       succ   1.2  cov_z 0.950  d50   2.85  d99  34.29  dmax 113.22  cl_min 0.000  cl<0.5 19.5
+    random20k-m0       succ   0.4  cov_z 0.956  d50   2.69  d99  32.75  dmax  93.18  cl_min 0.000  cl<0.5 18.5
+    random20k-m1       succ   1.4  cov_z 0.955  d50   2.69  d99  32.75  dmax 100.09  cl_min 0.000  cl<0.5 18.0
+    random20k-m2       succ   1.8  cov_z 0.955  d50   2.69  d99  32.35  dmax  97.48  cl_min 0.000  cl<0.5 17.5
+    random50k-m0       succ   3.0  cov_z 0.962  d50   2.51  d99  30.80  dmax  86.84  cl_min 0.000  cl<0.5 17.0
+    random50k-m1       succ   2.0  cov_z 0.962  d50   2.51  d99  30.97  dmax  91.76  cl_min 0.000  cl<0.5 16.0
+    random50k-m2       succ   3.2  cov_z 0.962  d50   2.51  d99  30.84  dmax  95.57  cl_min 0.000  cl<0.5 16.5
+    random100k-m0      succ   1.2  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.74  cl_min 0.000  cl<0.5 15.5
+    random100k-m1      succ   1.8  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.74  cl_min 0.000  cl<0.5 15.5
+    random100k-m2      succ   2.2  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.74  cl_min 0.000  cl<0.5 15.5
+    cluster10k-m0      succ   0.2  cov_z 0.940  d50   3.02  d99  35.78  dmax 111.41  cl_min 0.000  cl<0.5 21.0
+    kcenter10k-m0      succ   0.0  cov_z 0.962  d50   5.86  d99  29.73  dmax  84.74  cl_min 0.000  cl<0.5 15.5
+  scene-play-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  20.7  cov_z 0.911  d50   4.20  d99   8.56  dmax 160.28  cl_min 0.320  cl<0.5  1.2
+    random5k-m1        succ  20.3  cov_z 0.904  d50   4.37  d99   8.77  dmax  40.90  cl_min 0.300  cl<0.5  1.0
+    random10k-m0       succ  25.9  cov_z 0.950  d50   4.35  d99   8.86  dmax  47.20  cl_min 0.420  cl<0.5  0.4
+    random10k-m1       succ  23.9  cov_z 0.942  d50   4.35  d99   8.76  dmax  85.48  cl_min 0.503  cl<0.5  0.4
+    random20k-m0       succ  24.5  cov_z 0.964  d50   4.51  d99   9.09  dmax  91.56  cl_min 0.629  cl<0.5  0.4
+    random20k-m1       succ  23.3  cov_z 0.962  d50   4.41  d99   8.71  dmax 212.42  cl_min 0.177  cl<0.5  1.4
+    random50k-m0       succ  28.9  cov_z 0.971  d50   5.03  d99  10.42  dmax 107.16  cl_min 0.358  cl<0.5  1.0
+    random50k-m1       succ  25.7  cov_z 0.971  d50   5.09  d99  10.44  dmax  63.39  cl_min 0.530  cl<0.5  0.8
+    random100k-m0      succ  30.3  cov_z 0.972  d50   4.81  d99  11.46  dmax 273.96  cl_min 0.159  cl<0.5  1.8
+    random100k-m1      succ  31.4  cov_z 0.971  d50   4.95  d99  12.00  dmax 151.47  cl_min 0.000  cl<0.5  2.4
+    cluster10k-m0      succ  20.0  cov_z 0.909  d50   4.56  d99   9.60  dmax  82.68  cl_min 0.336  cl<0.5  1.8
+    kcenter10k-m0      succ   2.9  cov_z 0.674  d50   5.48  d99  10.29  dmax 163.39  cl_min 0.052  cl<0.5 14.6
+
+Z1: within-block Spearman rho(statistic, success) across masks; block = env x regime x backbone.
+    mean rho over blocks, and blocks with the expected sign (cov_z, cl_min: +; distances, cl_below: -)
+  all      cov_z +0.53 (23/26)  d50 -0.17 (17/26)  d90 -0.07 (15/26)  d99 +0.11 (10/26)  dmax +0.15 (9/26)  cl_min +0.16 (13/22)  cl_below -0.30 (25/26)
+  decoder  cov_z +0.35 (5/6)  d50 -0.42 (6/6)  d90 -0.43 (6/6)  d99 -0.35 (6/6)  dmax -0.19 (5/6)  cl_min +0.03 (1/2)  cl_below -0.26 (6/6)
+  lowlevel cov_z +0.59 (13/15)  d50 +0.09 (6/15)  d90 +0.17 (4/15)  d99 +0.28 (3/15)  dmax +0.29 (3/15)  cl_min +0.17 (8/15)  cl_below -0.28 (14/15)
+  joint    cov_z +0.60 (5/5)  d50 -0.65 (5/5)  d90 -0.35 (5/5)  d99 +0.17 (1/5)  dmax +0.15 (1/5)  cl_min +0.20 (4/5)  cl_below -0.40 (5/5)
+
+Z2: 10k contrasts per block; does sign(delta statistic) match sign(delta success) (expected direction)?
+  random m0 vs kcenter_z       cov_z 14/17  d50 15/17  d90 10/17  d99 11/17  dmax 5/17  cl_min 11/12  cl_below 14/16
+  random m0 vs cluster_holdout cov_z 16/18  d50 13/19  d90 16/19  d99 14/19  dmax 10/19  cl_min 10/15  cl_below 12/14
+
+  delta success (random m0 - other) by block, for reference:
+    vs kcenter_z: antmaze/dec/sd0 -0, antmaze/dec/sd1 +0, antmaze/low/sd0 +4, antmaze/low/sd1 +0, antmaze/low/sd2 +4, antmaze/low/sd3 +9, antmaze/low/sd4 +6, cube/dec/sd0 +0, cube/dec/sd1 +0, cube/low/sd0 +9, cube/low/sd1 +10, cube/low/sd2 +11, cube/low/sd3 +10, cube/low/sd4 +5, scene/dec/sd0 +1, scene/dec/sd1 +0, scene/low/sd0 +20, scene/low/sd1 +24, scene/low/sd2 +22, scene/low/sd3 +24, scene/low/sd4 +26
+    vs cluster_holdout: antmaze/dec/sd0 +1, antmaze/dec/sd1 +8, antmaze/low/sd0 +9, antmaze/low/sd1 +8, antmaze/low/sd2 +0, antmaze/low/sd3 +5, antmaze/low/sd4 +5, cube/dec/sd0 -1, cube/dec/sd1 +0, cube/low/sd0 +9, cube/low/sd1 +8, cube/low/sd2 +2, cube/low/sd3 +5, cube/low/sd4 -1, scene/dec/sd0 +1, scene/dec/sd1 +0, scene/low/sd0 -2, scene/low/sd1 +8, scene/low/sd2 +13, scene/low/sd3 +4, scene/low/sd4 +6
