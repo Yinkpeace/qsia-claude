@@ -13,7 +13,7 @@ from absl import app, flags
 from ml_collections import config_flags
 
 from agents import agents
-from envs.env_utils import make_env_and_datasets
+from envs.env_utils import get_dataset, make_env_and_datasets, make_env_and_val
 from utils.datasets import Dataset, GCDataset, HGCDataset
 from utils.evaluation import evaluate
 from utils.flax_utils import restore_agent, save_agent
@@ -25,6 +25,9 @@ flags.DEFINE_string('run_group', 'Debug', 'Run group.')
 flags.DEFINE_integer('seed', 0, 'Random seed.')
 flags.DEFINE_string('env_name', 'antsoccer-arena-navigate-v0', 'Environment (dataset) name.')
 flags.DEFINE_string('save_dir', 'exp/', 'Save directory.')
+flags.DEFINE_string('train_dataset', None, 'Training file in ~/.ogbench/data instead of the full <env_name> dataset, '
+                    'e.g. visual-cube-double-play-v0-100k.npz (W9; full-label references). The val split stays '
+                    '<env_name>-val.npz.')
 flags.DEFINE_string('restore_path', None, 'Restore path.')
 flags.DEFINE_integer('restore_epoch', None, 'Restore epoch.')
 
@@ -57,7 +60,12 @@ def main(_):
     # Set up environment and datasets.
     config = FLAGS.agent
 
-    env, train_dataset, val_dataset = make_env_and_datasets(FLAGS.env_name, frame_stack=config.get('frame_stack'))
+    if FLAGS.train_dataset is not None:  # W9: the named file only (the full dataset is never loaded)
+        env, val_dataset = make_env_and_val(FLAGS.env_name, frame_stack=config.get('frame_stack'))
+        train_dataset = get_dataset(FLAGS.train_dataset)
+        print(f'{FLAGS.train_dataset} loaded!')
+    else:
+        env, train_dataset, val_dataset = make_env_and_datasets(FLAGS.env_name, frame_stack=config.get('frame_stack'))
 
     # Initialize agent.
     random.seed(FLAGS.seed)

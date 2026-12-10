@@ -14,7 +14,7 @@ from absl import app, flags
 from ml_collections import config_flags
 
 from agents import agents
-from envs.env_utils import make_env_and_datasets, get_dataset
+from envs.env_utils import make_env_and_datasets, make_env_and_val, get_dataset
 from exo.noise import ExoNoiseWrapper, exo_dataset_name
 from exo.probes import run_probes
 from utils.datasets import Dataset, GCDataset, HGCDataset
@@ -113,10 +113,12 @@ def main(_):
     # Set up environment and datasets.
     config = FLAGS.agent
 
-    env, train_dataset, val_dataset = make_env_and_datasets(FLAGS.env_name, frame_stack=config.get('frame_stack'))
-    if FLAGS.train_dataset is not None:
+    if FLAGS.train_dataset is not None:  # W9: do not load the full training file only to replace it
+        env, val_dataset = make_env_and_val(FLAGS.env_name, frame_stack=config.get('frame_stack'))
         train_dataset = get_dataset(FLAGS.train_dataset)
         print(f"{FLAGS.train_dataset} loaded!")
+    else:
+        env, train_dataset, val_dataset = make_env_and_datasets(FLAGS.env_name, frame_stack=config.get('frame_stack'))
     true_obs_dim = env.observation_space.shape[-1]
     if FLAGS.exo_preset is not None:
         env = ExoNoiseWrapper(env, FLAGS.exo_preset, seed=FLAGS.seed)
