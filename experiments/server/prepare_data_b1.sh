@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Batch 1 (v3) data: what the HIQL-pix K fine-tunes need, checked against the RTX 5090 machine (data_hashes_b1.txt).
-#   - downloads visual-cube-double-{play,noisy}-v0 (+ val); play is usually there from the 12-07 package;
+# Batch 1 (v3) data: what the HIQL-pix K fine-tunes need, checked against the RTX 5090 machine ($HASHES, default
+# data_hashes_b1.txt). PIX_ENV [visual-cube-double] picks the env (visual-scene for batch 1b).
+#   - downloads $PIX_ENV-{play,noisy}-v0 (+ val); play is usually there from the 12-07 package;
 #   - cuts their 900k/100k splits with split_dataset.py -p 10 -l 1001 (the recipe of every other split; a damaged or
 #     incomplete split is cut again);
 #   - draws the m0 label masks (make_label_mask.py --budget_n 10000 --mode random --mask_seed 0 --clip_budget);
@@ -9,7 +10,9 @@
 set -euo pipefail
 export PYTHONNOUSERSITE=${PYTHONNOUSERSITE-1}   # never ~/.local (set it empty only where the env itself relies on ~/.local)
 D=~/.ogbench/data
-for e in visual-cube-double-play-v0 visual-cube-double-noisy-v0; do
+P=${PIX_ENV:-visual-cube-double}
+HASHES=${HASHES:-experiments/server/data_hashes_b1.txt}
+for e in $P-play-v0 $P-noisy-v0; do
   ok=0
   if [ -f $D/$e-900k.npz ] && [ -f $D/$e-100k.npz ]; then
     # exit 0: complete; 3: damaged or inconsistent (cut again); anything else (e.g. numpy missing): stop, delete nothing
@@ -37,5 +40,5 @@ PY
   m=$D/$e-100k-n10000-random-m0.npz
   [ -f $m ] || python make_label_mask.py -n $e-100k.npz --budget_n 10000 --mode random --mask_seed 0 --clip_budget
 done
-python experiments/server/data_hashes.py --check experiments/server/data_hashes_b1.txt
-echo "batch 1 data ready"
+python experiments/server/data_hashes.py --check $HASHES
+echo "batch data ready ($P, $HASHES)"

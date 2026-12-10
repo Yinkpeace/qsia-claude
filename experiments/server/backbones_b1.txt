@@ -4,3 +4,7 @@ md5 581225e2230814b3be4314873010f8d1 visual-cube-double-play-v0__hiqlpix__sd0/pa
 md5 434b92472d7b32113e526151dc93bffa visual-cube-double-play-v0__hiqlpix__sd1/params_500000.pkl
 md5 1f289a1734185df50b07381974a5ba44 visual-cube-double-play-v0__hiqlpix__sd2/params_500000.pkl
 md5 a5a2f97f5e654632682ae17800bd5854 visual-cube-double-play-v0__hiqlpix__sd3/params_500000.pkl
+md5 b722df093b1ac3347093ac414e7c94e7 visual-scene-play-v0__hiqlpix__sd0/params_500000.pkl
+md5 fdaa35d6dc5ad67e5365f00736c51190 visual-scene-play-v0__hiqlpix__sd1/params_500000.pkl
+md5 7f4c5f1092818f293e7ef1f26ce5c055 visual-scene-play-v0__hiqlpix__sd2/params_500000.pkl
+md5 7141383925190d5d40c01e8ff648595f visual-scene-play-v0__hiqlpix__sd3/params_500000.pkl

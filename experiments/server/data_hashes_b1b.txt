@@ -1,0 +1,13 @@
+# Batch 1b (v3) reference hashes from the RTX 5090 machine (2026-12-11), checked by prepare_data_b1.sh (PIX_ENV=visual-scene).
+# content = sha256 of the arrays (regenerated splits and masks); md5 = file md5 (downloads).
+# The play downloads and splits equal the workstation's own (logs/server_remote/..._20261209-032408, 2026-12-08).
+md5 57ca0914df7cefce61fa645fb3747777 visual-scene-play-v0.npz
+md5 8e8dcf1fc490166ad8de2f80af4ac800 visual-scene-play-v0-val.npz
+md5 407dea8fecd3842fc53f18141390db7b visual-scene-noisy-v0.npz
+md5 ac0218504589d1c0803edafc695ca857 visual-scene-noisy-v0-val.npz
+content 1cd2513c366a34c64240e8800f1f2e25785f7226dbbb261aa7a3d3dda80d616a visual-scene-play-v0-900k.npz
+content 5a0e07b28921f1124237acd6805d30baf587f4b85e89721bc1b1913ee3588ef5 visual-scene-play-v0-100k.npz
+content 99e8fb097f33015896740ec72b22874316397bb2d7544020320cc39316ddc5e5 visual-scene-noisy-v0-900k.npz
+content f9b13a8732c3750fbcc83c32ea424ea3db6085ebbb53d89cf3cf5b5284802b2a visual-scene-noisy-v0-100k.npz
+content 8d2e2ff66c41a7f217e792f2880cf48258c951b3c5549a2b8cf8223f01942fb9 visual-scene-play-v0-100k-n10000-random-m0.npz
+content 7d45ef7170bc40601cb50786e7b18f0e75be25cce3b8473d0890faf1678cadf4 visual-scene-noisy-v0-100k-n10000-random-m0.npz

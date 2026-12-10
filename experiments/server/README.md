@@ -142,3 +142,30 @@ Bring back `results_pack/qsia_server_<host>_<time>.zip` and unpack it here with 
 - The 12-07 pretraining runs still pack and unpack: the 5 antmaze backbones show as done, with finite weights.
 
 **Expected outcome:** state HIQL is at the floor on cube at 50k steps (S5), so pixel HIQL-K on cube may be too. Read the K numbers with that in mind.
+
+## v3, batch 1b (tag `server-2026-12-11-b1b`, user 12-11)
+
+**What it runs:** HIQL-pix K fine-tunes on **visual scene**: {id10k, noisy10k} at mask m0 × backbones seeds 0–3 = 8 jobs, group `p1_hiqlpix`, names `vscene_HK_<cell>_m0_sd<s>`.
+- Protocol and pixel settings are batch 1's.
+- `run_b1b.sh` is `run_b1.sh` with `BATCH=b1b`, which sets `PIX_ENV=visual-scene`. It has its own lock, logs (`logs/{server,queue,smoke}_b1b`) and STATUS.
+- Batch 1's files still work unchanged (`BATCH` defaults to b1; the cube job file comes out identical).
+
+**Why:** batch 1 (visual cube-double) came back at the floor (0.2 / 0.0), as state HIQL is on cube-double even with full labels (2.2). On scene, state HIQL-K is 6.7 / 0.9 and HIQL-E 30.7 / 0.6 (`results/PIX_B1_2026-12-11.md`).
+
+**Requirements:**
+- As batch 1.
+- DATA downloads visual scene noisy (about 1.9 GB plus val), cuts its splits and draws its m0 mask. Visual scene play and its splits are already there from the 12-07 package; their hashes equal this machine's.
+- The backbones are the workstation's own visual-scene HIQL-pix runs (md5 in `backbones_b1.txt`, equal to the 12-08 unpack).
+
+**Run** (in the clone that ran batch 1):
+```bash
+git fetch --tags && git checkout server-2026-12-11-b1b
+mkdir -p logs; setsid nohup bash experiments/server/run_b1b.sh > logs/server_b1b_run.log 2>&1 < /dev/null &
+cat logs/server_b1b/STATUS logs/queue_b1b/QUEUE_STATUS
+```
+Bring back the zip named on STATUS's last line, as for batch 1.
+
+**Tested on the RTX 5090 machine (12-11):**
+- DATA: all hashes OK.
+- JOBS: all 4 backbones found by md5.
+- CHECKS: EGL on visual scene, and the scene K job for 300 steps with an evaluation.

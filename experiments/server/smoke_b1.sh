@@ -8,7 +8,8 @@
 set -uo pipefail
 export PYTHONNOUSERSITE=${PYTHONNOUSERSITE-1} WANDB_MODE=disabled XLA_PYTHON_CLIENT_PREALLOCATE=false CUDA_DEVICE_ORDER=PCI_BUS_ID MUJOCO_GL=egl
 unset PYTHONPATH
-out=logs/smoke_b1; rm -rf $out; mkdir -p $out
+out=logs/smoke_${BATCH:-b1}; rm -rf $out; mkdir -p $out
+P=${PIX_ENV:-visual-cube-double}
 fails=0
 fail () { echo "FAIL: $*"; fails=$((fails + 1)); }
 GPUS=${GPUS:-$(nvidia-smi --query-gpu=index --format=csv,noheader | paste -sd, -)}
@@ -27,13 +28,13 @@ assert jax.default_backend() == 'gpu', jax.default_backend()" || fail "JAX GPU b
 echo "== T3 EGL rendering (hard: evaluation renders)"
 CUDA_VISIBLE_DEVICES=$G0 timeout 300 python -c "
 import os, ogbench
-env = ogbench.make_env_and_datasets('visual-cube-double-play-v0', env_only=True)
+env = ogbench.make_env_and_datasets('$P-play-v0', env_only=True)
 o, _ = env.reset(options=dict(task_id=1)); o2, *_ = env.step(env.action_space.sample())
 assert o.shape == (64, 64, 3) and o.std() > 0, (o.shape, o.std())
 print('EGL ok', o.shape, flush=True); os._exit(0)" 2>&1 | grep -E 'EGL ok|Error' | head -3
 CUDA_VISIBLE_DEVICES=$G0 timeout 300 python -c "
 import os, ogbench
-env = ogbench.make_env_and_datasets('visual-cube-double-play-v0', env_only=True); env.reset(); os._exit(0)" > /dev/null 2>&1 \
+env = ogbench.make_env_and_datasets('$P-play-v0', env_only=True); env.reset(); os._exit(0)" > /dev/null 2>&1 \
   || fail "EGL rendering"
 
 echo "== T4 the pixel K job type on every GPU: 300 steps + evaluation (peak RAM of the largest process measured)"
