@@ -1,0 +1,166 @@
+# S9 pre-registration: confirmatory test of effects decoding (QSIA)
+
+**Status: DRAFT, 2026-12-11.** It is frozen by a commit that changes this line to FROZEN and fills in §10. The freeze is due **Tue 12-15 17:00 KST**. No S9 run on a confirmatory unit (backbones 5–9, masks m2/m3) starts before that commit.
+
+Sources: PLAN_2026-12-07.md §2 (C2, C3, C5), §3 (statistics), §7 (G2). The plan's update block of Fri 12-11 01:10 holds where it differs.
+
+## 0. Decisions needed before the freeze
+
+Each item has a recommendation. Nothing below is final until these are settled.
+
+| # | Question | Recommendation | Why |
+|---|---|---|---|
+| D1 | Primary test | **One-sided paired t of D > 0.** The exact sign-flip test is reported, not used to decide. | With n = 5 per endpoint, the sign-flip's smallest possible p is 1/32 = 0.031. The first Holm level is 0.05/3 = 0.0167, so the sign-flip could never pass. The plan's "minimum p = 2/1024 at n = 10" assumed pooled cube + scene for E2, which the 12-11 per-env decision removed. |
+| D2 | Reading of "D ≥ 5 pts, Holm-adjusted p < 0.05" | **Point estimate of mean D ≥ 5, plus the test of D > 0.** | This is how G1-final read it, and §3's MDE assumes a test against 0. Testing against 5 instead would fail cube on dev data (p = 0.22 at D = 5.3). |
+| D3 | G2 mapping, now that E1 = antmaze explore10k and E2 = cube noisy10k | **Option B** (table below) | The current rule ("2 → as planned, 1 → F3, 0 → F2") was written when E1 was the B10k bias cell. On dev data, E1 is far above threshold (+22.4) and E2 is a coin flip (+5.3), so "1 of 2" is the likely outcome. Under the current rule, that outcome would tie pixel scope (F3) to whether cube crosses 5 points. |
+| D4 | K-best | **K-AWR (`--agent.low_awr_alpha=3.0`) in every env, including antmaze (+20 runs, about 40 min). K stays the primary control everywhere.** | K-AWR was only run on cube and scene on dev. The 10 dev antmaze K-AWR runs land tonight (`results/s9/kbest_antmaze.txt`). On dev cube, D against K-AWR is 4.8 vs 5.3 against K, so the choice of control matters. The endpoint uses K, as in the plan. |
+| D5 | Masks per backbone | **Both m2 and m3 on every backbone** (220 runs, about 5 h; 240 with D4) | §3 makes the backbone the unit and averages masks within it. One mask per backbone would halve the run count but leave that rule unused. |
+| D6 | E's gripper rule | **`idm` only** (the method) | The sign and k rules were dev diagnostics (D-GO-4). Antmaze has no gripper. |
+| D7 | Missing runs | **The rule in §6** | Fixes in advance what happens when a run fails. |
+
+**D3 options.** "Framing" follows the 12-11 decision: lean F1 unless antmaze E1 holds.
+
+| S9 outcome | Current rule | Option B (recommended) |
+|---|---|---|
+| E1 and E2 pass | scope as planned | scope as planned; framing current (E-led) |
+| E1 only | F3 (state only, offline-only pixels) | scope as planned; framing current; cube reported with its D and CI as a partial result |
+| E2 only | F3 | scope as planned; framing F1 (PL-led) |
+| neither | F2 | F2 |
+
+Under Option B, pixel scope is decided where pixel evidence is read (G-Px), not by S9. E3 (Kitchen) is read at G-K in both options.
+
+## 1. Fixed before this document (dates are 2026, KST)
+
+| Item | What | When | Record |
+|---|---|---|---|
+| Backbones | QSIA, seeds 5–9: cube-double-play, scene-play (900k), antmaze-large-navigate | 12-10 00:14; antmaze 12-10 21:47 | `checkpoints/<env>__clean__qsia__sd{5..9}` |
+| Label masks | m2, m3: random 10k transitions (`make_label_mask.py --mode random --budget_n 10000 --mask_seed {2,3}`), the dev rule, on the six S9 pools | 12-11 01:41 | `experiments/s9/idm_conf.sh` (fa63f27) |
+| F_e | h = 1 (cube and scene also h = 2, 5, 10), W2a recipe, action-free, one per backbone | 12-11 01:21 | `experiments/s9/fe_conf.sh` (3e34c42) |
+| IDM | D-GO-2 grid (32×32, 64×64, 128×128, 256×256, 64×64×64; 40k steps; seeds 5–9) on each m2/m3 label file, selected by held-out source loss only (W1 hold-out: 10% of trajectories, val_seed 0). Chosen: 64×64 for antmaze explore m2/m3 and navigate m2; 32×32 elsewhere | 12-11 01:59 | `results/s9/idm_grid_conf.txt`; links in `checkpoints/effects/idm_sel_conf` |
+| Job file | `experiments/s9/make_jobs_s9.py` | b964ceb | flag-for-flag parity with the dev runs checked (§3) |
+| Analysis | `experiments/w13/s9_stats.py` | 5f42234 | dry run on dev data reproduces the G1 memo |
+
+None of these steps reads a closed-loop outcome on a confirmatory unit.
+
+## 2. Units and cells
+
+- **Unit:** the backbone. n = 5 per env (backbones 5–9).
+- **Masks:** each arm × cell value of a backbone is the mean over its two masks, m2 and m3.
+- **Envs are separate endpoints.** No pooling across envs.
+
+| env | in (target labels) | src (source labels) | arms |
+|---|---|---|---|
+| antmaze-large-navigate | id10k: navigate, 10k | explore10k: explore, 10k | K, E, PL (+ K-AWR if D4) |
+| cube-double-play | id10k: play, 10k | noisy10k: noisy, 10k | K, K-AWR, E, PL |
+| scene-play | id10k: play, 10k | noisy10k: noisy, 10k | K, K-AWR, E, PL |
+
+## 3. Runs
+
+`python experiments/s9/make_jobs_s9.py --code <snapshot>` writes 220 jobs: backbones 5–9 × masks m2, m3. Each arm keeps its dev protocol; only the backbone, the mask and the IDM root change.
+
+- **K:** `main_finetune`, trainable low_actor_flow, intention_rep and state_rep.
+  - 50k steps; W1 hold-out (val_frac 0.1, val_seed 0).
+  - Evaluated at the final checkpoint and at the early-stopping (ES) checkpoint.
+  - `--agent.subgoal_steps=10` on cube and scene; antmaze keeps the agent default (25).
+- **K-AWR:** K plus `--agent.low_awr_alpha=3.0`.
+- **PL:** K plus `--pl_idm` (the same IDM file E uses) and `--pl_mode=union`. Only the final checkpoint is evaluated.
+- **E:** `main_effects`, h = 1, gripper rule `idm`. Uses F_e of the backbone and the selected IDM of the backbone and label file. No training.
+- **Evaluation:** 5 tasks × 50 episodes per run. The evaluation seed is the backbone index.
+
+Parity check (b964ceb): the same generator on dev units (backbone 0, m0) matches the dev runs' flags.json for every arm. The two differences are deliberate:
+- K evaluates only the final and ES steps, as k_rest did; S0 evaluated 7 fixed steps.
+- E runs only the `idm` rule.
+
+The 120 IDM files the jobs reference match their backbone seed, h = 1 and label file.
+
+**Before S9:**
+- A smoke run uses the same generator on dev backbone 0, m0, at 300 steps and 2 episodes (group `s9_smoke`).
+- The dev K-AWR antmaze runs (D4) use group `s3_kvar`.
+- Both are queued in `experiments/s9/s9_prep_chain.sh`.
+
+## 4. Primary endpoints and decision rule
+
+For backbone b: **D_b = (K_in − K_src) − (E_in − E_src)**, in success points at the protocol checkpoint (50k).
+
+| | env | in | src | tag |
+|---|---|---|---|---|
+| **E1** | antmaze-large | id10k | explore10k | T (since 12-11, R3 option 1) |
+| **E2** | cube-double | id10k | noisy10k | BN (per-env, cube, chosen 12-11 after dev D; see §8) |
+| **E3** | Kitchen | nokettle | — | W7; seeds 2–6; read at G-K |
+
+- **Test:** one-sided paired t of mean D > 0, df = n − 1 (D1).
+- **Multiplicity:** Holm step-down over {E1, E2, E3} at α = 0.05. Until E3 is read, its p is set to 1, which can only make E1 and E2 harder to pass.
+- **An endpoint passes when all three hold** (D2):
+  1. mean D ≥ 5 points;
+  2. Holm-adjusted p < 0.05;
+  3. mean(E_in − K_in) ≥ −3 points.
+- **Reported with each endpoint, deciding nothing:**
+  - the exact sign-flip p;
+  - the one-sided t p of D > 5;
+  - g = mean D / mean K gap (the share of K's gap that E closes), with a Fieller 95% CI;
+  - a hierarchical bootstrap 95% interval (backbones, then masks within each backbone; 10,000 draws, seed 0);
+  - the per-backbone D values and how many are positive.
+
+## 5. Secondary analyses (reported, not deciding)
+
+For every env, scene included:
+- **Scene noisy10k** is reported as the C4 boundary case.
+- **D against K-best** (D4).
+- **D_PL:** PL in E's place.
+- **D against K at its ES checkpoint** (C5).
+- **TOST of E vs PL at ±5 points**, on src and on in: equivalent when the 90% CI lies inside ±5, that is p_TOST < 0.05 (R5).
+- **K gap at the final and at the ES checkpoint** (C2, C5).
+
+The plan's other secondary items are outside S9: σ cells, HIQL sign, pixels.
+
+## 6. Missing runs and reruns (D7)
+
+- The queue retries a failed run once (`run_queue.py --retries 1`). A run that fails twice is rerun once by hand with the identical command.
+- No run is rerun, replaced or dropped because of its result.
+- **Missing values:**
+  - If a backbone is missing one mask of an arm × cell, its value is the remaining mask.
+  - If it is missing both masks of a value an endpoint needs, it is left out of that endpoint.
+  - The report lists every missing run.
+- If a primary endpoint ends with n < 4, that is reported as a deviation.
+
+## 7. Differences from the plan's text
+
+| Plan text | Here | Reason |
+|---|---|---|
+| E1 = D on B10k | E1 = antmaze explore10k | G-bias failed; R3 option 1 (user, 12-11) |
+| E2 pooled over cube + scene (n = 10) | E2 = cube only (n = 5) | user, 12-11, after dev D (§8) |
+| Sign-flip test with paired t | Paired t decides; sign-flip reported | D1 |
+| "n = 10 backbones" for cube + scene | n = 5 per endpoint | follows from E2 |
+| Pre-registration Fri 12-18 | Tue 12-15 17:00 | user, 12-10 |
+
+## 8. Dev results that informed these choices (disclosure)
+
+Dev backbones 0–4. Masks m0/m1 on cube and scene; m0 only on antmaze. Source: `python experiments/w13/s9_stats.py --dev`.
+
+| | D (95% CI) | pos | g | E_in − K_in | E − PL at src |
+|---|---|---|---|---|---|
+| antmaze explore10k (now E1) | +22.4 (12.7, 32.1) | 5/5 | 1.13 | −1.2 | +1.5 (TOST: equivalent) |
+| cube noisy10k (now E2) | +5.3 (4.3, 6.4) | 5/5 | 0.57 | +5.5 | −5.4 |
+| scene noisy10k | −3.2 (−9.5, 3.1) | 1/5 | — | +2.7 | −5.5 |
+| cube vs K-AWR | +4.8 (0.9, 8.7) | 5/5 | | | |
+| cube vs K at ES | −0.7 (−5.4, 4.1) | 3/5 | | | |
+
+E2 was made per-env (cube) after these numbers were seen. Pooled cube + scene was +1.1 (−3.0, 5.1). The paper states this.
+
+## 9. Power, and what the dev data suggests
+
+- **MDE.** One-sided t at the first Holm level (0.0167), n = 5, power 0.8: MDE = 1.85 × sd(D).
+  - sd 0.8 (dev cube): MDE 1.5;
+  - sd 3.6 (dev within-env): MDE 6.6;
+  - sd 7.8 (dev antmaze): MDE 14.4.
+- **E1:** dev D is 22.4, so it is likely to pass.
+- **E2:** the binding condition is the point estimate ≥ 5.
+  - If the true D is 5.3, P(mean ≥ 5) is 0.80 at sd 0.8 and 0.57 at sd 3.6.
+  - Choosing cube after seeing dev data biases that estimate upwards, so about 50% is a fair expectation.
+
+## 10. Freeze record (filled in at the freeze)
+
+- commit of this file:
+- commit of `experiments/s9/make_jobs_s9.py`, `experiments/w13/s9_stats.py`:
+- decisions D1–D7 as taken:
+- S9 launch time:
