@@ -1,0 +1,152 @@
+cov_z on the Gate 0 runs (COVERAGE_DESIGN.md): 332 non-ceiling runs; space: pretrained backbone z
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd0/params_900000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd0: r = 10.639 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd1/params_900000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd1: r = 10.447 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd2/params_900000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd2: r = 10.723 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd3/params_900000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd3: r = 10.504 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/antmaze-large-navigate-v0__clean__qsia__sd4/params_900000.pkl
+  antmaze-large-navigate-v0 antmaze-large-navigate-v0__clean__qsia__sd4: r = 11.155 (pretrained z, dim 128, k = 25)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd0/params_900000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd0: r = 14.731 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd1/params_900000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd1: r = 16.588 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd2/params_900000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd2: r = 14.839 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd3/params_900000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd3: r = 17.626 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/cube-double-play-v0__clean__qsia__sd4/params_900000.pkl
+  cube-double-play-v0 cube-double-play-v0__clean__qsia__sd4: r = 19.791 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd0/params_900000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd0: r = 15.173 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd1/params_900000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd1: r = 17.954 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd2/params_900000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd2: r = 17.087 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd3/params_900000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd3: r = 15.881 (pretrained z, dim 128, k = 10)
+Restored from /home/admin1/Documents/qsia-claude/checkpoints/scene-play-v0__clean__qsia__sd4/params_900000.pkl
+  scene-play-v0 scene-play-v0__clean__qsia__sd4: r = 17.488 (pretrained z, dim 128, k = 10)
+
+Means over backbones, per env x regime x mask (success in points; cov_z; d50; dmax; cl_min):
+  antmaze-large-navigate-v0 / decoder (2 backbones)
+    random5k-m0        succ  32.0  cov_z 0.926  d50   7.93  d99  12.34  dmax  30.15  cl_min 0.444  cl<0.5  0.5
+    random5k-m1        succ  35.6  cov_z 0.915  d50   7.94  d99  12.41  dmax  33.68  cl_min 0.401  cl<0.5  0.5
+    random5k-m2        succ  34.8  cov_z 0.927  d50   7.93  d99  12.43  dmax  25.39  cl_min 0.434  cl<0.5  0.5
+    random10k-m0       succ  34.0  cov_z 0.950  d50   7.56  d99  11.99  dmax  24.68  cl_min 0.490  cl<0.5  0.5
+    random10k-m1       succ  34.2  cov_z 0.942  d50   7.57  d99  11.97  dmax  23.30  cl_min 0.439  cl<0.5  0.5
+    random10k-m2       succ  34.6  cov_z 0.949  d50   7.57  d99  11.99  dmax  24.08  cl_min 0.463  cl<0.5  0.5
+    random20k-m0       succ  34.0  cov_z 0.965  d50   7.22  d99  11.60  dmax  23.24  cl_min 0.571  cl<0.5  0.5
+    random20k-m1       succ  32.6  cov_z 0.970  d50   7.22  d99  11.57  dmax  23.30  cl_min 0.618  cl<0.5  0.5
+    random20k-m2       succ  34.2  cov_z 0.969  d50   7.21  d99  11.59  dmax  22.73  cl_min 0.619  cl<0.5  0.5
+    random50k-m0       succ  33.0  cov_z 0.983  d50   6.82  d99  10.98  dmax  18.89  cl_min 0.712  cl<0.5  0.0
+    random50k-m1       succ  34.2  cov_z 0.984  d50   6.80  d99  11.00  dmax  20.19  cl_min 0.722  cl<0.5  0.0
+    random50k-m2       succ  36.6  cov_z 0.984  d50   6.81  d99  10.98  dmax  20.54  cl_min 0.678  cl<0.5  0.5
+    random100k-m0      succ  32.8  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    random100k-m1      succ  34.4  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    random100k-m2      succ  35.0  cov_z 0.989  d50   6.52  d99  10.65  dmax  17.64  cl_min 0.735  cl<0.5  0.0
+    cluster10k-m0      succ  29.6  cov_z 0.853  d50   8.37  d99  13.76  dmax  34.43  cl_min 0.198  cl<0.5  3.0
+    kcenter10k-m0      succ  34.2  cov_z 0.953  d50   8.77  d99  11.58  dmax  18.75  cl_min 0.535  cl<0.5  0.5
+  antmaze-large-navigate-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  35.8  cov_z 0.926  d50   7.96  d99  12.76  dmax  46.40  cl_min 0.303  cl<0.5  0.8
+    random5k-m1        succ  39.2  cov_z 0.921  d50   7.96  d99  12.77  dmax  51.62  cl_min 0.299  cl<0.5  0.8
+    random10k-m0       succ  38.0  cov_z 0.950  d50   7.60  d99  12.41  dmax  43.90  cl_min 0.355  cl<0.5  0.8
+    random10k-m1       succ  38.0  cov_z 0.947  d50   7.60  d99  12.17  dmax  44.59  cl_min 0.355  cl<0.5  0.8
+    random20k-m0       succ  39.4  cov_z 0.965  d50   7.27  d99  11.82  dmax  40.92  cl_min 0.413  cl<0.5  0.8
+    random20k-m1       succ  38.8  cov_z 0.968  d50   7.25  d99  11.82  dmax  42.79  cl_min 0.460  cl<0.5  0.8
+    random50k-m0       succ  39.6  cov_z 0.980  d50   6.86  d99  11.38  dmax  36.34  cl_min 0.527  cl<0.5  0.6
+    random50k-m1       succ  36.3  cov_z 0.981  d50   6.85  d99  11.37  dmax  39.80  cl_min 0.542  cl<0.5  0.4
+    random100k-m0      succ  35.9  cov_z 0.986  d50   6.58  d99  11.10  dmax  25.17  cl_min 0.580  cl<0.5  0.4
+    random100k-m1      succ  35.6  cov_z 0.986  d50   6.58  d99  11.10  dmax  25.17  cl_min 0.580  cl<0.5  0.4
+    cluster10k-m0      succ  32.5  cov_z 0.848  d50   8.38  d99  14.20  dmax  47.34  cl_min 0.127  cl<0.5  4.4
+    kcenter10k-m0      succ  33.5  cov_z 0.935  d50   9.19  d99  12.08  dmax  25.20  cl_min 0.375  cl<0.5  1.0
+  antmaze-large-navigate-v0 / joint (5 backbones)
+    random5k-m0        succ  13.8  cov_z 0.926  d50   7.96  d99  12.76  dmax  46.40  cl_min 0.303  cl<0.5  0.8
+    random5k-m1        succ  14.8  cov_z 0.921  d50   7.96  d99  12.77  dmax  51.62  cl_min 0.299  cl<0.5  0.8
+    random10k-m0       succ  35.3  cov_z 0.950  d50   7.60  d99  12.41  dmax  43.90  cl_min 0.355  cl<0.5  0.8
+    random10k-m1       succ  35.4  cov_z 0.947  d50   7.60  d99  12.17  dmax  44.59  cl_min 0.355  cl<0.5  0.8
+    random20k-m0       succ  57.5  cov_z 0.965  d50   7.27  d99  11.82  dmax  40.92  cl_min 0.413  cl<0.5  0.8
+    random20k-m1       succ  55.3  cov_z 0.968  d50   7.25  d99  11.82  dmax  42.79  cl_min 0.460  cl<0.5  0.8
+    random50k-m0       succ  51.2  cov_z 0.980  d50   6.86  d99  11.38  dmax  36.34  cl_min 0.527  cl<0.5  0.6
+    random50k-m1       succ  47.4  cov_z 0.981  d50   6.85  d99  11.37  dmax  39.80  cl_min 0.542  cl<0.5  0.4
+    random100k-m0      succ  45.0  cov_z 0.986  d50   6.58  d99  11.10  dmax  25.17  cl_min 0.580  cl<0.5  0.4
+    random100k-m1      succ  45.0  cov_z 0.986  d50   6.58  d99  11.10  dmax  25.17  cl_min 0.580  cl<0.5  0.4
+  cube-double-play-v0 / decoder (2 backbones)
+    random5k-m0        succ   0.0  cov_z 0.946  d50   4.54  d99  38.33  dmax  78.35  cl_min 0.000  cl<0.5 20.5
+    random5k-m1        succ   0.0  cov_z 0.946  d50   4.53  d99  39.22  dmax  74.28  cl_min 0.000  cl<0.5 20.5
+    random5k-m2        succ   0.0  cov_z 0.946  d50   4.55  d99  39.15  dmax  63.05  cl_min 0.000  cl<0.5 20.5
+    random10k-m0       succ   0.2  cov_z 0.950  d50   4.40  d99  37.06  dmax  65.01  cl_min 0.000  cl<0.5 20.5
+    random10k-m1       succ   0.2  cov_z 0.950  d50   4.39  d99  37.34  dmax  74.28  cl_min 0.000  cl<0.5 20.5
+    random10k-m2       succ   0.6  cov_z 0.950  d50   4.42  d99  36.55  dmax  60.81  cl_min 0.000  cl<0.5 20.5
+    random20k-m0       succ   0.4  cov_z 0.953  d50   4.26  d99  35.67  dmax  57.70  cl_min 0.000  cl<0.5 19.5
+    random20k-m1       succ   0.6  cov_z 0.953  d50   4.25  d99  35.40  dmax  74.28  cl_min 0.000  cl<0.5 20.5
+    random20k-m2       succ   1.2  cov_z 0.953  d50   4.27  d99  35.25  dmax  55.81  cl_min 0.000  cl<0.5 19.5
+    random50k-m0       succ   1.6  cov_z 0.956  d50   4.10  d99  33.53  dmax  57.70  cl_min 0.000  cl<0.5 19.5
+    random50k-m1       succ   0.2  cov_z 0.956  d50   4.10  d99  33.78  dmax  55.24  cl_min 0.000  cl<0.5 19.5
+    random50k-m2       succ   2.0  cov_z 0.956  d50   4.10  d99  33.31  dmax  55.36  cl_min 0.000  cl<0.5 19.5
+    random100k-m0      succ   1.8  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    random100k-m1      succ   1.0  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    random100k-m2      succ   2.0  cov_z 0.959  d50   3.99  d99  32.31  dmax  54.43  cl_min 0.000  cl<0.5 19.0
+    cluster10k-m0      succ   0.4  cov_z 0.951  d50   4.63  d99  35.62  dmax  57.07  cl_min 0.000  cl<0.5 20.5
+    kcenter10k-m0      succ   0.0  cov_z 0.955  d50   7.22  d99  32.41  dmax  54.43  cl_min 0.000  cl<0.5 20.0
+  cube-double-play-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  11.1  cov_z 0.946  d50   4.36  d99  37.11  dmax  90.44  cl_min 0.000  cl<0.5 20.0
+    random5k-m1        succ   9.3  cov_z 0.946  d50   4.35  d99  37.64  dmax  88.24  cl_min 0.000  cl<0.5 19.8
+    random10k-m0       succ  12.3  cov_z 0.950  d50   4.22  d99  35.84  dmax  82.85  cl_min 0.000  cl<0.5 19.2
+    random10k-m1       succ  12.6  cov_z 0.950  d50   4.22  d99  36.12  dmax  87.48  cl_min 0.000  cl<0.5 19.2
+    random20k-m0       succ  14.7  cov_z 0.953  d50   4.09  d99  34.64  dmax  73.68  cl_min 0.000  cl<0.5 18.8
+    random20k-m1       succ  12.1  cov_z 0.953  d50   4.09  d99  34.45  dmax  85.41  cl_min 0.000  cl<0.5 18.8
+    random50k-m0       succ  16.7  cov_z 0.957  d50   3.92  d99  32.56  dmax  69.68  cl_min 0.000  cl<0.5 18.0
+    random50k-m1       succ  15.3  cov_z 0.957  d50   3.92  d99  32.65  dmax  69.06  cl_min 0.000  cl<0.5 18.0
+    random100k-m0      succ  15.4  cov_z 0.960  d50   3.81  d99  31.46  dmax  67.98  cl_min 0.000  cl<0.5 17.8
+    random100k-m1      succ  17.7  cov_z 0.960  d50   3.81  d99  31.46  dmax  67.98  cl_min 0.000  cl<0.5 17.8
+    cluster10k-m0      succ   7.7  cov_z 0.948  d50   4.48  d99  35.38  dmax  76.81  cl_min 0.000  cl<0.5 19.6
+    kcenter10k-m0      succ   3.3  cov_z 0.956  d50   9.38  d99  31.46  dmax  67.98  cl_min 0.000  cl<0.5 18.0
+  scene-play-v0 / decoder (2 backbones)
+    random5k-m0        succ   0.8  cov_z 0.945  d50   2.96  d99  35.77  dmax 117.07  cl_min 0.000  cl<0.5 18.0
+    random5k-m1        succ   0.2  cov_z 0.943  d50   2.98  d99  36.01  dmax 132.63  cl_min 0.000  cl<0.5 18.0
+    random5k-m2        succ   1.4  cov_z 0.943  d50   2.99  d99  35.80  dmax 113.22  cl_min 0.000  cl<0.5 18.5
+    random10k-m0       succ   0.6  cov_z 0.950  d50   2.83  d99  34.66  dmax 111.90  cl_min 0.000  cl<0.5 17.5
+    random10k-m1       succ   0.6  cov_z 0.950  d50   2.84  d99  34.07  dmax 132.55  cl_min 0.000  cl<0.5 17.5
+    random10k-m2       succ   1.2  cov_z 0.950  d50   2.85  d99  34.29  dmax 113.22  cl_min 0.000  cl<0.5 18.0
+    random20k-m0       succ   0.4  cov_z 0.956  d50   2.69  d99  32.74  dmax  93.18  cl_min 0.000  cl<0.5 16.5
+    random20k-m1       succ   1.4  cov_z 0.955  d50   2.69  d99  32.75  dmax 100.08  cl_min 0.000  cl<0.5 16.5
+    random20k-m2       succ   1.8  cov_z 0.955  d50   2.69  d99  32.34  dmax  97.47  cl_min 0.000  cl<0.5 16.5
+    random50k-m0       succ   3.0  cov_z 0.962  d50   2.51  d99  30.79  dmax  86.84  cl_min 0.000  cl<0.5 15.5
+    random50k-m1       succ   2.0  cov_z 0.962  d50   2.51  d99  30.97  dmax  91.77  cl_min 0.000  cl<0.5 14.5
+    random50k-m2       succ   3.2  cov_z 0.962  d50   2.51  d99  30.82  dmax  95.57  cl_min 0.000  cl<0.5 15.0
+    random100k-m0      succ   1.2  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.75  cl_min 0.000  cl<0.5 14.0
+    random100k-m1      succ   1.8  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.75  cl_min 0.000  cl<0.5 14.0
+    random100k-m2      succ   2.2  cov_z 0.966  d50   2.38  d99  29.37  dmax  84.75  cl_min 0.000  cl<0.5 14.0
+    cluster10k-m0      succ   0.2  cov_z 0.940  d50   3.02  d99  35.78  dmax 111.41  cl_min 0.000  cl<0.5 19.5
+    kcenter10k-m0      succ   0.0  cov_z 0.962  d50   5.86  d99  29.73  dmax  84.75  cl_min 0.000  cl<0.5 14.0
+  scene-play-v0 / lowlevel (5 backbones)
+    random5k-m0        succ  20.7  cov_z 0.945  d50   2.90  d99  37.75  dmax 105.52  cl_min 0.000  cl<0.5 20.6
+    random5k-m1        succ  20.3  cov_z 0.945  d50   2.90  d99  37.90  dmax 126.31  cl_min 0.000  cl<0.5 20.8
+    random10k-m0       succ  25.9  cov_z 0.950  d50   2.76  d99  36.44  dmax 101.43  cl_min 0.000  cl<0.5 19.8
+    random10k-m1       succ  23.9  cov_z 0.950  d50   2.76  d99  35.82  dmax 122.62  cl_min 0.000  cl<0.5 20.6
+    random20k-m0       succ  24.5  cov_z 0.955  d50   2.62  d99  34.48  dmax  91.47  cl_min 0.000  cl<0.5 19.2
+    random20k-m1       succ  23.3  cov_z 0.955  d50   2.62  d99  34.39  dmax  97.63  cl_min 0.000  cl<0.5 19.2
+    random50k-m0       succ  28.9  cov_z 0.960  d50   2.44  d99  32.45  dmax  87.84  cl_min 0.000  cl<0.5 18.8
+    random50k-m1       succ  25.7  cov_z 0.960  d50   2.44  d99  32.68  dmax  85.95  cl_min 0.000  cl<0.5 18.4
+    random100k-m0      succ  30.3  cov_z 0.964  d50   2.31  d99  31.00  dmax  82.95  cl_min 0.000  cl<0.5 17.6
+    random100k-m1      succ  31.4  cov_z 0.964  d50   2.31  d99  31.00  dmax  82.95  cl_min 0.000  cl<0.5 17.6
+    cluster10k-m0      succ  20.0  cov_z 0.944  d50   3.00  d99  37.75  dmax 110.58  cl_min 0.000  cl<0.5 20.4
+    kcenter10k-m0      succ   2.9  cov_z 0.962  d50   8.66  d99  31.08  dmax  82.95  cl_min 0.000  cl<0.5 18.2
+
+Z1: within-block Spearman rho(statistic, success) across masks; block = env x regime x backbone.
+    mean rho over blocks, and blocks with the expected sign (cov_z, cl_min: +; distances, cl_below: -)
+  all      cov_z +0.40 (23/26)  d50 -0.55 (24/26)  d90 -0.50 (24/26)  d99 -0.35 (23/26)  dmax -0.25 (20/26)  cl_min +0.28 (9/12)  cl_below -0.28 (20/23)
+  decoder  cov_z +0.35 (5/6)  d50 -0.42 (6/6)  d90 -0.43 (6/6)  d99 -0.35 (6/6)  dmax -0.19 (5/6)  cl_min +0.03 (1/2)  cl_below -0.33 (6/6)
+  lowlevel cov_z +0.36 (13/15)  d50 -0.59 (13/15)  d90 -0.50 (13/15)  d99 -0.27 (12/15)  dmax -0.16 (10/15)  cl_min +0.06 (3/5)  cl_below -0.27 (12/15)
+  joint    cov_z +0.59 (5/5)  d50 -0.60 (5/5)  d90 -0.58 (5/5)  d99 -0.60 (5/5)  dmax -0.59 (5/5)  cl_min +0.60 (5/5)  cl_below -0.18 (2/2)
+
+Z2: 10k contrasts per block; does sign(delta statistic) match sign(delta success) (expected direction)?
+  random m0 vs kcenter_z       cov_z 4/17  d50 16/17  d90 10/17  d99 1/17  dmax 1/17  cl_min 2/5  cl_below 0/11
+  random m0 vs cluster_holdout cov_z 14/19  d50 14/19  d90 13/19  d99 12/19  dmax 8/17  cl_min 6/6  cl_below 10/11
+
+  delta success (random m0 - other) by block, for reference:
+    vs kcenter_z: antmaze/dec/sd0 -0, antmaze/dec/sd1 +0, antmaze/low/sd0 +4, antmaze/low/sd1 +0, antmaze/low/sd2 +4, antmaze/low/sd3 +9, antmaze/low/sd4 +6, cube/dec/sd0 +0, cube/dec/sd1 +0, cube/low/sd0 +9, cube/low/sd1 +10, cube/low/sd2 +11, cube/low/sd3 +10, cube/low/sd4 +5, scene/dec/sd0 +1, scene/dec/sd1 +0, scene/low/sd0 +20, scene/low/sd1 +24, scene/low/sd2 +22, scene/low/sd3 +24, scene/low/sd4 +26
+    vs cluster_holdout: antmaze/dec/sd0 +1, antmaze/dec/sd1 +8, antmaze/low/sd0 +9, antmaze/low/sd1 +8, antmaze/low/sd2 +0, antmaze/low/sd3 +5, antmaze/low/sd4 +5, cube/dec/sd0 -1, cube/dec/sd1 +0, cube/low/sd0 +9, cube/low/sd1 +8, cube/low/sd2 +2, cube/low/sd3 +5, cube/low/sd4 -1, scene/dec/sd0 +1, scene/dec/sd1 +0, scene/low/sd0 -2, scene/low/sd1 +8, scene/low/sd2 +13, scene/low/sd3 +4, scene/low/sd4 +6

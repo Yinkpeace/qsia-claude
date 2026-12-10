@@ -1,0 +1,38 @@
+# can MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.08, 0.1, 0.43, 0.44, 0.65, 0.68]; early=2100 late=1200 rollouts
+# can MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.08, 0.1, 0.43, 0.44, 0.65, 0.68]; early=2100 late=1200 rollouts
+# can MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.08, 0.1, 0.43, 0.44, 0.65, 0.68]; early=2100 late=1200 rollouts
+# lift MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.02, 0.0, 0.25, 0.78]; early=900 late=300 rollouts
+# lift MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.02, 0.0, 0.25, 0.78]; early=900 late=300 rollouts
+# lift MG success rate per 300-rollout chunk (numeric file order): [0.0, 0.02, 0.0, 0.25, 0.78]; early=900 late=300 rollouts
+cov_e on the 12-07 cross-benchmark cells (COVERAGE_DESIGN.md). Means over seeds 0-2; cov(I) = 0.95 by construction.
+gap = k=1 IDM arm-R2 gap (in-domain minus source) from the 12-07 logs; class: FAILURE if gap >= 0.5, pass if gap <= 0.1, else intermediate.
+Sorted by cov_e.
+
+  bench                 cell                                      n    n_T         cov_e  ratio     gap  class
+  RoboMimic             Can MG early (low success)            10000   5834  0.000 +- 0.000   4.73   1.238  FAILURE
+  RoboMimic             Can MG late (high success)            10000   5834  0.000 +- 0.000   4.69   1.952  FAILURE
+  RoboMimic             Lift MG early (low success)            4000   2402  0.000 +- 0.000   5.52   3.396  FAILURE
+  RoboMimic             Lift MG late (high success)            4000   2402  0.000 +- 0.000   5.70   4.498  FAILURE
+  RoboMimic cross-task  Can PH <- lift MG late (proprio)       6000   5834  0.000 +- 0.000   6.15   2.273  FAILURE
+  RoboMimic cross-task  Can PH <- square PH (proprio)          6000   5834  0.089 +- 0.010   3.04   0.134  intermediate
+  RoboMimic cross-task  Can PH <- square MH (proprio)          6000   5834  0.177 +- 0.049   2.77   0.120  intermediate
+  Kitchen               Kitchen kettle, full state            64537   1288  0.180 +- 0.036   2.41   0.619  FAILURE
+  Kitchen               Kitchen microwave, full state         55177    857  0.191 +- 0.063   1.83   0.140  intermediate
+  Kitchen               Kitchen microwave, robot-only         55177    857  0.243 +- 0.068   1.80   0.073  pass
+  Kitchen               Kitchen kettle, robot-only            64537   1288  0.355 +- 0.042   1.77   0.034  pass
+  RoboMimic cross-task  Can PH <- lift MH (proprio)            6000   5834  0.382 +- 0.039   2.41   0.254  intermediate
+  RoboMimic cross-task  Can PH <- lift PH (proprio)            6000   5834  0.398 +- 0.042   2.31   0.429  intermediate
+  RoboMimic             Can MH worse                          10000   5834  0.787 +- 0.035   1.63   0.029  pass
+  RoboMimic             Lift MH worse                          4000   2402  0.793 +- 0.022   1.39   0.036  pass
+  RoboMimic             Lift MH okay                           4000   2402  0.818 +- 0.026   1.39   0.019  pass
+  RoboMimic             Square MH okay                        12000   7570  0.827 +- 0.054   1.43   0.055  pass
+  RoboMimic             Square MH worse                       12000   7570  0.828 +- 0.018   1.43   0.061  pass
+  RoboMimic             Can MH okay                           10000   5834  0.863 +- 0.006   1.39   0.024  pass
+  RoboMimic             Lift MH better                         4000   2402  0.920 +- 0.002   1.09   0.012  pass
+  RoboMimic             Can MH better                         10000   5834  0.941 +- 0.004   1.01   0.003  pass
+  RoboMimic             Square MH better                      12000   7570  0.942 +- 0.009   0.98  -0.005  pass
+
+E1: largest failure cov_e 0.180 vs smallest pass cov_e 0.243 -> holds (every known failure ranks below every pass)
+    E4 threshold (midpoint) = 0.211
+    Spearman rho(cov_e, gap) over all 22 cells: -0.90 (expected negative)
+    secondary: rho(median-distance ratio, gap): +0.94 (expected positive)

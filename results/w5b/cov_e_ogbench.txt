@@ -1,0 +1,45 @@
+cov_e on OGBench (COVERAGE_DESIGN.md). cov = fraction of T within r = p95 of d(T, I); cov(I) = 0.95 by construction.
+ratio = median d(T, S) / median d(T, I). IDM arm R2 on T: mean +- sd over IDM seeds 0-4; gap = R2(I IDM) - R2(S IDM), paired by seed.
+
+== cube-double  (T = 20000 pair rows of cube-double-play-v0-val; e dims 0-18)
+  cell       kind                      n  cov_e  ratio    IDM arm R2 on T         gap vs ref  E succ (E_ref - E)
+  id10k      coverage              10000  0.950   1.00    0.998 +- 0.000    0.000 +- 0.000   18.6 ( +0.0)
+  id100k     coverage             100000  0.950   1.00    0.998 +- 0.000    0.000 +- 0.000   17.7 ( +0.0)
+  noisy10k   coverage              10000  0.732   1.46    0.933 +- 0.004    0.064 +- 0.004   15.0 ( +3.6)
+  noisy100k  coverage             100000  0.636   1.57    0.950 +- 0.003    0.048 +- 0.003   18.4 ( -0.7)
+  hole25     coverage              10000  0.950   1.03    0.997 +- 0.000    0.000 +- 0.000   18.5 ( +0.1)
+  hole50     coverage              10000  0.929   1.12    0.993 +- 0.002    0.005 +- 0.002   16.6 ( +2.0)
+  hole75     coverage              10000  0.839   1.29    0.903 +- 0.031    0.095 +- 0.031    5.8 (+12.8)
+  sig10k     label-noise control   10000  0.950   1.00    0.982 +- 0.002    0.015 +- 0.002   13.4 ( +5.2)   [states identical to id10k]
+  a10arm     label-noise control   10000  0.950   1.00    0.984 +- 0.001    0.013 +- 0.001   13.8 ( +4.8)   [states identical to id10k]
+  a10grip    label-noise control   10000  0.950   1.00    0.995 +- 0.000    0.002 +- 0.000   16.6 ( +2.0)   [states identical to id10k]
+
+== scene  (T = 20000 pair rows of scene-play-v0-val; e dims 0-18)
+  cell       kind                      n  cov_e  ratio    IDM arm R2 on T         gap vs ref  E succ (E_ref - E)
+  id10k      coverage              10000  0.950   1.00    0.988 +- 0.001    0.000 +- 0.000   28.2 ( +0.0)
+  id100k     coverage             100000  0.950   1.00    0.995 +- 0.001    0.000 +- 0.000   28.3 ( +0.0)
+  noisy10k   coverage              10000  0.734   1.67    0.899 +- 0.011    0.089 +- 0.012    3.3 (+24.9)
+  noisy100k  coverage             100000  0.517   1.90    0.930 +- 0.005    0.065 +- 0.005   14.3 (+14.0)
+  hole25     coverage              10000  0.898   1.04    0.982 +- 0.003    0.006 +- 0.002   25.8 ( +2.4)
+  hole50     coverage              10000  0.866   1.10    0.976 +- 0.004    0.012 +- 0.004   21.3 ( +6.9)
+  hole75     coverage              10000  0.811   1.29    0.923 +- 0.021    0.065 +- 0.022   12.9 (+15.3)
+  sig10k     label-noise control   10000  0.950   1.00    0.971 +- 0.001    0.017 +- 0.001   16.8 (+11.4)   [states identical to id10k]
+  a10arm     label-noise control   10000  0.950   1.00    0.973 +- 0.001    0.015 +- 0.001   18.4 ( +9.8)   [states identical to id10k]
+  a10grip    label-noise control   10000  0.950   1.00    0.984 +- 0.002    0.004 +- 0.002   22.7 ( +5.5)   [states identical to id10k]
+
+== antmaze-large  (T = 20000 pair rows of antmaze-large-navigate-v0-val; e dims 2-28)
+  cell       kind                      n  cov_e  ratio    IDM arm R2 on T         gap vs ref  E succ (E_ref - E)
+  id10k      coverage              10000  0.950   1.00    0.849 +- 0.003    0.000 +- 0.000   37.0 ( +0.0)
+  id100k     coverage             100000  0.950   1.00    0.926 +- 0.001    0.000 +- 0.000   39.4 ( +0.0)
+  explore10k coverage              10000  0.806   1.38    0.859 +- 0.002   -0.010 +- 0.002   39.5 ( -2.5)
+  explore100k coverage              99500  0.756   1.46    0.911 +- 0.001    0.015 +- 0.001   39.3 ( +0.1)
+
+Tests
+  E2 cube-double  hole25 > hole50 > hole75: 0.950 > 0.929 > 0.839  -> holds
+  E2 scene        hole25 > hole50 > hole75: 0.898 > 0.866 > 0.811  -> holds
+  E3 Spearman rho(cov_e, IDM R2 gap) over 12 coverage cells: -0.50 (expected negative)
+     for information: rho(cov_e, E success drop) over the same cells: -0.16
+  E4 (planned cells; threshold from the cross-benchmark E1): see results/w5b/cov_e_crossbench.txt
+     cube-double    noisy10k    cov_e 0.732
+     scene          noisy10k    cov_e 0.734
+     antmaze-large  explore10k  cov_e 0.806
