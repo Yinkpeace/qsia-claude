@@ -1,0 +1,32 @@
+python experiments/s3/readout_am_extra.py [--out results/am_extra_readout.txt]
+
+Success is in points at the protocol checkpoint (50k; E has no training steps), mean +- 95% t over dev backbones 0-4,
+mask m0. Differences are paired by backbone (pos = backbones > 0). gap = id10k - explore10k.
+- HIQL host (s5_hiql): HIQL-K, HIQL-E, HIQL-PL. D = K gap - E gap; D_PL = K gap - PL gap.
+- E-h, QSIA host:
+  - E at h = 1 is s4_e; E at h = 2, 5, 10 is s3_eh; K at 50k is s0/k_rest.
+  - D_h = K gap - gap_h.
+  - In-domain criterion: flat on h (|slope| <= 1 pt per step of h).
+  - Page trend test on gap_h over the ordered h (H1: the gap grows with h), as experiments/s3/readout_s3a.py.
+
+HIQL host, antmaze-large
+  arm        id10k          explore10k     gap                  D vs HIQL-K
+  HIQL-K       41.4 +-  2.8    0.0 +-  0.0   41.4 +-  2.8 5/5   
+  HIQL-E       76.3 +-  7.7   88.9 +-  3.0  -12.6 +-  5.3 0/5     54.0 +-  7.6 5/5
+  HIQL-PL      87.0 +-  2.4   91.4 +-  2.4   -4.3 +-  3.6 1/5     45.8 +-  4.1 5/5
+  id10k      HIQL-E - HIQL-PL  -10.7 +-  6.2 0/5
+  explore10k HIQL-E - HIQL-PL   -2.5 +-  2.6 0/5
+  QSIA host for comparison (K s0/k_rest, E s4_e, PL s4_pl):
+  K            38.2 +-  4.7   18.3 +-  5.5   19.8 +-  8.2 5/5
+  E            37.0 +-  3.6   39.5 +-  5.0   -2.6 +-  2.1 0/5
+  PL           36.2 +-  3.1   38.0 +-  4.0   -1.8 +-  2.9 1/5
+
+E-h, QSIA host, antmaze-large
+           id10k          explore10k     gap (id - explore)   D_h = K gap - gap   
+  h = 1      37.0 +-  3.6   39.5 +-  5.0   -2.6 +-  2.1 0/5     22.4 +-  9.7 5/5
+  h = 2      36.6 +-  5.3   38.0 +-  3.2   -1.4 +-  6.9 2/5     21.3 +-  8.3 5/5
+  h = 5      39.2 +-  3.9   22.2 +-  8.5   17.0 +-  9.0 5/5      2.9 +- 12.3 2/5
+  h = 10     25.5 +-  1.8    0.0 +-  0.0   25.5 +-  1.8 5/5     -5.7 +-  9.6 1/5
+  K (50k)    38.2 +-  4.7   18.3 +-  5.5   19.8 +-  8.2 5/5
+  slope on h (pts per step of h): id10k   -1.2 +-  0.6 0/5 (flat if |slope| <= 1); explore10k   -4.5 +-  0.4; gap    3.3 +-  0.5 5/5
+  Page trend on the gap over h = (1, 2, 5, 10): L = 147, p = 0.0000 (Monte Carlo)
