@@ -84,7 +84,7 @@ For backbone b: **D_b = (K_in − K_src) − (E_in − E_src)**, in success poin
 |---|---|---|---|---|
 | **E1** | antmaze-large | id10k | explore10k | T (since 12-11, R3 option 1) |
 | **E2** | cube-double | id10k | noisy10k | BN (per-env, cube, chosen 12-11 after dev D; see §8) |
-| **E3** | Kitchen | nokettle | — | W7; seeds 2–6; read at G-K |
+| **E3** | Kitchen (FrankaKitchen-v1; labels from Minari partial-v2) | id5% (a random 5% of the demos) | nokettle (demos whose task sequence, recomputed from object-qpos thresholds, excludes the kettle) | W7; confirmatory seeds 2–6 (0–1 are the dev pilot that fixes k ∈ {10, 25} on held-out offline loss); score 0–100 (25 × subtasks); read at G-K, which also requires K_in ≥ 25 |
 
 - **Test:** one-sided paired t of mean D > 0, df = n − 1 (D1).
 - **Multiplicity:** Holm step-down over {E1, E2, E3} at α = 0.05. Until E3 is read, its p is set to 1, which can only make E1 and E2 harder to pass.
