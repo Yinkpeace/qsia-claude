@@ -1,0 +1,43 @@
+python experiments/s3/readout_fixed5k.py [--out results/fixed5k_readout.txt]
+
+Success is in points, mean +- 95% t over dev backbones 0-4 (mask m0). Differences are paired by backbone
+(pos = backbones > 0).
+- K5k and PL5k: trained 5,000 steps and evaluated at 5,000 (s3_fixed5k).
+- K and PL at 50k: the protocol checkpoint (s0/k_rest, s2_pl).
+- E: s2_e. E has no policy training steps.
+- K@5k in S0: the 5k evaluation inside S0's 50k K run (cross-check only; S0 has id10k and noisy10k).
+- gap = in - src (id10k - noisy10k).
+- D = K gap - E gap; D_PL = K gap - PL gap.
+
+cubedouble
+  arm                 id10k        noisy10k        gap (in - src)
+  K5k           9.3 +-  2.0     2.7 +-  2.4     6.6 +-  3.6 5/5
+  PL5k         19.9 +-  7.1    18.1 +-  4.8     1.8 +-  6.3 4/5
+  E            18.6 +-  4.7    15.0 +-  2.2     3.6 +-  6.3 4/5
+  K            13.4 +-  4.1     4.7 +-  3.4     8.7 +-  3.1 5/5
+  PL           22.0 +-  3.2    21.7 +-  6.0     0.3 +-  4.1 2/5
+  K@5k(S0)      8.7 +-  1.5     3.2 +-  3.0     5.5 +-  2.9 5/5
+  D at 5k    (K5k gap - E gap)       3.0 +-  4.4 4/5
+  D at 50k   (K gap - E gap)         5.1 +-  4.1 5/5
+  D_PL at 5k (K5k gap - PL5k gap)    4.7 +-  7.1 4/5
+  D_PL 50k   (K gap - PL gap)        8.4 +-  6.9 4/5
+  E_in - K5k_in                      9.4 +-  3.2
+  PL5k - E at the source             3.0 +-  6.0 4/5
+  K5k - K@5k(S0), both cells         0.0 +-  0.9
+
+sceneplay
+  arm                 id10k        noisy10k        gap (in - src)
+  K5k          18.5 +-  2.9     2.8 +-  1.5    15.7 +-  2.8 5/5
+  PL5k         29.2 +-  6.4     9.8 +-  6.9    19.4 +-  7.2 5/5
+  E            28.2 +-  6.2     3.3 +-  2.3    25.0 +-  5.7 5/5
+  K            24.8 +-  5.0     4.2 +-  1.2    20.6 +-  4.6 5/5
+  PL           36.2 +-  9.5    10.6 +-  4.3    25.7 +-  9.0 5/5
+  K@5k(S0)     18.2 +-  4.8     2.7 +-  1.5    15.4 +-  4.0 5/5
+  D at 5k    (K5k gap - E gap)      -9.3 +-  6.3 0/5
+  D at 50k   (K gap - E gap)        -4.3 +-  6.8 1/5
+  D_PL at 5k (K5k gap - PL5k gap)   -3.7 +-  5.1 1/5
+  D_PL 50k   (K gap - PL gap)       -5.0 +-  8.6 1/5
+  E_in - K5k_in                      9.8 +-  6.6
+  PL5k - E at the source             6.6 +-  6.5 5/5
+  K5k - K@5k(S0), both cells         0.2 +-  1.9
+
