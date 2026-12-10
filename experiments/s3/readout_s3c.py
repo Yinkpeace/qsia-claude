@@ -10,6 +10,8 @@ import os
 import pickle
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'w5c'))
 from readout_bias import ROOT, ci, one, success  # noqa: E402
 
@@ -31,6 +33,11 @@ def pos(x):
 
 def diff(a, b):
     return [x - y if x is not None and y is not None else None for x, y in zip(a, b)]
+
+
+def lossfmt(xs):  # IDM losses are ~0.01-0.1: mean +- sd over backbones, 4 decimals
+    xs = [x for x in xs if x is not None]
+    return f'{np.mean(xs):.4f} +- {np.std(xs, ddof=1):.4f}' if len(xs) > 1 else 'n/a'
 
 
 def idm_loss(env, cell, tag, bb):
@@ -65,7 +72,7 @@ def main():
                     line += f'{ci(xi)} {pos(xi):5s} {ci(xs)} {pos(xs)}'
             L.append(line)
         for cell in ('id10k', 'noisy10k'):
-            parts = [f'{lab} {ci([idm_loss(env, cell, t, b) for b in bbs])}'
+            parts = [f'{lab} {lossfmt([idm_loss(env, cell, t, b) for b in bbs])}'
                      for lab, t in (('clean', ''), ('A7x0.5', '__a7x0p5'), ('A7x1', '__a7x1'), ('A1', '__a1'))]
             L.append(f'  IDM held-out loss {cell:9s} ' + '  '.join(parts))
         L.append('')
