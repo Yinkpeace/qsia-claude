@@ -25,7 +25,8 @@ Reported with each endpoint, deciding nothing:
   one-sided t p of mean D > 5; g = mean D / mean K gap (the share of K's gap that E closes) with a Fieller 95% CI;
   a hierarchical bootstrap 95% interval of mean D (backbones, then masks within each backbone; 10,000 draws, seed 0);
   backbones with D > 0.
-Secondary, every env (scene noisy10k is the C4 boundary case): D against K-best (--kbest), D_PL (PL in E's place),
+Secondary, every env (scene noisy10k is the C4 boundary case): D against K-best (--kbest; K-AWR in every env, PREREG_S9.md
+  D4), D_PL (PL in E's place),
   TOST of E vs PL at +-5 points on src and on in (90% CI inside +-5 and p_TOST < 0.05), K gap at the final and the ES
   checkpoint (C2, C5).
 """
@@ -362,7 +363,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--dev', action='store_true', help='dev data (backbones 0-4) instead of S9')
     ap.add_argument('--group', default='s9')
-    ap.add_argument('--kbest', default='cube=Kawr,scene=Kawr',
+    ap.add_argument('--kbest', default='antmaze=Kawr,cube=Kawr,scene=Kawr',
                     help='K-best per env (env=arm,...); an env left out has no K-best row')
     ap.add_argument('--kitchen', default=None, help='E3 CSV from W7 (arm, cell, seed, score)')
     ap.add_argument('--out', default=None)
@@ -376,8 +377,9 @@ def main():
         title = 'S9 analysis, DRY RUN on dev data (backbones 0-4; masks m0/m1 on cube/scene, m0 on antmaze and K-AWR)'
     else:
         masks = {(e, a): (2, 3) for e in ENVS for a in ARMS}
-        if kbest.get('antmaze') != 'Kawr':
-            masks['antmaze', 'Kawr'] = ()  # S9 runs K-AWR on antmaze only if the pre-registration makes it K-best
+        for e in ENVS:
+            if kbest.get(e) != 'Kawr':
+                masks[e, 'Kawr'] = ()  # no K-AWR runs expected where K-best is not K-AWR
         data = Data(range(5, 10), masks, s9_finder(args.group))
         title = f'S9 analysis (confirmatory: backbones 5-9, masks m2/m3, group {args.group})'
     res = analyse(data, kbest, args.kitchen)

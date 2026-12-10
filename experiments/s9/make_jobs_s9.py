@@ -3,9 +3,9 @@
   python experiments/s9/make_jobs_s9.py --code logs/s9/code > experiments/s9/jobs_s9.tsv          # the confirmatory set
   python experiments/s9/make_jobs_s9.py --backbones 0 --masks 0 --smoke --group s9_smoke ...      # smoke on a dev unit
 
-Default set (220 runs): backbones 5-9 x masks m2 and m3 (the unit is the backbone; masks are averaged within it, §3) x
+Default set (240 runs): backbones 5-9 x masks m2 and m3 (the unit is the backbone; masks are averaged within it, §3) x
   cube-double, scene  {K, K-best = K-AWR, E, PL} x {id10k, noisy10k}     160
-  antmaze-large       {K, E, PL} x {id10k, explore10k}                    60  (K-AWR only with --arms incl. Kawr --kawr_antmaze)
+  antmaze-large       {K, K-best = K-AWR, E, PL} x {id10k, explore10k}    80  (K-AWR here: PREREG_S9.md D4, user 12-11)
 Every arm follows its dev protocol exactly; only the backbone, the mask and the IDM root change:
   K      main_finetune, trainable low_actor_flow, intention_rep, state_rep; 50k steps; W1 hold-out (val_frac 0.1, val_seed 0);
          final checkpoint, and the ES checkpoint is evaluated too (eval_selected default True; PLAN §3, C5)   [S0 / k_rest]
@@ -47,7 +47,8 @@ def main():
     ap.add_argument('--masks', type=ints, default=[2, 3])
     ap.add_argument('--envs', default='antmaze,cube,scene')
     ap.add_argument('--arms', default='K,Kawr,PL,E')
-    ap.add_argument('--kawr_antmaze', action='store_true', help='also run K-AWR on antmaze (not in the default set)')
+    ap.add_argument('--kawr_antmaze', action='store_true',
+                    help='no effect since D4 (12-11: K-AWR runs on every env); kept so older launchers still parse')
     ap.add_argument('--group', default='s9')
     ap.add_argument('--smoke', action='store_true', help='300 steps, 2 episodes per task: checks the commands run')
     args = ap.parse_args()
@@ -87,7 +88,7 @@ def main():
                         name = f'{short}_{arm}{tail}'
                         if arm == 'K':
                             ft.append((name, MEM_FT, f'{base} --exp_name={name}'))
-                        elif arm == 'Kawr' and (key != 'antmaze' or args.kawr_antmaze):
+                        elif arm == 'Kawr':
                             ft.append((name, MEM_FT, base.replace(f'qsia.py{sub}', f'qsia.py{sub} --agent.low_awr_alpha=3.0')
                                        + f' --eval_selected=False --exp_name={name}'))
                         elif arm == 'PL':
