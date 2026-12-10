@@ -1,0 +1,60 @@
+cube-double-play-v0: hole thresholds (world y, m): hole25 > +0.142, hole50 > +0.014, hole75 > -0.120
+  task1_single_pnp         exposure hole25 0.00  hole50 0.50  hole75 1.00
+      cube 1 init          x +0.425  y -0.100
+      cube 1 goal          x +0.425  y +0.100
+  task2_double_pnp1        exposure hole25 0.00  hole50 0.50  hole75 1.00
+      cube 0 init          x +0.350  y -0.100
+      cube 0 goal          x +0.350  y +0.100
+      cube 1 init          x +0.500  y -0.100
+      cube 1 goal          x +0.500  y +0.100
+  task3_double_pnp2        exposure hole25 0.25  hole50 0.25  hole75 0.75
+      cube 0 init          x +0.350  y +0.000
+      cube 0 goal          x +0.425  y -0.200
+      cube 1 init          x +0.500  y +0.000
+      cube 1 goal          x +0.425  y +0.200
+  task4_swap               exposure hole25 0.00  hole50 0.50  hole75 1.00
+      cube 0 init          x +0.425  y -0.100
+      cube 0 goal          x +0.425  y +0.100
+      cube 1 init          x +0.425  y +0.100
+      cube 1 goal          x +0.425  y -0.100
+  task5_stack              exposure hole25 0.25  hole50 0.25  hole75 0.75
+      cube 0 init          x +0.425  y -0.200
+      cube 0 goal          x +0.425  y +0.000
+      cube 1 init          x +0.425  y +0.200
+      cube 1 goal          x +0.425  y +0.000
+scene-play-v0: hole thresholds (world y, m): hole25 > +0.108, hole50 > +0.034, hole75 > -0.048
+  task1_open               exposure hole25 0.50  hole50 0.50  hole75 0.50
+      drawer handle init   x +0.330  y -0.240
+      drawer handle goal   x +0.331  y -0.080
+      window handle init   x +0.286  y +0.225
+      window handle goal   x +0.486  y +0.225
+  task2_unlock_and_lock    exposure hole25 0.33  hole50 0.50  hole75 0.58
+      drawer handle init   x +0.331  y -0.080
+      drawer handle goal   x +0.330  y -0.240
+      window handle init   x +0.486  y +0.225
+      window handle goal   x +0.286  y +0.225
+      button 0             x +0.580  y -0.050
+      button 1             x +0.580  y +0.050
+  task3_rearrange_medium   exposure hole25 0.43  hole50 0.57  hole75 0.64
+      block init           x +0.400  y -0.050
+      block goal           x +0.400  y +0.150
+      drawer handle init   x +0.330  y -0.240
+      drawer handle goal   x +0.331  y -0.080
+      window handle init   x +0.486  y +0.225
+      window handle goal   x +0.286  y +0.225
+      button 1             x +0.580  y +0.050
+  task4_put_in_drawer      exposure hole25 0.00  hole50 0.20  hole75 0.30
+      block init           x +0.350  y +0.050
+      block goal           x +0.330  y -0.356
+      drawer handle closed x +0.330  y -0.240
+      drawer handle open   x +0.331  y -0.080
+      button 0             x +0.580  y -0.050
+  task5_rearrange_hard     exposure hole25 0.38  hole50 0.50  hole75 0.56
+      block init           x +0.350  y +0.150
+      block goal           x +0.330  y -0.356
+      drawer handle closed x +0.330  y -0.240
+      drawer handle open   x +0.331  y -0.080
+      window handle init   x +0.286  y +0.225
+      window handle goal   x +0.486  y +0.225
+      button 0             x +0.580  y -0.050
+      button 1             x +0.580  y +0.050
