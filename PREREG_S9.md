@@ -1,6 +1,6 @@
 # S9 pre-registration: confirmatory test of effects decoding (QSIA)
 
-**Status: DRAFT, 2026-12-11.** It is frozen by a commit that changes this line to FROZEN and fills in §10. The freeze is due **Tue 12-15 17:00 KST**. No S9 run on a confirmatory unit (backbones 5–9, masks m2/m3) starts before that commit.
+**Status: FROZEN, 2026-12-11 03:45 KST,** by the commit that sets this line (`git log -S'**Status: FROZEN' -- PREREG_S9.md`). The user moved the freeze forward from Tue 12-15 17:00 on 12-11 02:55: freeze as soon as the S9 smoke passed (it passed at 03:44). No S9 run on a confirmatory unit (backbones 5–9, masks m2/m3) started before this commit. `experiments/s9/s9_chain.sh` runs S9 from this commit's code. From here on, any change to what this document fixes is reported as a deviation.
 
 Sources: PLAN_2026-12-07.md §2 (C2, C3, C5), §3 (statistics), §7 (G2). The plan's update block of Fri 12-11 01:10 holds where it differs.
 
@@ -35,8 +35,8 @@ Under Option B, pixel scope is decided where pixel evidence is read (G-Px), not 
 | Label masks | m2, m3: random 10k transitions (`make_label_mask.py --mode random --budget_n 10000 --mask_seed {2,3}`), the dev rule, on the six S9 pools | 12-11 01:41 | `experiments/s9/idm_conf.sh` (fa63f27) |
 | F_e | h = 1 (cube and scene also h = 2, 5, 10), W2a recipe, action-free, one per backbone | 12-11 01:21 | `experiments/s9/fe_conf.sh` (3e34c42) |
 | IDM | D-GO-2 grid (32×32, 64×64, 128×128, 256×256, 64×64×64; 40k steps; seeds 5–9) on each m2/m3 label file, selected by held-out source loss only (W1 hold-out: 10% of trajectories, val_seed 0). Chosen: 64×64 for antmaze explore m2/m3 and navigate m2; 32×32 elsewhere | 12-11 01:59 | `results/s9/idm_grid_conf.txt`; links in `checkpoints/effects/idm_sel_conf` |
-| Job file | `experiments/s9/make_jobs_s9.py` | b964ceb; K-AWR on antmaze added by D4 (§10) | flag-for-flag parity with the dev runs checked (§3) |
-| Analysis | `experiments/w13/s9_stats.py` | 5f42234 | dry run on dev data reproduces the G1 memo |
+| Job file | `experiments/s9/make_jobs_s9.py` | b964ceb; K-AWR on antmaze by D4 (ec218e6); smoke run names suffixed `_smoke` (4521945; the S9 set is byte-identical) | flag-for-flag parity with the dev runs checked (§3) |
+| Analysis | `experiments/w13/s9_stats.py` | 5f42234; K-best default K-AWR in every env by D4 (ec218e6) | dry run on dev data reproduces the G1 memo |
 
 None of these steps reads a closed-loop outcome on a confirmatory unit.
 
@@ -75,6 +75,9 @@ The 120 IDM files the jobs reference match their backbone seed, h = 1 and label 
 - A smoke run uses the same generator on dev backbone 0, m0, at 300 steps and 2 episodes (group `s9_smoke`).
 - The dev K-AWR antmaze runs (D4) use group `s3_kvar`.
 - Both are queued in `experiments/s9/s9_prep_chain.sh`.
+- **Results (12-11 03:44):**
+  - Smoke: 24/24 jobs complete with every output file (`results/s9/smoke.txt`).
+  - Dev K-AWR on antmaze is about equal to K: −1.4 ± 4.9 on id10k, −1.1 ± 6.6 on explore10k. D against K-AWR is +22.2 ± 6.2 (5/5), against +22.4 with K (`results/s9/kbest_antmaze.txt`). D4 stands.
 
 ## 4. Primary endpoints and decision rule
 
@@ -145,6 +148,12 @@ Dev backbones 0–4. Masks m0/m1 on cube and scene; m0 only on antmaze. Source: 
 
 E2 was made per-env (cube) after these numbers were seen. Pooled cube + scene was +1.1 (−3.0, 5.1). The paper states this.
 
+Also seen before the freeze. These are dev runs and informational; none of them changed this document.
+- **Antmaze E-h** (`results/AM_EXTRA_2026-12-11.md`): D_h = +22.4 / +21.3 / +2.9 / −5.7 at h = 1 / 2 / 5 / 10.
+- **HIQL host on antmaze:** D = +54.0, D_PL = +45.8.
+- **S3 fixed-5k** (`results/S3_FIXED5K_2026-12-11.md`): cube D at 5k steps is +3.0.
+- **Workstation batch 1:** HIQL-pix K on visual cube-double is at the floor (`results/PIX_B1_2026-12-11.md`).
+
 ## 9. Power, and what the dev data suggests
 
 - **MDE.** One-sided t at the first Holm level (0.0167), n = 5, power 0.8: MDE = 1.85 × sd(D).
@@ -156,9 +165,14 @@ E2 was made per-env (cube) after these numbers were seen. Pooled cube + scene wa
   - If the true D is 5.3, P(mean ≥ 5) is 0.80 at sd 0.8 and 0.57 at sd 3.6.
   - Choosing cube after seeing dev data biases that estimate upwards, so about 50% is a fair expectation.
 
-## 10. Freeze record (filled in at the freeze)
+## 10. Freeze record
 
-- commit of this file:
-- commit of `experiments/s9/make_jobs_s9.py`, `experiments/w13/s9_stats.py`:
+- commit of this file: the commit that sets "Status: FROZEN" (2026-12-11 03:45 KST)
+- code at the freeze:
+  - `experiments/s9/make_jobs_s9.py`: 4521945;
+  - `experiments/w13/s9_stats.py`: ec218e6;
+  - `experiments/s9/s9_chain.sh`: f8abc80;
+  - training and evaluation code (`main_finetune.py`, `main_effects.py`, `agents/`, `utils/`) as in this commit.
+  S9 runs from `git archive` of this commit (`logs/s9/code`, with `COMMIT`).
 - decisions D1–D7 as taken: all as recommended (user, 12-11 02:48), recorded in §0
-- S9 launch time:
+- S9 launch: by `experiments/s9/s9_chain.sh`, within a minute of this commit; the time and the job count are in `logs/s9_chain.log`.

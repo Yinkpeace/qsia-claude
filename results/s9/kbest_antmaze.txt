@@ -1,0 +1,11 @@
+K-best on antmaze-large (dev backbones 0-4, m0, final checkpoint; success in points)
+
+cell                     K          K-AWR      K-AWR - K  pos                E
+id10k         38.2 +-  4.7   36.8 +-  4.2   -1.4 +-  4.9  1/5     37.0 +-  3.6
+explore10k    18.3 +-  5.5   17.2 +-  3.9   -1.1 +-  6.6  3/5     39.5 +-  5.0
+
+Gap and D with each k-step control (in = id10k, src = explore10k; D = gap_ctrl - gap_E, paired by backbone)
+  K     gap   19.8 +-  8.2   D   22.4 +-  9.7 (5/5 > 0)   E_in - ctrl_in   -1.2 +-  3.2
+  Kawr  gap   19.6 +-  5.4   D   22.2 +-  6.2 (5/5 > 0)   E_in - ctrl_in    0.2 +-  4.6
+
+missing runs: none
