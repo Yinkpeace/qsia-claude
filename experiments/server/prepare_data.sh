@@ -31,14 +31,17 @@ try:
     assert np.load(a)['terminals'][-1] > 0, '900k split does not end at an episode boundary'
 except Exception as e:
     print(f'not ok: {type(e).__name__}: {e}')
-    sys.exit(1)
+    sys.exit(3)
 print(f'ok ({na} + {nb} rows)')
 PY
 }
 
 for e in $ENVS; do
   if [ -f $D/${e}-900k.npz ] && [ -f $D/${e}-100k.npz ]; then
-    if split_ok $e; then echo "$e: splits exist and are complete"; continue; fi
+    rc=0; split_ok $e || rc=$?
+    if [ $rc -eq 0 ]; then echo "$e: splits exist and are complete"; continue; fi
+    # only a split the check found damaged (exit 3) is deleted; a check that could not run stops instead
+    [ $rc -eq 3 ] || { echo "$e: the split check could not run (exit $rc); nothing deleted"; exit 1; }
     echo "$e: cutting the splits again"; rm -f $D/${e}-900k.npz $D/${e}-100k.npz
   fi
   timeout 4h python split_dataset.py -n ${e}.npz -p 10      # downloads ${e}.npz and ${e}-val.npz first if needed

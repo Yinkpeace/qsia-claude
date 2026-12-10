@@ -106,3 +106,39 @@ python experiments/server/pack_results.py
 - Do not edit a running queue's job file or `run_all.sh`. The queue reads its job files once at start.
 - Backbones trained here differ from local ones only by hardware. `logs/server/provenance.txt` records the commit, the
   GPUs, the driver, the CPU and the RAM for the reproducibility statement.
+
+## v3, batch 1 (tag `server-2026-12-10-b1`, PLAN_2026-12-07 W-ws)
+
+**What it runs:** HIQL-pix K fine-tunes on visual cube-double: {id10k, noisy10k} at mask m0 × backbones seeds 0–3 = 8 jobs.
+- They follow the state HIQL-K protocol: trainable low actor, 50k steps, held-out split val_frac 0.1, closed-loop evaluation at 50k with 50 episodes per task.
+- They use the pixel backbones' settings: impala_small, batch 256, p_aug 0.5, actor_subgoal_steps 10.
+- Pixel E and PL are **not** in this batch. Their effect input needs the pixel-E design (after G-Px; see `experiments/w9/README.md`).
+
+**Requirements beyond the 12-07 package:**
+- **EGL rendering:** evaluation renders. Smoke T3 is a hard check here.
+- **RAM:** about 24 GB per running job (trainer ~7 GB plus ~1.4 GB per eval worker, × 1.3).
+- **Backbones:** run in the clone that ran the 12-07 package. The pixel backbones are taken from `exp/action-free-pretraining/hiqlpix_pt/` or `checkpoints/`, and their md5 must equal this machine's copies (`backbones_b1.txt`).
+- **One fine-tune per GPU** (`FT_PER_GPU=1`). Two on a 32 GB RTX 5090 ran out of GPU memory: the held-out loss on pixel batches allocates 2.3 GB at once.
+
+**Run:**
+```bash
+git fetch --tags && git checkout server-2026-12-10-b1
+mkdir -p logs; setsid nohup bash experiments/server/run_b1.sh > logs/server_b1_run.log 2>&1 < /dev/null &
+cat logs/server_b1/STATUS logs/queue_b1/QUEUE_STATUS
+```
+`run_b1.sh` goes through the same steps as `run_all.sh`, with its own lock and logs (`logs/{server,queue,smoke}_b1`):
+- SETUP reuses the `qsia_server` env.
+- DATA (`prepare_data_b1.sh`) downloads visual cube noisy, cuts the splits and draws the m0 masks. Downloads, splits and masks must match this machine's hashes (`data_hashes_b1.txt`). The play splits already equal the workstation's.
+- JOBS (`make_jobs_b1.sh`), then CHECKS (`smoke_b1.sh`: JAX on GPU, EGL, and each job type for 300 steps with an evaluation that must write `eval.csv`), then QUEUE, then PACK.
+- A split is deleted and cut again only when the check finds it damaged; a check that cannot run stops instead. `prepare_data.sh` now follows the same rule.
+
+Bring back `results_pack/qsia_server_<host>_<time>.zip` and unpack it here with `python experiments/server/unpack_results.py <zip>`. Fine-tune runs install into `exp/offlinerl-finetune/p1_hiqlpix/<run>/`, where the readouts look; pretraining runs still go to `checkpoints/`.
+
+**Tested on the RTX 5090 machine (12-10):**
+- DATA: all hashes OK.
+- JOBS: all 4 backbones found by md5.
+- CHECKS: all hard checks passed.
+- A 2-job queue → pack → unpack round trip: both runs installed, and a second unpack reports the files as the same.
+- The 12-07 pretraining runs still pack and unpack: the 5 antmaze backbones show as done, with finite weights.
+
+**Expected outcome:** state HIQL is at the floor on cube at 50k steps (S5), so pixel HIQL-K on cube may be too. Read the K numbers with that in mind.

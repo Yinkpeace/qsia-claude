@@ -1,0 +1,13 @@
+# Batch 1 (v3) reference hashes from the RTX 5090 machine (2026-12-10), checked by prepare_data_b1.sh.
+# content = sha256 of the arrays (regenerated splits and masks); md5 = file md5 (downloads).
+# The play splits' content hashes equal the workstation's own (logs/server_remote/.../2_data.log, 2026-12-08).
+md5 f12e592eb31e2c96dd5b4b4780e3991f visual-cube-double-play-v0.npz
+md5 9ece691afd888937164304640e28597d visual-cube-double-play-v0-val.npz
+md5 2a54aedf359299db4ed2c471c0925e0e visual-cube-double-noisy-v0.npz
+md5 876fdcebf33b581004f2ec9f67d344b2 visual-cube-double-noisy-v0-val.npz
+content 78e05242139e8a72604f3760cf627b5a6862ea004b59e8e13003fed68cce6b42 visual-cube-double-play-v0-900k.npz
+content bd89822a7a3e5807d693e3c5ecd42aa94a12b4fce6665499455ae9977f4d30a2 visual-cube-double-play-v0-100k.npz
+content 02d6b25caa212340b0d950636c504e73f37bab7dbf2c8f712d55c6937d84f34c visual-cube-double-noisy-v0-900k.npz
+content 48f3ba3043de39fa92da895a1d99f0eb32a70a02c0466c773faa9bc361c10d36 visual-cube-double-noisy-v0-100k.npz
+content 6f1d25e0ba44a7b9fbc35890a8c0424dcafe2437c3cefc665375763a59383528 visual-cube-double-play-v0-100k-n10000-random-m0.npz
+content 67fd629909931cfeb7aaf84a57ab353c3bff0ddc31ec8c8b5ae164a9ae6ce40b visual-cube-double-noisy-v0-100k-n10000-random-m0.npz

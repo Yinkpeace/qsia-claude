@@ -8,7 +8,8 @@ Usage (repo root):
    <file> and server_logs/<relative path>; no absolute paths, no '..'), and every member's md5 against MANIFEST.json.
    Any failure stops before anything is written.
 2. Installs each run whose status is 'done' and whose final weights are finite into checkpoints/<exp_name>/ (the layout
-   the launchers and restore_agent use: params_<step>.pkl, flags.json, train.csv). A file that exists with the same
+   the launchers and restore_agent use: params_<step>.pkl, flags.json, train.csv). Fine-tune / effects runs (v3,
+   kind=finetune) go to exp/<project>/<run_group>/<exp_name>/ instead, where the local readouts look for them. A file that exists with the same
    content is left alone. If any file of a run exists with different content, nothing of that run is installed and
    the run is reported as a conflict (exit code 1); local files are never overwritten. Other runs are listed only.
 3. Extracts the logs into logs/server_remote/<zip name>/.
@@ -57,6 +58,7 @@ def main():
     ap.add_argument('zip')
     ap.add_argument('--dry_run', action='store_true', help='check and report, write nothing')
     ap.add_argument('--checkpoints', default='checkpoints')
+    ap.add_argument('--exp', default='exp', help='root for fine-tune runs (v3): <exp>/<project>/<group>/<name>/')
     ap.add_argument('--logs', default='logs/server_remote')
     args = ap.parse_args()
 
@@ -109,11 +111,15 @@ def main():
             members = by_run.get(key, [])
             installed = []
             ok = bool(r.get('status') == 'done' and r.get('finite') is not False and members)
+            finetune = r.get('kind') == 'finetune'  # v3: fine-tune / effects runs go to exp/<project>/<group>/<name>/
             if ok and not PART.fullmatch(r['exp_name']):
+                ok = False
+            if ok and finetune and not (PART.fullmatch(r.get('project') or '') and PART.fullmatch(r.get('run_group') or '')):
                 ok = False
             final_md5 = ''
             if ok:
-                dest = os.path.join(args.checkpoints, r['exp_name'])
+                dest = (os.path.join(args.exp, r['project'], r['run_group'], r['exp_name']) if finetune
+                        else os.path.join(args.checkpoints, r['exp_name']))
                 plan = []  # (member, target, state)
                 for zi in members:
                     fn = zi.filename.split('/')[-1]
@@ -144,7 +150,7 @@ def main():
             fin = {True: 'yes', False: 'NO', None: '?'}[r.get('finite')]
             lines.append(f'{r.get("name", "?"):<48} {r.get("status", "?"):<30} last {str(r.get("train_last_step")):>7} '
                          f'finite {fin:<3} '
-                         + ((f'-> {args.checkpoints}/{r["exp_name"]}/ ' + ' '.join(installed)) if ok else 'not installed')
+                         + ((f'-> {dest}/ ' + ' '.join(installed)) if ok else 'not installed')
                          + (f'  md5 {final_md5}' if final_md5 else ''))
 
         # ---- logs ----

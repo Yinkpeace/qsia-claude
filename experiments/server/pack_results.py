@@ -10,6 +10,8 @@ Options: --jobs FILE ... (default experiments/server/jobs/jobs_*.tsv), --queue_l
 
 The zip holds
     runs/<run_group>/<exp_name>/flags.json, train.csv, params_<final step>.pkl [, params_<also_steps>.pkl]
+        (fine-tune / effects runs, v3: every .json and .csv of the run plus best.pkl / final.pkl; "done" means the
+        queue finished it and eval.csv has its last eval step; MANIFEST marks them kind=finetune with their project)
     server_logs/<path>: logs/server (STATUS, history, step logs, provenance), logs/queue (per-job logs, DONE markers,
         QUEUE_STATUS), logs/smoke (logs and curves, no weights), logs/server_run_all.log, the job lists
     MANIFEST.json: host, time, git commit, GPUs; per run its status (done / failed / incomplete / missing), the last
@@ -119,6 +121,9 @@ def main():
     ap.add_argument('--all_params', action='store_true')
     ap.add_argument('--also_steps', default='300000,400000')
     ap.add_argument('--no_verify', action='store_true')
+    ap.add_argument('--log_sources', nargs='*', default=None,
+                    help=f'logs to include (default {LOG_SOURCES}; batch 1 passes its own logs/*_b1)')
+    ap.add_argument('--status_file', default='logs/server/STATUS')
     args = ap.parse_args()
 
     job_files = args.jobs if args.jobs is not None else sorted(glob.glob('experiments/server/jobs/jobs_*.tsv'))
@@ -137,7 +142,21 @@ def main():
                  files=[])
         if len(hits) > 1:
             r['note'] = f'{len(hits)} output directories match: {hits}'
-        if r['dir']:
+        if r['dir'] and ('main_finetune.py' in cmd or 'main_effects.py' in cmd):  # v3: fine-tune / effects runs
+            # outputs are small: flags, run metadata, curves, evaluations and the trainable subtree (best/final.pkl)
+            r['kind'] = 'finetune'
+            r['project'] = os.path.basename(os.path.dirname(os.path.dirname(r['dir'])))
+            steps = [int(x) for x in (flag(cmd, 'eval_steps') or str(final)).split(',') if x.strip()]
+            r['final_step'] = final = max(steps) if steps else final
+            r['train_last_step'] = last_step(os.path.join(r['dir'], 'eval.csv'))
+            r['final_params'] = r['train_last_step'] == final  # here: the last evaluation was written
+            if not args.logs_only and safe_component(group) and safe_component(name) and safe_component(r['project']):
+                for fn in sorted(os.listdir(r['dir'])):
+                    src = os.path.join(r['dir'], fn)
+                    if os.path.isfile(src) and (fn.endswith(('.json', '.csv')) or fn in ('best.pkl', 'final.pkl')):
+                        members.append((src, f'runs/{group}/{name}/{fn}'))
+                        r['files'].append(fn)
+        elif r['dir']:
             r['train_last_step'] = last_step(os.path.join(r['dir'], 'train.csv'))
             final_pkl = os.path.join(r['dir'], f'params_{final}.pkl')
             r['final_params'] = os.path.exists(final_pkl)
@@ -164,7 +183,8 @@ def main():
 
     # ---- finiteness of the final weights ----
     verify_note = 'not run (--no_verify)' if args.no_verify else ('not run (--logs_only)' if args.logs_only else '')
-    targets = [os.path.join(r['dir'], f'params_{r["final_step"]}.pkl') for r in runs if r.get('final_params')]
+    targets = [os.path.join(r['dir'], f'params_{r["final_step"]}.pkl') for r in runs
+               if r.get('final_params') and r.get('kind') != 'finetune']
     if targets and not verify_note:
         env = dict(os.environ, JAX_PLATFORMS='cpu', CUDA_VISIBLE_DEVICES='')
         try:
@@ -189,7 +209,7 @@ def main():
             verify_note = f'not run: {type(e).__name__}'
 
     # ---- logs ----
-    for src in LOG_SOURCES:
+    for src in (args.log_sources if args.log_sources is not None else LOG_SOURCES):
         if os.path.isfile(src):
             members.append((src, 'server_logs/' + src))
             continue
@@ -220,8 +240,7 @@ def main():
     manifest = dict(
         created=time.strftime('%Y-%m-%d %H:%M:%S %z'), host=socket.gethostname(), logs_only=args.logs_only,
         git_commit=run_cmd(['git', 'rev-parse', 'HEAD']), git_status=run_cmd(['git', 'status', '--porcelain']),
-        gpus=run_cmd(['nvidia-smi', '-L']), run_all_status=open('logs/server/STATUS').read().strip()
-        if os.path.exists('logs/server/STATUS') else None, job_files=job_files, verify=verify_note,
+        gpus=run_cmd(['nvidia-smi', '-L']), run_all_status=(open(args.status_file).read().strip() if os.path.exists(args.status_file) else None), job_files=job_files, verify=verify_note,
         counts=counts, runs=runs, members={})
     part = zpath + '.part'
     with zipfile.ZipFile(part, 'w', allowZip64=True) as zf:
