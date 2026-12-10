@@ -50,7 +50,8 @@ def main():
     ap.add_argument('--kawr_antmaze', action='store_true',
                     help='no effect since D4 (12-11: K-AWR runs on every env); kept so older launchers still parse')
     ap.add_argument('--group', default='s9')
-    ap.add_argument('--smoke', action='store_true', help='300 steps, 2 episodes per task: checks the commands run')
+    ap.add_argument('--smoke', action='store_true', help='300 steps, 2 episodes per task: checks the commands run; '
+                    'run names get the suffix _smoke, so they never collide with real runs in one queue')
     args = ap.parse_args()
     arms = [a for a in args.arms.split(',') if a]
     bad = [a for a in arms if a not in ARMS] + [e for e in args.envs.split(',') if e not in ENVS]
@@ -80,7 +81,7 @@ def main():
                     lab = f'{src}-v0-100k-n10000-random-m{m}.npz'
                     need(f'{DATA}/{lab}')
                     idm = need(f'{idm_root}/{lab[:-4]}/idm_h1_s{bb}.pkl')
-                    tail = f'_{cell}_m{m}_sd{bb}'
+                    tail = f'_{cell}_m{m}_sd{bb}' + ('_smoke' if args.smoke else '')
                     base = (f'python {c}/main_finetune.py --env_name={env} --train_dataset={lab} '
                             f'--agent={c}/agents/qsia.py{sub} --restore_path={backbone} --seed={bb} {common} '
                             f'--run_group={args.group}')
