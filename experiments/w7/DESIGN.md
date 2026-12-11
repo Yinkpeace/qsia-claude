@@ -59,7 +59,7 @@ E3 is fixed in `PREREG_S9.md` §4: in = id5%, src = nokettle; seeds 2–6 confir
 - **Readouts:** `experiments/w7/readout_w7.py pick_k` (decision 3's rule; last line `chosen k = …`) and `dev` (dev D, K_in against the G-K floor of 25; descriptive only).
 - **Pilot chain:** `experiments/w7/pilot_chain.sh` (not launched). Code snapshot (git archive HEAD) → pretrain QSIA k ∈ {10, 25} × seeds 0–1 → K on id5 (8 runs) → pick k → F_e + IDM grid (40 fits) → dev arms at the chosen k (28 runs) → dev readout. Estimated 3–3.5 h on the 5090 box, all on dev seeds.
 
-## Decisions for the user (before the pilot)
+## Decisions (approved by the user 12-12: "yes", all as recommended; pilot launched 06:09 from f3870b5)
 
 1. **Label budget: equal demo counts (31 = 5%) for id5 and nokettle5.**
    - PREREG §4 names the cells but not the budget. Equal budgets are the OGBench rule (id10k vs noisy10k: 10k each), so D is not confounded with label quantity.
