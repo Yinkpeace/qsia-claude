@@ -4,11 +4,13 @@ Effect readers (plan §4, "IDM input"): e(s) is the robot-effect part of the sta
   cube-*, scene-*, puzzle-*  dims 0-18: arm joint pos 6, joint vel 6, effector pos 3, effector yaw cos/sin 2,
                              gripper opening 1, gripper contact 1
   antmaze-*, humanoidmaze-*  obs[2:]: everything except the x-y position
+  kitchen-*                  obs[0:18]: robot qpos 9 (arm 7, gripper fingers 2) + robot qvel 9 (W7, envs/kitchen.py)
   space='full'               the whole observation (E-full ablation)
-Kitchen readers come with W7; pixel effects with the pixel track.
+Pixel effects come with the pixel track.
 
 Action slices used by every R2 readout: cube/scene/puzzle arm = action dims 0-3 (x, y, z, yaw), gripper = dim 4;
-the maze agents have no gripper, so 'arm' is every action dim.
+kitchen arm = joint velocities 0-6, gripper = finger velocities 7-8; the maze agents have no gripper, so 'arm' is
+every action dim.
 
 Models (one file each, applied with no other code than this module):
   IDM_h   (e_t, e_{t+h} - e_t)          -> a_t              trained on SOURCE labels (any labelling policy)
@@ -36,7 +38,7 @@ def env_family(env_name):
     name = env_name.split('/')[-1]
     if name.startswith('visual-'):
         raise ValueError(f'{env_name}: pixel effects are not defined here (pixel track)')
-    for fam in ('cube', 'scene', 'puzzle', 'antmaze', 'humanoidmaze', 'antsoccer'):
+    for fam in ('cube', 'scene', 'puzzle', 'antmaze', 'humanoidmaze', 'antsoccer', 'kitchen'):
         if name.startswith(fam):
             return fam
     raise ValueError(f'no effect reader for {env_name}')
@@ -53,6 +55,8 @@ def effect_dims(env_name, obs_dim, space='robot'):
         return np.arange(19)
     if fam in ('antmaze', 'humanoidmaze'):
         return np.arange(2, obs_dim)
+    if fam == 'kitchen':
+        return np.arange(18)
     raise ValueError(f'no robot-effect reader for {env_name}')
 
 
@@ -64,6 +68,9 @@ def effect_groups(env_name, n_effect):
     if fam in ('antmaze', 'humanoidmaze'):  # obs[2:] = qpos[2:] (nv - 1 dims: free-joint quaternion) then qvel (nv)
         n_pos = (n_effect - 1) // 2
         return {'pos': np.arange(n_pos), 'vel': np.arange(n_pos, n_effect)}
+    if fam == 'kitchen' and n_effect == 18:
+        return {'arm_pos': np.arange(7), 'grip_pos': np.arange(7, 9), 'arm_vel': np.arange(9, 16),
+                'grip_vel': np.arange(16, 18)}
     return {'all': np.arange(n_effect)}
 
 
@@ -71,6 +78,8 @@ def action_slices(env_name, action_dim):
     """Named action-dim groups for R2 readouts."""
     if env_family(env_name) in ('cube', 'scene', 'puzzle'):
         return {'arm': np.arange(4), 'gripper': np.array([4])}
+    if env_family(env_name) == 'kitchen':
+        return {'arm': np.arange(7), 'gripper': np.arange(7, 9)}
     return {'arm': np.arange(action_dim)}
 
 

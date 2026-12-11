@@ -51,8 +51,8 @@ def main():
     agent = agents[config['agent_name']].create(seed, example_batch, config)
     agent = restore_agent(agent, args.run_dir, args.epoch, params_only=True)
 
-    import ogbench
-    env = ogbench.make_env_and_datasets(flags['env_name'], env_only=True)
+    from envs.env_utils import make_env
+    env = make_env(flags['env_name'])
     task_infos = env.unwrapped.task_infos if hasattr(env.unwrapped, 'task_infos') else env.task_infos
     task_ids = list(range(1, len(task_infos) + 1))
 
@@ -66,6 +66,8 @@ def main():
     )
     out = {f'{task_infos[t - 1]["task_name"]}_success': per_task[t]['success'] for t in task_ids}
     out['overall_success'] = float(np.mean([per_task[t]['success'] for t in task_ids]))
+    if all('score' in per_task[t] for t in task_ids):  # Kitchen (W7)
+        out['overall_score'] = float(np.mean([per_task[t]['score'] for t in task_ids]))
     out.update(eval_episodes=args.eval_episodes, eval_workers=info['num_workers'], eval_time=round(info['eval_time'], 1),
                wall_time=round(time.time() - t0, 1), seed=seed, epoch=args.epoch, tag=args.tag,
                low_noise_scale=args.low_noise_scale, low_mean_samples=args.low_mean_samples)

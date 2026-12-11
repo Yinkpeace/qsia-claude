@@ -191,6 +191,8 @@ def effect_config(config, env_name, fe_blob, idm_blob, gripper='idm'):
     config = dict(config)
     dims = tuple(int(d) for d in fe_blob['effect_dims'])
     sl = action_slices(env_name, len(idm_blob['out_mean']))
+    if len(sl.get('gripper', ())) > 1 and gripper != 'idm':  # Kitchen: two finger dims; the rules act on one dim
+        raise ValueError(f"e_gripper {gripper!r}: {env_name} has a {len(sl['gripper'])}-dim gripper; only 'idm' applies")
     config.update(
         agent_name={'qsia': 'qsia_e', 'hiql': 'hiql_e'}[config['agent_name']], e_dims=dims, e_h=int(fe_blob['h']), e_space=fe_blob.get('space', 'robot'),
         e_fe_hidden=tuple(fe_blob['hidden_dims']), e_idm_hidden=tuple(idm_blob['hidden_dims']), e_gripper=gripper,

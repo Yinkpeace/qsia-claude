@@ -131,6 +131,8 @@ def main():
         ap.error('--grip_idm needs one file per --idm entry, or one for all')
     if ('idm2' in grippers) != bool(grip_paths):
         ap.error("gripper rule 'idm2' and --grip_idm go together")
+    if args.env_name.startswith('kitchen-') and set(grippers) != {'idm'}:
+        ap.error("Kitchen's gripper is two finger dims; the gripper rules act on one dim, so only 'idm' applies")
     for p in [fe_path, *idm_paths, *grip_paths]:
         if not os.path.exists(p):
             raise FileNotFoundError(p)
@@ -150,8 +152,8 @@ def main():
     if 'k' in grippers and k_modules is None:
         ap.error("gripper 'k' needs --k_run")
 
-    import ogbench
-    env = ogbench.make_env_and_datasets(args.env_name, env_only=True)
+    from envs.env_utils import make_env
+    env = make_env(args.env_name)  # OGBench, or Kitchen for kitchen-* (W7 registry)
     ob, _ = env.reset(options=dict(task_id=1))
     action_dim = int(env.action_space.shape[-1])
     task_infos = env.unwrapped.task_infos if hasattr(env.unwrapped, 'task_infos') else env.task_infos
@@ -220,6 +222,11 @@ def main():
             row['overall_success'] = float(np.mean([per_task[t]['success'] for t in task_ids]))
             for t in task_ids:
                 row[f'{task_infos[t - 1]["task_name"]}_success'] = per_task[t]['success']
+            extra = sorted({k for t in task_ids for k in per_task[t] if k == 'score' or k.startswith('subtask_')})
+            for k in extra:  # Kitchen (W7): 0-100 score and subtask flags; OGBench envs report neither
+                row[f'overall_{k}'] = float(np.mean([per_task[t][k] for t in task_ids]))
+                for t in task_ids:
+                    row[f'{task_infos[t - 1]["task_name"]}_{k}'] = per_task[t][k]
             keys = sorted({k for t in task_ids for k in per_task[t] if k.startswith(('effect/', 'action/', 'time/'))})
             for k in keys:
                 row[k] = float(np.mean([per_task[t][k] for t in task_ids if k in per_task[t]]))

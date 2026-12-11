@@ -8,8 +8,10 @@ Writes (refuses to overwrite unless --overwrite):
                                 Action-free pretraining reads this file (pretraining never reads actions).
   kitchen-partial-v2.json       per demo: first row, length (actions), completed tasks in order (envs.kitchen
                                 completed_tasks, the env's own rule); counts per task set; the cell pools.
-  kitchen-partial-v2-val.npz    10% of the eligible demos (seed 0) with valids, for make_env_and_val (logging only;
-                                the env val split is never used for selection).
+  kitchen-partial-v2-val.npz    10% of the eligible demos (seed 0, 60) with valids: make_env_and_val's val split, and
+                                F_e's selection data (train_effects.py fe; target states, no actions).
+  kitchen-partial-v2-noval.npz  every other demo (561): F_e's training data (train_effects.py fe --data), so F_e
+                                selects on demos it did not train on, as with OGBench's -val files.
   kitchen-partial-v2-<cell>-m<s>.npz (+ .json) label files, one per cell and seed s (= backbone seed): the full file
                                 plus valids = 1 on the non-final rows of the labelled demos (the contract of
                                 make_label_mask.py; actions are kept everywhere, valids select the labels).
@@ -112,6 +114,13 @@ def main():
     r = rows_of(val_ids)
     save(os.path.join(D, f'{NAME}-val.npz'), args.overwrite, observations=obs[r], actions=act[r], terminals=term[r],
          valids=valids_for(val_ids)[r])
+    r = rows_of(sorted(set(range(len(demos))) - set(val_ids)))
+    save(os.path.join(D, f'{NAME}-noval.npz'), args.overwrite, observations=obs[r], actions=act[r], terminals=term[r])
+    with open(os.path.join(D, f'{NAME}.json')) as f:
+        info = json.load(f)
+    info['val_demos'] = val_ids
+    with open(os.path.join(D, f'{NAME}.json'), 'w') as f:
+        json.dump(info, f, indent=1)
 
     noise = np.random.default_rng(0).standard_normal(act.shape).astype(np.float32)
     act_sig = np.clip(act + SIGMA * noise, -1.0, 1.0).astype(np.float32)

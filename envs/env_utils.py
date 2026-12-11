@@ -69,6 +69,15 @@ def get_dataset(dataset_name):
     return train_dataset
 
 
+def make_env(dataset_name):
+    """The evaluation environment for a dataset name (env registry, W7): Franka Kitchen (envs/kitchen.py; conda env
+    qsia-ext) for kitchen-*, otherwise OGBench's (make_env_and_datasets(..., env_only=True))."""
+    if dataset_name.startswith('kitchen-'):
+        from envs.kitchen import make_env as make_kitchen_env
+        return make_kitchen_env(dataset_name)
+    return ogbench.make_env_and_datasets(dataset_name, env_only=True)
+
+
 def make_env_and_datasets(dataset_name, frame_stack=None):
     """Make OGBench environment and datasets.
 
@@ -79,6 +88,11 @@ def make_env_and_datasets(dataset_name, frame_stack=None):
     Returns:
         A tuple of the environment, training dataset, and validation dataset.
     """
+    if dataset_name.startswith('kitchen-'):  # W7: <name>.npz and <name>-val.npz, loaded as OGBench loads its files
+        env, val_dataset = make_env_and_val(dataset_name, frame_stack=frame_stack)
+        path = os.path.join(os.path.expanduser('~/.ogbench/data/'), f'{dataset_name}.npz')
+        train_dataset = Dataset.create(**ogbench.utils.load_dataset(path, compact_dataset=True))
+        return env, train_dataset, val_dataset
     # Use compact dataset to save memory.
     env, train_dataset, val_dataset = ogbench.make_env_and_datasets(dataset_name, compact_dataset=True)
     train_dataset = Dataset.create(**train_dataset)
@@ -103,7 +117,7 @@ def make_env_and_val(dataset_name, frame_stack=None):
     if 'singletask' in splits or 'oraclerep' in splits:  # these relabel the datasets; keep the full path
         env, _, val_dataset = make_env_and_datasets(dataset_name, frame_stack=frame_stack)
         return env, val_dataset
-    env = ogbench.make_env_and_datasets(dataset_name, env_only=True)
+    env = make_env(dataset_name)
     env_name = '-'.join(splits[:-2] + splits[-1:])
     ob_dtype = np.uint8 if ('visual' in env_name or 'powderworld' in env_name) else np.float32
     action_dtype = np.int32 if 'powderworld' in env_name else np.float32

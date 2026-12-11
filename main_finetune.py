@@ -263,7 +263,7 @@ def main(_):
                 task_results.append((task_name, eval_info, cur_renders))
         for task_name, eval_info, cur_renders in task_results:
             renders.extend(cur_renders)
-            metric_names = ['success']
+            metric_names = ['success'] + sorted(k for k in eval_info if k == 'score' or k.startswith('subtask_'))  # Kitchen (W7)
             eval_metrics.update(
                 {f'evaluation/{task_name}_{k}': v for k, v in eval_info.items() if k in metric_names}
             )

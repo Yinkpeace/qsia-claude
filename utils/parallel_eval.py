@@ -1,7 +1,7 @@
 """Process-parallel evaluation.
 
 Same per-episode logic as `utils.evaluation.evaluate`, split across worker processes: each worker builds its own
-environment (`ogbench.make_env_and_datasets(..., env_only=True)`) and a CPU-only copy of the agent from a payload
+environment (`envs.env_utils.make_env`: OGBench's, or Kitchen's) and a CPU-only copy of the agent from a payload
 file, then runs `evaluate()` on (task_id, chunk-of-episodes) jobs.  Per-task statistics are the episode-weighted
 mean over chunks, so the result matches a sequential evaluation with the same number of episodes up to sampling
 randomness.  Workers are CPU-only (JAX_PLATFORMS=cpu, one BLAS thread each); the parent keeps the GPU.
@@ -64,7 +64,6 @@ def _worker_init(payload_path, core_offset, num_workers=None):
     for var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         os.environ[var] = '1'
     import ml_collections
-    import ogbench
 
     from agents import agents
     from utils.evaluation import evaluate
@@ -83,7 +82,8 @@ def _worker_init(payload_path, core_offset, num_workers=None):
     if payload.get('extra') is not None:  # QSIA-E: the effect models (and K's modules), outside network.params
         agent = agent.replace(extra=jax.device_put(payload['extra']))
         payload['extra'] = None
-    env = ogbench.make_env_and_datasets(payload['env_name'], env_only=True)
+    from envs.env_utils import make_env
+    env = make_env(payload['env_name'])  # OGBench, or Kitchen for kitchen-* (W7 registry)
     if payload.get('frame_stack'):
         from envs.env_utils import FrameStackWrapper
         env = FrameStackWrapper(env, payload['frame_stack'])

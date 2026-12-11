@@ -84,7 +84,17 @@ def main(seeds=range(7)):
     vt = val['terminals']
     assert int(vt.sum()) == round(0.1 * len(elig)) and vt[-1]
     assert np.array_equal(val['valids'], (~vt).astype(np.float32))
-    print(f'T3.4 ok: val file {int(vt.sum())} demos, {len(vt)} rows')
+    noval = dict(np.load(os.path.join(D, f'{NAME}-noval.npz')))
+    val_ids = info['val_demos']
+    assert set(val_ids) <= elig and len(val_ids) == int(vt.sum())
+    want = np.concatenate([obs[d['start']:d['start'] + d['length'] + 1] for d in demos if d['demo'] in val_ids])
+    assert np.array_equal(val['observations'], want)
+    rest = [d for d in demos if d['demo'] not in val_ids]
+    want = np.concatenate([obs[d['start']:d['start'] + d['length'] + 1] for d in rest])
+    assert np.array_equal(noval['observations'], want) and int(noval['terminals'].sum()) == len(rest)
+    assert len(want) + len(vt) == n
+    print(f'T3.4 ok: val file {int(vt.sum())} demos ({len(vt)} rows), noval file {len(rest)} demos ({len(want)} rows), '
+          f'disjoint and together the full file')
 
     # 5. the repo's loaders read the files (qsia's Dataset, holdout split used by --val_frac)
     from envs.env_utils import get_dataset
