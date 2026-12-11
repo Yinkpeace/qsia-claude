@@ -47,23 +47,44 @@ E3 is fixed in `PREREG_S9.md` §4: in = id5%, src = nokettle; seeds 2–6 confir
 - **e_t:** robot qpos 9 + qvel 9 = obs[0:18] (PLAN §4: "Kitchen: qpos 9 + qvel 9"). This is the robot-only space, which transfers across tasks; the full-state contrast (E-full) is the C4 coverage row.
 - **Effect groups:** arm qpos 0–6, gripper qpos 7–8, arm qvel 9–15, gripper qvel 16–17. **Action slices:** arm 0:7, gripper 7:9.
 
+## Protocol (the S9 arms, Kitchen data)
+
+- **Jobs:** `experiments/w7/make_jobs_w7.py` (run_queue format; every command runs in `qsia-ext`).
+  - K: trainable low_actor_flow, intention_rep, state_rep; 50k steps; W1 hold-out; final checkpoint, ES evaluated too.
+  - K-AWR: K + `--agent.low_awr_alpha=3.0`. PL: K + `--pl_idm` (E's IDM) `--pl_dataset=kitchen-partial-v2.npz --pl_mode=union`.
+  - E: `main_effects`, h = 1, gripper rule `idm` (the only rule Kitchen allows: the gripper is two finger dims, and the other rules act on one dim; refused in code).
+- **F_e:** the W2a recipe (512×3, 20k steps), h = 1, trained on `kitchen-partial-v2-noval.npz` (561 demos) and selected on `-val.npz` (60 demos), action-free (decision 5).
+- **IDM:** the D-GO-2 grid (32×32, 64×64, 128×128, 256×256, 64×64×64; 40k steps) per label file and seed, chosen by `experiments/w2a/select_idm.py` on held-out source loss → `checkpoints/effects/idm_sel_kitchen`.
+- **HIQL backbones:** agent defaults (`actor_subgoal_steps` 25), as the antmaze HIQL backbones.
+- **Readouts:** `experiments/w7/readout_w7.py pick_k` (decision 3's rule; last line `chosen k = …`) and `dev` (dev D, K_in against the G-K floor of 25; descriptive only).
+- **Pilot chain:** `experiments/w7/pilot_chain.sh` (not launched). Code snapshot (git archive HEAD) → pretrain QSIA k ∈ {10, 25} × seeds 0–1 → K on id5 (8 runs) → pick k → F_e + IDM grid (40 fits) → dev arms at the chosen k (28 runs) → dev readout. Estimated 3–3.5 h on the 5090 box, all on dev seeds.
+
 ## Decisions for the user (before the pilot)
 
 1. **Label budget: equal demo counts (31 = 5%) for id5 and nokettle5.**
    - PREREG §4 names the cells but not the budget. Equal budgets are the OGBench rule (id10k vs noisy10k: 10k each), so D is not confounded with label quantity.
-   - Transition counts differ by task set; the converter reports them.
-2. **Pretraining length: 500k steps,** batch 1024, checkpoints at 300k/400k/500k (OGBench state: 900k).
+   - Transition counts differ by task set; the converter reports them (7.6k–8.4k per cell).
+2. **Pretraining length: 500k steps,** batch 1024, checkpoints every 100k (OGBench state: 900k).
    - Kitchen has 156k transitions against 900k, so 900k steps is 5.9k epochs.
    - S6's budget (9.6 GPU-h for 12 runs) implies about 500k.
-   - The pilot reads the offline losses at 300k/400k/500k on backbones 0–1 before batch 2's confirmatory seeds.
-3. **k ∈ {10, 25}: a fine-tune-time choice** (as `--agent.subgoal_steps` on cube). Backbones 0–1 are pretrained at the k they will use: the pilot pretrains both k on seeds 0–1 (4 runs). It picks k by K's held-out action loss (W1 hold-out, final checkpoint) on id5, averaged over the 2 seeds.
-   - So batch 2 = pilot (QSIA 4: k × seeds 0–1) → then QSIA seeds 2–6 at the chosen k + HIQL ×5.
-   - The plan's "QSIA ×7" becomes 9.
+   - The pilot reports the pretraining losses at 300k/400k/500k as a plateau check; it does not select on them.
+3. **k ∈ {10, 25}: chosen by the pilot** (as `--agent.subgoal_steps` on cube). The pilot pretrains both k on seeds 0–1 (4 runs) and picks k by K's held-out action loss (W1 hold-out, final checkpoint) on id5, mean over seeds 0–1 × masks m0–m1.
+   - Confirmatory: QSIA seeds 2–6 at the chosen k + HIQL ×5. The plan's "QSIA ×7" becomes 9.
 4. **Episode length: 280 steps,** as HILP. The demos run up to 450, and FrankaKitchen-v1's default is 280.
+5. **F_e split: train F_e on the 561 non-val demos, select on the 60 val demos.** The backbones still pretrain on all 621 demos (the LAPIS setting above).
+   - Otherwise F_e would select on rows it trains on, unlike OGBench, where `-val` is a separate split.
+   - The alternative, pretraining on the 561 demos too, mirrors OGBench exactly but drops 10% of Kitchen's data.
+6. **Masks: dev backbones 0–1 use m0 and m1; confirmatory backbones 2–6 use m2 and m3, as in S9.** The masks are averaged within a backbone, which is the unit. Masks m4–m6 are spare.
+7. **Evaluation: 250 episodes per run** (= the 5 tasks × 50 of an OGBench run), seed = backbone index.
+   - The score moves in steps of 25. Episodes cost about 4.6 s, so 250 episodes take about 1.6 min with 12 workers.
+8. **Where it runs: here, now.** S9 is done and the 5090 box is idle. The plan routed Kitchen pretraining to the workstation (batch 2) only because this box was busy.
+   - The pilot runs here (3–3.5 h).
+   - After it, the confirmatory pretraining (QSIA seeds 2–6 at the chosen k + HIQL ×5, about 3 h at 4 at a time) also runs here: no package or relay needed.
+   - The plain `qsia` env can pretrain on Kitchen (checked), so the workstation stays an option.
 
 ## Tests (before batch 2)
 
-12-12: T1–T3 pass (`test_kitchen_env.py`, `test_kitchen_data.py`). T2: 11/12 demos (demo 408 loses the slide cabinet to open-loop drift). Converter: 621 demos, 603 eligible, 19 complete all 4 tasks; pools id5 603, nokettle5 270, nomicrowave5 236; 31 demos ≈ 7.6k–8.4k labelled transitions per cell.
+12-12: T1–T5 pass (`test_kitchen_env.py`, `test_kitchen_data.py`, `test_kitchen_pipeline.sh`). T4: the cube K eval.csv (10 columns), eval_selected.csv (11) and E eval.csv (25) have the same columns as S9's. T5: QSIA and HIQL pretraining, K, F_e, IDM, E, PL and the gripper guard run end to end (2.5 min); the job maker, queue and both readouts pass a smoke run. T2: 11/12 demos (demo 408 loses the slide cabinet to open-loop drift). Converter: 621 demos, 603 eligible, 19 complete all 4 tasks; pools id5 603, nokettle5 270, nomicrowave5 236; 31 demos ≈ 7.6k–8.4k labelled transitions per cell.
 
 
 - T1: env reset/step; goal construction; the 4 subtask flags.
