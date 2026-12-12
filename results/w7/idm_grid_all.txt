@@ -1,0 +1,12 @@
+IDM grid (D-GO-2): held-out source loss (standardised MSE), mean +- sd over seeds; * = chosen
+selection uses source labels only; target R2 is read afterwards by the probes
+
+kitchen-partial-v2-all-m0  h=1
+    c32x32       0.0272 +- 0.0004   median step  39625  (at the cap)
+    c64x64       0.0199 +- 0.0001   median step  39625  (at the cap)
+    c128x128     0.0160 +- 0.0000   median step  39750  (at the cap)
+  * c256x256     0.0138 +- 0.0000   median step  39125  (at the cap)
+    c64x64x64    0.0178 +- 0.0005   median step  39750  (at the cap)
+
+Chosen configuration per label file and h:
+  kitchen-partial-v2-all-m0                               h=1   c256x256

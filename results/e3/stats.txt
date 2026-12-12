@@ -1,0 +1,43 @@
+S9 analysis (confirmatory: backbones 5-9, masks m2/m3, group s9)
+
+Primary family (Holm over 3, alpha 0.05). Pass = mean D >= 5, Holm p < 0.05, mean(E_in - K_in) >= -3.
+  E1 antmaze  n=5  K in/src   38.7 /   23.1  E in/src   40.0 /   40.0
+      D   15.5 95% CI [ 10.7,  20.3]  boot [ 11.6,  19.3]  sd    3.9  pos 5/5  per backbone [18.0, 15.4, 13.8, 20.2, 10.2]
+      p(D>0) t 0.0004  Holm 0.0013  sign-flip 0.0312  p(D>5) t 0.002
+      K gap   15.6 [ 11.8,  19.4]  g  0.99 Fieller [  0.8,   1.2]  E_in - K_in    1.3 [ -0.3,   2.9]
+      -> PASS
+  E2 cube     n=5  K in/src   14.2 /    4.4  E in/src   21.9 /   15.2
+      D    3.0 95% CI [  1.3,   4.8]  boot [  1.3,   4.7]  sd    1.4  pos 5/5  per backbone [1.6, 4.0, 4.0, 1.4, 4.2]
+      p(D>0) t 0.0043  Holm 0.0085  sign-flip 0.0312  p(D>5) t 0.982
+      K gap    9.8 [  8.3,  11.3]  g  0.31 Fieller [  0.1,   0.5]  E_in - K_in    7.8 [  5.2,  10.4]
+      -> fail
+  E3 kitchen  n=5  K in/src   35.5 /   29.5  E in/src   22.4 /   18.0
+      D    1.6 95% CI [-15.5,  18.8]  boot [ -9.0,  12.2]  sd   13.8  pos 3/5  per backbone [-8.1, 3.1, -16.0, 10.9, 18.1]
+      p(D>0) t 0.4031  Holm 0.4031  sign-flip 0.4062  p(D>5) t 0.693
+      K gap    5.9 [ -2.6,  14.5]  g  0.27 Fieller [unbounded]  E_in - K_in  -13.1 [-20.7,  -5.5]
+      -> fail
+
+Secondary (every env; deciding nothing)
+  antmaze
+    D_K              n=5 D   15.5 [ 10.7,  20.3] pos 5/5 p(D>0) 0.0004  gap   15.6  g  0.99  treat_in - ctrl_in    1.3
+    D_Kbest (Kawr)   n=5 D   11.6 [  5.5,  17.7] pos 5/5 p(D>0) 0.0030  gap   11.7  g  0.99  treat_in - ctrl_in    1.3
+    D_PL             n=5 D   14.9 [ 13.4,  16.4] pos 5/5 p(D>0) 0.0000  gap   15.6  g  0.96  treat_in - ctrl_in   -0.5
+    D_ES             n=5 D   32.5 [ 28.0,  37.0] pos 5/5 p(D>0) 0.0000  gap   32.6  g  1.00  treat_in - ctrl_in    7.4
+    E_minus_PL_explore10k n=5 mean    2.4 90% CI [  1.1,   3.7] p_TOST 0.007 equivalent (+-5)
+    E_minus_PL_id10k n=5 mean    1.8 90% CI [ -1.2,   4.8] p_TOST 0.043 equivalent (+-5)
+  cube
+    D_K              n=5 D    3.0 [  1.3,   4.8] pos 5/5 p(D>0) 0.0043  gap    9.8  g  0.31  treat_in - ctrl_in    7.8
+    D_Kbest (Kawr)   n=5 D    3.6 [  0.2,   6.9] pos 4/5 p(D>0) 0.0204  gap   10.3  g  0.34  treat_in - ctrl_in    7.2
+    D_PL             n=5 D    9.2 [  6.4,  12.1] pos 5/5 p(D>0) 0.0004  gap    9.8  g  0.94  treat_in - ctrl_in    9.3
+    D_ES             n=5 D   -1.2 [ -5.9,   3.5] pos 2/5 p(D>0) 0.7347  gap    5.6  g -0.21  treat_in - ctrl_in   16.2
+    E_minus_PL_noisy10k n=5 mean   -7.7 90% CI [ -9.5,  -5.9] p_TOST 0.984 not shown equivalent (+-5)
+    E_minus_PL_id10k n=5 mean   -1.5 90% CI [ -3.4,   0.4] p_TOST 0.009 equivalent (+-5)
+  scene
+    D_K              n=5 D   -3.6 [-14.0,   6.9] pos 2/5 p(D>0) 0.8005  gap   18.6  g -0.19  treat_in - ctrl_in    3.6
+    D_Kbest (Kawr)   n=5 D   -7.1 [-17.5,   3.3] pos 1/5 p(D>0) 0.9348  gap   15.0  g -0.47  treat_in - ctrl_in    4.1
+    D_PL             n=5 D   -0.6 [ -6.7,   5.6] pos 2/5 p(D>0) 0.5941  gap   18.6  g -0.03  treat_in - ctrl_in    9.7
+    D_ES             n=5 D   -7.1 [-12.4,  -1.8] pos 0/5 p(D>0) 0.9897  gap   15.1  g -0.47  treat_in - ctrl_in   11.5
+    E_minus_PL_noisy10k n=5 mean   -9.1 90% CI [-12.9,  -5.2] p_TOST 0.957 not shown equivalent (+-5)
+    E_minus_PL_id10k n=5 mean   -6.1 90% CI [-10.0,  -2.2] p_TOST 0.707 not shown equivalent (+-5)
+
+missing runs: 0

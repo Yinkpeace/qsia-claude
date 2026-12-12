@@ -1,0 +1,20 @@
+E3 secondary rows (group e3, k=10, seeds [2, 3, 4, 5, 6], masks [2, 3]); deciding nothing
+
+  mean score (0-100)      in (id5)   src (nokettle5)
+  K                         35.5      29.5
+  Kawr                      34.7      31.2
+  PL                        28.3      23.3
+  E                         22.3      18.0
+
+  D = (ctrl_in - ctrl_src) - (treat_in - treat_src), units = seeds
+  D (K vs E), score  [= E3 primary]: mean +1.6 [-15.5, +18.8]  3/5 > 0  p(D>0) 0.4031   per seed -8.1 +3.1 -15.9 +10.9 +18.1
+  D (K-best = K-AWR vs E), score: mean -0.9 [-19.3, +17.6]  3/5 > 0  p(D>0) 0.5483   per seed -12.2 +9.1 -21.2 +8.1 +12.0
+  D_PL (K vs PL), score: mean +0.9 [-17.8, +19.6]  3/5 > 0  p(D>0) 0.4490   per seed +1.4 -5.6 -20.0 +9.0 +19.8
+
+  kettle subtask only (exploratory, % of episodes):
+  K      in   29.3   src    0.0
+  Kawr   in   31.7   src    0.0
+  PL     in   26.7   src    3.8
+  E      in   26.3   src    4.0
+  D_kettle (K vs E): mean +7.0 [-8.0, +22.0]  3/5 > 0  p(D>0) 0.1330   per seed -5.2 +21.6 +7.6 +16.0 -5.0
+  D_kettle (K vs PL): mean +6.4 [-1.8, +14.5]  4/5 > 0  p(D>0) 0.0482   per seed -1.0 +3.2 +11.0 +15.2 +3.4
