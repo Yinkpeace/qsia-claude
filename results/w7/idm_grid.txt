@@ -1,0 +1,33 @@
+IDM grid (D-GO-2): held-out source loss (standardised MSE), mean +- sd over seeds; * = chosen
+selection uses source labels only; target R2 is read afterwards by the probes
+
+kitchen-partial-v2-id5-m0  h=1
+  * c32x32       0.0920 +- 0.0022   median step  23625
+    c64x64       0.1114 +- 0.0107   median step  32750
+    c128x128     0.0953 +- 0.0093   median step  15500
+    c256x256     0.1008 +- 0.0008   median step  32750
+    c64x64x64    0.1128 +- 0.0212   median step   9750
+kitchen-partial-v2-id5-m1  h=1
+    c32x32       0.0292 +- 0.0003   median step  28125
+    c64x64       0.0298 +- 0.0013   median step  10000
+    c128x128     0.0307 +- 0.0012   median step   5625
+    c256x256     0.0343 +- 0.0005   median step   4000
+  * c64x64x64    0.0283 +- 0.0004   median step  10625
+kitchen-partial-v2-nokettle5-m0  h=1
+    c32x32       0.0331 +- 0.0011   median step  39500  (at the cap)
+    c64x64       0.0330 +- 0.0033   median step  24250
+    c128x128     0.0325 +- 0.0006   median step  10625
+    c256x256     0.0330 +- 0.0003   median step   5500
+  * c64x64x64    0.0325 +- 0.0009   median step  28750
+kitchen-partial-v2-nokettle5-m1  h=1
+    c32x32       0.0250 +- 0.0011   median step  20250
+  * c64x64       0.0245 +- 0.0001   median step  23750
+    c128x128     0.0272 +- 0.0025   median step  17625
+    c256x256     0.0267 +- 0.0023   median step   6625
+    c64x64x64    0.0278 +- 0.0008   median step  17750
+
+Chosen configuration per label file and h:
+  kitchen-partial-v2-id5-m0                               h=1   c32x32
+  kitchen-partial-v2-id5-m1                               h=1   c64x64x64
+  kitchen-partial-v2-nokettle5-m0                         h=1   c64x64x64
+  kitchen-partial-v2-nokettle5-m1                         h=1   c64x64

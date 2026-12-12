@@ -1,0 +1,11 @@
+Kitchen dev (k=10, backbones [0, 1], masks [0, 1]): score 0-100 at 50k, mask-averaged per backbone
+  arm    id5:sd0  id5:sd1  nokettle5:sd0  nokettle5:sd1
+  K           40.0       32.0       29.8       35.8
+  Kawr        42.3       42.5       30.8       36.0
+  PL          24.5       18.2       19.8       17.9
+  E           13.2       16.1       15.4       23.6
+  D vs E   : sd0 +12.4  sd1 +3.8   mean +8.1
+  D vs PL  : sd0 +5.5  sd1 -4.1   mean +0.7
+  D vs Kawr: sd0 -1.3  sd1 -10.3   mean -5.8
+  K_in (G-K needs >= 25 on the confirmatory seeds): mean 36.0
+  E_in - K_in: mean -21.3
