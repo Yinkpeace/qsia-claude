@@ -211,7 +211,7 @@ def main():
     ap.add_argument('--env_name', required=True, help='target environment (effect reader and, for fe, the data)')
     ap.add_argument('--h', default='1', help='comma-separated horizons')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--space', default='robot', choices=['robot', 'full', 'psi', 'pos'],
+    ap.add_argument('--space', default='robot', choices=['robot', 'full', 'psi', 'pos', 'vel'],
                     help='psi: E-psi (effect = the backbone state_rep); idm then needs --backbone')
     ap.add_argument('--hidden', default=None, help='hidden widths, e.g. 64,64; default: 64,64 (idm), 512,512,512 (fe)')
     ap.add_argument('--steps', type=int, default=None, help='default: 20000 (both)')

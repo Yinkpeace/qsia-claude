@@ -98,3 +98,32 @@ Two diagnostics separate the remaining explanations:
   PL 21.4. If E-all stays near 15, label count is not E's problem.
 
 Readout: `readout_w7.py dev_x` → `results/w7/dev_x.txt`.
+
+## DEV_X result (16:45; `results/w7/dev_x.txt`, `results/E3_2026-12-12.md`)
+
+- Kfz: 26.9 / 26.9, and it keeps the kettle without kettle labels (0.33 / 0.35).
+- E-all: 35.9, against K's 36.0 and K-all's 27.3.
+- So E's limit on Kitchen is the IDM fitted on 31 demos of raw robot state, not the frozen planner or F_e.
+- The phase split (`experiments/w7/idm_by_phase.py`): the nokettle5 IDM loses the kettle phase (change-R² 0.75 → 0.24).
+
+## DEV_V (exploratory, after E3; `experiments/w7/dev_v_chain.sh`; written before it runs)
+
+An offline comparison on backbone 2, mask m2, scratch fits with the same `fit_mlp` recipe, kettle-phase change-R² id5 → nokettle5:
+
+| IDM input | kettle phase | all rows |
+|---|---|---|
+| robot qpos + qvel | 0.72 → 0.06 | 0.77 → 0.65 |
+| velocities only | 0.66 → 0.49 | 0.71 → 0.63 |
+| backbone ψ | 0.54 → 0.11 | 0.59 → 0.49 |
+
+A velocity-only IDM cannot key on the arm's configuration, so it should transfer across workspace regions. Kitchen's
+actions are joint velocities.
+
+**V4 = the vel reader:** F_e and the IDM both in `--space vel` (obs[9:18]), hindsight z, everything else as V0. Dev
+backbones 0–1 × m0, m1: E vel (8 runs) and PL with the vel IDM (8 runs). It selects nothing, and E3 stays as read.
+
+Reading:
+- **V4's E_in rises toward K and V4 keeps the kettle on nokettle5.** The reader is the fix. A Kitchen claim would then
+  need new confirmatory backbones (7+), which means new pretraining and is the user's decision.
+- **E_in stays near 15.** The configuration dependence is not the whole story. E-all's gain then comes from label
+  count, not coverage.

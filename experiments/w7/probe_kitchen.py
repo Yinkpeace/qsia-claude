@@ -97,7 +97,7 @@ def main():
         for zt, z in zs.items():
             dhat = np.asarray(f(EffectModel.fe_input(psi, e[t], z)))
             e_hat[zt] = e[t] + dhat
-            for grp, gi in effect_groups(ENV, len(dims)).items():
+            for grp, gi in effect_groups(ENV, len(dims), args.space).items():
                 emit(bb, '-', '-', zt, 'F_e', value=r2(dhat, e[t + 1] - e[t], gi), metric=grp)
         for m in [int(x) for x in args.masks.split(',')]:
             for cell in args.cells.split(','):

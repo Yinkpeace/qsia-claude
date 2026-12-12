@@ -197,7 +197,7 @@ def effect_config(config, env_name, fe_blob, idm_blob, gripper='idm'):
         agent_name={'qsia': 'qsia_e', 'hiql': 'hiql_e'}[config['agent_name']], e_dims=dims, e_h=int(fe_blob['h']), e_space=fe_blob.get('space', 'robot'),
         e_fe_hidden=tuple(fe_blob['hidden_dims']), e_idm_hidden=tuple(idm_blob['hidden_dims']), e_gripper=gripper,
         e_gripper_dim=int(sl['gripper'][0]) if 'gripper' in sl else -1,
-        e_groups=(tuple((k, tuple(int(i) for i in v)) for k, v in effect_groups(env_name, len(dims)).items())
+        e_groups=(tuple((k, tuple(int(i) for i in v)) for k, v in effect_groups(env_name, len(dims), fe_blob.get('space')).items())
                   if fe_blob.get('space', 'robot') != 'psi' else (('all', tuple(range(len(dims)))),)),
     )
     return config

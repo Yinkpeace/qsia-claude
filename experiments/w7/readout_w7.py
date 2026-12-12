@@ -192,7 +192,8 @@ def dev_x(args):
     R = lambda grp, name: os.path.join(ROOT, grp, name)
     where = {  # arm -> (group for id5, group for nokettle5, is_e, name stem)
         'K': ('w7_pilot', 'w7_dev', False, 'K'), 'Kfz': ('w7_devx', 'w7_devx', False, 'Kfz'),
-        'E': ('w7_dev', 'w7_dev', True, 'E'), 'PL': ('w7_dev', 'w7_dev', False, 'PL')}
+        'E': ('w7_dev', 'w7_dev', True, 'E'), 'PL': ('w7_dev', 'w7_dev', False, 'PL'),
+        'Evel': ('w7_devv', 'w7_devv', True, 'Evel'), 'PLvel': ('w7_devv', 'w7_devv', False, 'PLvel')}  # DEV_V: vel reader
     print(f'Kitchen DEV_X (k={k}, backbones {seeds}, masks {masks}); score 0-100; subtask success rates')
     print('  arm   cell        score (per bb)        kettle light micro slide')
     unit = {}
@@ -208,7 +209,7 @@ def dev_x(args):
             unit[arm, cell] = [float(np.mean([sc[s, m] for m in masks])) for s in seeds]
             print(f'  {arm:5s} {cell:10s} {np.mean(unit[arm, cell]):5.1f} ({", ".join(f"{x:.1f}" for x in unit[arm, cell])})'
                   f'   ' + ' '.join(f'{x:5.2f}' for x in st))
-    for alt in ('Kfz', 'E', 'PL'):
+    for alt in ('Kfz', 'E', 'PL', 'Evel', 'PLvel'):
         if all((a, c) in unit for a in ('K', alt) for c in ('id5', 'nokettle5')):
             d = [(a - b) - (c - e) for a, b, c, e in zip(unit['K', 'id5'], unit['K', 'nokettle5'],
                                                         unit[alt, 'id5'], unit[alt, 'nokettle5'])]
