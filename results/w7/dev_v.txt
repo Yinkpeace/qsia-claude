@@ -1,0 +1,22 @@
+Kitchen DEV_X (k=10, backbones [0, 1], masks [0, 1]); score 0-100; subtask success rates
+  arm   cell        score (per bb)        kettle light micro slide
+  K     id5         36.0 (40.0, 32.0)    0.53  0.02  0.71  0.17
+  K     nokettle5   32.8 (29.8, 35.8)    0.00  0.04  0.94  0.33
+  Kfz   id5         26.9 (27.2, 26.5)    0.33  0.05  0.61  0.09
+  Kfz   nokettle5   26.9 (29.7, 24.0)    0.35  0.04  0.59  0.09
+  E     id5         14.7 (13.2, 16.1)    0.20  0.01  0.34  0.03
+  E     nokettle5   19.5 (15.4, 23.6)    0.07  0.02  0.65  0.04
+  PL    id5         21.4 (24.5, 18.2)    0.32  0.04  0.43  0.07
+  PL    nokettle5   18.8 (19.8, 17.9)    0.09  0.04  0.53  0.09
+  Evel  id5          1.7 (1.4, 2.0)    0.03  0.00  0.02  0.01
+  Evel  nokettle5    4.5 (3.0, 6.0)    0.10  0.00  0.08  0.01
+  PLvel id5         10.9 (15.7, 6.2)    0.09  0.00  0.32  0.02
+  PLvel nokettle5   10.8 (13.2, 8.4)    0.07  0.00  0.35  0.02
+  D vs Kfz    +3.2 (+12.7, -6.2);  Kfz_in - K_in -9.1
+  D vs E      +8.1 (+12.4, +3.8);  E_in - K_in -21.3
+  D vs PL     +0.7 (+5.5, -4.1);  PL_in - K_in -14.6
+  D vs Evel   +6.0 (+11.7, +0.3);  Evel_in - K_in -34.3
+  D vs PLvel   +3.2 (+7.8, -1.5);  PLvel_in - K_in -25.1
+label-rich references (all 603 demos labelled, mask m0):
+  K-all                       27.3 (26.3, 28.3)    0.33  0.08  0.60  0.09
+  E-all (IDM on all labels)   35.9 (34.2, 37.6)    0.50  0.06  0.76  0.12

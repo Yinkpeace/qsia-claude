@@ -127,3 +127,21 @@ Reading:
   need new confirmatory backbones (7+), which means new pretraining and is the user's decision.
 - **E_in stays near 15.** The configuration dependence is not the whole story. E-all's gain then comes from label
   count, not coverage.
+
+## DEV_V result (17:10; `results/w7/dev_v.txt`, `results/w7/probe_V4.txt`): the vel reader fails in closed loop
+
+| (dev) | id5 | nokettle5 | kettle id5 / nokettle5 |
+|---|---|---|---|
+| E V0 | 14.7 | 19.5 | 0.20 / 0.07 |
+| **E V4 (vel reader)** | **1.7** | 4.5 | 0.03 / 0.10 |
+| PL (V0 IDM) | 21.4 | 18.8 | 0.32 / 0.09 |
+| PL (vel IDM) | 10.9 | 10.8 | 0.09 / 0.07 |
+
+- Offline, the vel IDM kept the kettle phase across cells. In closed loop, its labels are worse where it matters: PL with
+  them halves. Without positions, F_e cannot predict velocities under the planner's z (arm_vel R² 0.06), and E has
+  nothing to anchor to.
+- This is the second time an offline gain has not transferred (V2 was the first). On Kitchen, offline R² is a poor
+  guide to closed-loop score.
+- **Where this leaves E on Kitchen:**
+  - The limit is the IDM's labelled coverage. With all 603 demos labelled, E = K (35.9 vs 36.0), and E > K-all by 8.6.
+  - No reader change tried (pos, vel, ψ offline) gives a 31-demo IDM that coverage.
