@@ -176,3 +176,114 @@ Also seen before the freeze. These are dev runs and informational; none of them 
   S9 runs from `git archive` of this commit (`logs/s9/code`, with `COMMIT`).
 - decisions D1–D7 as taken: all as recommended (user, 12-11 02:48), recorded in §0
 - S9 launch: by `experiments/s9/s9_chain.sh`, within a minute of this commit; the time and the job count are in `logs/s9_chain.log`.
+
+## 11. E3 addendum: the Kitchen protocol and the E recipe (12-12)
+
+**E3 addendum: FROZEN, 2026-12-12 14:43 KST,** by the commit that adds this section (`git log -S'**E3 addendum: FROZEN' -- PREREG_S9.md`).
+- §4 left two things to the W7 dev pilot: the Kitchen protocol and k. This section fixes them, and the E recipe, before any confirmatory Kitchen run in closed loop (backbones 2–6) starts.
+- §0–§10 are unchanged. E1 and E2 were read at G2 on 12-12 with E3's p = 1 (`results/s9/stats.txt`).
+- `experiments/w7/e3_chain.sh` runs E3 from this commit's code.
+
+**Protocol.** `experiments/w7/DESIGN.md`, decisions 1–8, approved by the user on 12-12:
+- 31 demos (5%) per labelled cell;
+- QSIA pretraining for 500k steps;
+- 280-step episodes;
+- F_e trained action-free on the `noval` split (561 demos) and selected on `val` (60 demos);
+- masks m0/m1 on dev backbones 0–1 and m2/m3 on confirmatory backbones 2–6;
+- 250 evaluation episodes per run;
+- all runs on the 5090 box.
+
+K fine-tunes for 50k steps and is read at the final checkpoint.
+
+**k = 10,** by decision 3's rule (`results/w7/pick_k.txt`). K's held-out loss on id5 was 0.1554 at k = 10 against 0.1579 at k = 25.
+
+**Units.**
+- QSIA k = 10 backbones, seeds 2–6. They were pretrained 12-12 (08:35–11:34) from the same code and data as the dev backbones.
+- Masks m2 and m3 (31 demos each, drawn by the cell's seed).
+- Before this commit, the only things done on these backbones were:
+  - pretraining;
+  - V0's F_e;
+  - the V0 IDM grid and selection (`results/w7/idm_grid_conf.txt`; selection on held-out source loss only).
+  None of these is a closed-loop run.
+
+**E recipe: V0 (frozen),** chosen by the rule in `experiments/w7/DEV_E.md`:
+- The rule was committed in ab79966 at 13:58, before any candidate ran in closed loop.
+- The readout is `results/w7/dev_e.txt`; its `chosen recipe` line reads `V0 frozen (qpos+qvel, hind z)`.
+- No candidate reached V0 + 5 points on dev E_in. The best, V1, scored 16.9 against V0's 14.7.
+- So E3's E is the pilot's E:
+  - the effect reader is robot qpos + qvel (18 dims);
+  - F_e is trained on hindsight z;
+  - the files are `checkpoints/effects/fe/<backbone>/fe_h1.pkl` and `checkpoints/effects/idm_sel_kitchen/<stem>/`.
+- The IDM selection for masks m2/m3 on seeds 2–6 was made at 13:47 (`results/w7/idm_grid_conf.txt`).
+- Everything else in E is as in S9: h = 1, the gripper rule `idm`, the W2a F_e recipe, and the D-GO-2 IDM grid selected on held-out source loss.
+- PL uses the chosen recipe's IDM file.
+
+**Runs.**
+- 80 runs, group `e3`: backbones 2–6 × masks m2, m3 × cells {id5, nokettle5} × arms {K, K-AWR, PL, E}.
+- Each run is scored 0–100 (25 per completed subtask) over 250 episodes.
+
+**Primary endpoint.** E3, exactly as §4:
+- D_b = (K_in − K_src) − (E_in − E_src), with in = id5 and src = nokettle5.
+- Scores are averaged over masks m2 and m3 within each backbone.
+- The test is a one-sided paired t; Holm runs over E1–E3 at α = 0.05.
+- E3 passes when all three hold:
+  1. mean D ≥ 5;
+  2. Holm-adjusted p < 0.05;
+  3. mean(E_in − K_in) ≥ −3.
+- The plan's G-K adds K_in ≥ 25 (the mean over backbones of K on id5) as a capability condition. G-K's fallback does not change here: the HIQL host at k = 10, else Kitchen goes to the appendix.
+
+**Analysis code.**
+- `experiments/w7/readout_e3.py` (this commit) writes `results/e3/e3.csv` with columns arm, cell, seed and score, the score being the mean over m2 and m3.
+- `experiments/w13/s9_stats.py`, frozen at ec218e6 and unchanged, reads it with `--kitchen` and recomputes E1 and E2 from the S9 runs.
+
+**Secondary analyses.** None of these decides anything:
+- D against K-AWR;
+- D_PL (PL in E's place);
+- TOST of E vs PL at ±5 points;
+- per-subtask success rates.
+
+Not pre-registered in §5, and exploratory: D on the kettle subtask alone. The provenance cell removes exactly the kettle, and on dev the total score hides K's kettle gap (see the disclosure below).
+
+**Missing runs and reruns.** §6 applies unchanged.
+
+**Disclosure: dev results seen before this addendum.**
+
+Source: `results/W7_PILOT_2026-12-12.md`, `results/w7/dev_e.txt` and `results/w7/probe_*.txt`. Backbones 0–1, masks m0/m1.
+
+Dev pilot with the V0 recipe:
+
+| | id5 | nokettle5 |
+|---|---|---|
+| K | 36.0 | 32.8 |
+| K-AWR | 42.4 | 33.4 |
+| PL | 21.4 | 18.9 |
+| E | 14.7 | 19.5 |
+
+- D = +8.1.
+- E_in − K_in = −21.3, so criterion 3 fails on dev.
+- K's kettle rate goes from 53.4% on id5 to 0% on nokettle5, while its other subtasks rise.
+
+The diagnosis (`experiments/w7/DEV_E.md`): under the planner's z, F_e loses its velocity prediction, and E copies the current joint velocity instead of steering.
+
+Candidates on dev (E on id5 and nokettle5, 8 runs each):
+
+| | E_in | E_src | D (per backbone) | E_in − K_in |
+|---|---|---|---|---|
+| V0 frozen (qpos + qvel, hindsight z) | 14.7 | 19.5 | +8.1 (+12.4, +3.8) | −21.3 |
+| V1 pos reader | 16.9 | 20.4 | +6.8 (+8.5, +5.1) | −19.1 |
+| V2 F_e on planner z | 16.7 | 22.6 | +9.2 (+22.4, −4.1) | −19.3 |
+| V3 pos + planner z | 13.6 | 22.9 | +12.6 (+21.9, +3.2) | −22.4 |
+
+Diagnostics. These select nothing.
+- PL with the pos IDM: 15.0 on id5, 20.4 on nokettle5.
+- K with all 603 demos labelled: 27.3.
+- No observation noise, id5: E 15.8, K 38.2.
+- Offline arm change-R² under the task-goal z, id5: V0 0.41, V1 0.37, V2 0.52, V3 0.47; K 0.54.
+
+The rule kept V0, so no E recipe was picked on these numbers: E is the recipe that was fixed before the pilot.
+
+The dev results did decide two things:
+- that variants were tried at all;
+- that this addendum states an expectation: on dev, every candidate misses criterion 3 by 19–22 points, so E3 is expected to fail criterion 3 whatever D turns out to be.
+
+The confirmatory backbones and masks are disjoint from all dev runs.

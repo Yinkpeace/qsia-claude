@@ -1,0 +1,12 @@
+Kitchen DEV_E (k=10, backbones [0, 1], masks [0, 1]); score 0-100; K_in 36.0, K_src 32.8
+  variant                          E_in   E_src  D(mean, per bb)          E_in-K_in
+  V0 frozen (qpos+qvel, hind z)     14.7   19.5    +8.1 (+12.4, +3.8)    -21.3
+  V1 pos reader                     16.9   20.4    +6.8 (+8.5, +5.1)    -19.1
+  V2 F_e on planner z               16.7   22.6    +9.2 (+22.4, -4.1)    -19.3
+  V3 pos + planner z                13.6   22.9   +12.6 (+21.9, +3.2)    -22.4
+rule (DEV_E.md): highest dev E_in; replaces V0 only if >= V0 + 5; within 1 point -> fewer changes
+chosen recipe = V0 frozen (qpos+qvel, hind z)
+diagnostics (select nothing):
+  PL with the pos IDM (id5 / nokettle5): 15.0 / 20.4
+  K with all 603 demos labelled: 27.3 (26.3, 28.3)
+  no observation noise, id5: E 15.8 (with noise 14.7), K 38.2 (with noise 36.0)

@@ -56,3 +56,23 @@ This file is committed before any variant below runs in closed loop.
 `readout_w7.py dev_e` → `results/w7/dev_e.txt` → the E3 addendum (PREREG_S9.md §11: Kitchen protocol = DESIGN decisions
 1–8, k = 10, the chosen E recipe) is committed → the confirmatory E3 runs (seeds 2–6 × m2, m3; K, K-AWR, PL, E) →
 E3 statistics and G-K.
+
+## Result (12-12 14:41; `results/w7/dev_e.txt`, `results/w7/probe_V{0..3}.txt`)
+
+| | E_in | E_src | D (per bb) | E_in − K_in | offline arm change-R², task z, id5 / nokettle5 |
+|---|---|---|---|---|---|
+| V0 frozen | 14.7 | 19.5 | +8.1 (+12.4, +3.8) | −21.3 | 0.41 / 0.31 |
+| V1 pos reader | 16.9 | 20.4 | +6.8 (+8.5, +5.1) | −19.1 | 0.37 / 0.27 |
+| V2 F_e on planner z | 16.7 | 22.6 | +9.2 (+22.4, −4.1) | −19.3 | 0.52 / 0.43 |
+| V3 pos + planner z | 13.6 | 22.9 | +12.6 (+21.9, +3.2) | −22.4 | 0.47 / 0.37 |
+| K (reference) | 36.0 | 32.8 | | | 0.54 / 0.51 |
+
+- **The rule keeps V0:** no variant reaches V0 + 5. E3 runs with V0 (PREREG_S9.md §11).
+- **V2 does not carry over to closed loop.** It closes most of the offline change-R² gap to K (0.41 → 0.52 against
+  0.54), but E_in moves only 2 points. So the offline copycat gap is real but is not what limits E in closed loop.
+- **Diagnostics:**
+  - Noise-off: E 15.8 and K 38.2, so observation noise is ruled out.
+  - PL with the pos IDM: 15.0 / 20.4. The pos reader hurts PL on id5 (V0 IDM: 21.4).
+  - K-all (603 labelled demos; 2 runs, m0 × bb 0, 1): 27.3, below K on 31 id5 demos (36.0). More labelled data
+    from every task set lowers the score on the eval task. Of PL's 14.6-point gap to K, about 8.7 comes with training
+    on all demos and 5.9 with label quality (PL 21.4 against K-all 27.3).
