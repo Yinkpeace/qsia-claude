@@ -76,3 +76,25 @@ E3 statistics and G-K.
   - K-all (603 labelled demos; 2 runs, m0 × bb 0, 1): 27.3, below K on 31 id5 demos (36.0). More labelled data
     from every task set lowers the score on the eval task. Of PL's 14.6-point gap to K, about 8.7 comes with training
     on all demos and 5.9 with label quality (PL 21.4 against K-all 27.3).
+
+## Where E loses (12-12, from the runs above)
+
+- E's score is almost all the microwave plus some kettle (id5 mean rates: kettle 0.20, light switch 0.01, microwave
+  0.34, slide cabinet 0.03). K gets the microwave at 0.71 and the slide cabinet at 0.17 on id5, and the slide cabinet
+  at 0.33 on nokettle5.
+- Tracking is not what limits E. V1 tracks the arm position at an sMSE of 0.17–0.34, about cube's level, and still
+  scores 16.9. The effects E plans, not how well it executes them, look like the limit.
+- Run-to-run spread is large: V2 on id5 scores 0.0 (bb0 m0) and 38.8 (bb1 m0) with the same recipe.
+
+## DEV_X (dev backbones 0–1; selects nothing; runs after E3, `experiments/w7/dev_x_chain.sh`)
+
+Two diagnostics separate the remaining explanations:
+- **Kfz:** K with only `low_actor_flow` trainable. Its decoder reads the frozen backbone's z, as E does, and it
+  learns from the same 31 labelled demos. 8 runs (id5 / nokettle5 × m0, m1 × bb 0, 1).
+  - If Kfz ≈ K (36): the frozen z suffices, and E's loss is in F_e / IDM.
+  - If Kfz falls toward E (15–20): the frozen backbone's representation caps any decoder on it on Kitchen. K's lead
+    then comes from adapting intention_rep and state_rep with labels, which an action-free E cannot do.
+- **E-all:** V0 F_e with an IDM fitted on all 603 labelled demos (cell `all`, m0; 2 runs). Compare with K-all 27.3 and
+  PL 21.4. If E-all stays near 15, label count is not E's problem.
+
+Readout: `readout_w7.py dev_x` → `results/w7/dev_x.txt`.

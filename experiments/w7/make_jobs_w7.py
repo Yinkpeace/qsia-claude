@@ -16,6 +16,8 @@ Arms follow the S9 protocol (experiments/s9/make_jobs_s9.py) with Kitchen's data
   Kawr   K + --agent.low_awr_alpha=3.0, --eval_selected=False
   PL     K + --pl_idm (the IDM file E uses) --pl_dataset=kitchen-partial-v2.npz --pl_mode=union, --eval_selected=False
   E      main_effects, h = 1, gripper rule idm (Kitchen allows only idm: two finger dims)
+  Kfz    diagnostic (DEV_X): K with only low_actor_flow trainable, i.e. the decoder reads the frozen backbone's z,
+         as E does (QSIA only)
 Evaluation: the one task 'partial', --episodes per run (default 250 = the 5 x 50 of an OGBench run), seed = backbone.
 A missing backbone, checkpoint, label file, IDM or F_e is an error (exit 1).
 """
@@ -27,7 +29,7 @@ DATA = os.path.expanduser('~/.ogbench/data')
 D = 'kitchen-partial-v2'
 PY = '/home/admin1/anaconda3/envs/qsia-ext/bin/python'
 MEM_PT, MEM_FT, MEM_E = 8, 36, 12
-ARMS = ('K', 'Kawr', 'PL', 'E')
+ARMS = ('K', 'Kawr', 'PL', 'E', 'Kfz')
 CELLS = ('id5', 'nokettle5', 'nomicrowave5', 'sig5', 'all')
 
 
@@ -122,6 +124,12 @@ def main():
                             name = f'kitchen_{pre}{arm}{args.tag}{tail}'  # pre 'H' for HIQL backbones
                             if arm == 'K':
                                 ft.append((name, MEM_FT, f'{base} --exp_name={name}'))
+                            elif arm == 'Kfz':
+                                assert args.algo == 'qsia', 'Kfz is defined for QSIA backbones only'
+                                full = '--trainable_modules=low_actor_flow,intention_rep,state_rep'
+                                assert full in base
+                                ft.append((name, MEM_FT, base.replace(full, '--trainable_modules=low_actor_flow')
+                                           + f' --exp_name={name}'))
                             elif arm == 'Kawr':
                                 ft.append((name, MEM_FT, f'{base} --agent.low_awr_alpha=3.0 --eval_selected=False '
                                                          f'--exp_name={name}'))

@@ -177,13 +177,60 @@ def dev_e(args):
         print(f'  noise-off: incomplete ({ex!r})')
 
 
+SUBTASKS = ('kettle', 'light_switch', 'microwave', 'slide_cabinet')
+
+
+def subtasks(run, is_e):
+    r = rows(os.path.join(run, 'eval.csv'))[0] if is_e else final_row(os.path.join(run, 'eval.csv'))
+    pre = 'overall_subtask_' if is_e else 'evaluation/overall_subtask_'
+    return [float(r[pre + t]) for t in SUBTASKS]
+
+
+def dev_x(args):
+    """DEV_X readout (experiments/w7/DEV_E.md, "Next"): is the frozen backbone's z the cap (Kfz), or the IDM's labels (E-all)?"""
+    k, seeds, masks = args.k, args.seeds, args.masks
+    R = lambda grp, name: os.path.join(ROOT, grp, name)
+    where = {  # arm -> (group for id5, group for nokettle5, is_e, name stem)
+        'K': ('w7_pilot', 'w7_dev', False, 'K'), 'Kfz': ('w7_devx', 'w7_devx', False, 'Kfz'),
+        'E': ('w7_dev', 'w7_dev', True, 'E'), 'PL': ('w7_dev', 'w7_dev', False, 'PL')}
+    print(f'Kitchen DEV_X (k={k}, backbones {seeds}, masks {masks}); score 0-100; subtask success rates')
+    print('  arm   cell        score (per bb)        kettle light micro slide')
+    unit = {}
+    for arm, (g_in, g_src, is_e, stem) in where.items():
+        for cell, grp in (('id5', g_in), ('nokettle5', g_src)):
+            try:
+                runs = {(s, m): R(grp, f'kitchen_{stem}_k{k}_{cell}_m{m}_sd{s}') for s in seeds for m in masks}
+                sc = {key: (e_score(r) if is_e else k_score(r)) for key, r in runs.items()}
+                st = np.mean([subtasks(r, is_e) for r in runs.values()], axis=0)
+            except (OSError, KeyError, ValueError, IndexError) as ex:
+                print(f'  {arm:5s} {cell:10s} incomplete ({ex!r})')
+                continue
+            unit[arm, cell] = [float(np.mean([sc[s, m] for m in masks])) for s in seeds]
+            print(f'  {arm:5s} {cell:10s} {np.mean(unit[arm, cell]):5.1f} ({", ".join(f"{x:.1f}" for x in unit[arm, cell])})'
+                  f'   ' + ' '.join(f'{x:5.2f}' for x in st))
+    for alt in ('Kfz', 'E', 'PL'):
+        if all((a, c) in unit for a in ('K', alt) for c in ('id5', 'nokettle5')):
+            d = [(a - b) - (c - e) for a, b, c, e in zip(unit['K', 'id5'], unit['K', 'nokettle5'],
+                                                        unit[alt, 'id5'], unit[alt, 'nokettle5'])]
+            print(f'  D vs {alt:4s} {np.mean(d):+6.1f} ({", ".join(f"{x:+.1f}" for x in d)});  {alt}_in - K_in '
+                  f'{np.mean(unit[alt, "id5"]) - np.mean(unit["K", "id5"]):+.1f}')
+    print('label-rich references (all 603 demos labelled, mask m0):')
+    for label, grp, stem, is_e in (('K-all', 'w7_deve', 'K', False), ('E-all (IDM on all labels)', 'w7_devx', 'E', True)):
+        try:
+            sc = [(e_score if is_e else k_score)(R(grp, f'kitchen_{stem}_k{k}_all_m0_sd{s}')) for s in seeds]
+            st = np.mean([subtasks(R(grp, f'kitchen_{stem}_k{k}_all_m0_sd{s}'), is_e) for s in seeds], axis=0)
+            print(f'  {label:26s} {np.mean(sc):5.1f} ({", ".join(f"{x:.1f}" for x in sc)})   ' + ' '.join(f'{x:5.2f}' for x in st))
+        except (OSError, KeyError, ValueError, IndexError) as ex:
+            print(f'  {label}: incomplete ({ex!r})')
+
+
 def ints(s):
     return [int(x) for x in s.split(',') if x != '']
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['pick_k', 'dev', 'dev_e'])
+    ap.add_argument('what', choices=['pick_k', 'dev', 'dev_e', 'dev_x'])
     ap.add_argument('--group', default=None)
     ap.add_argument('--pilot_group', default='w7_pilot')
     ap.add_argument('--k', type=ints, default=None)
@@ -197,6 +244,9 @@ if __name__ == '__main__':
     elif a.what == 'dev_e':
         a.k = (a.k or [10])[0]
         dev_e(a)
+    elif a.what == 'dev_x':
+        a.k = (a.k or [10])[0]
+        dev_x(a)
     else:
         if not a.k or len(a.k) != 1:
             ap.error('dev needs one --k')
