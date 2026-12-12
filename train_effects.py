@@ -162,20 +162,29 @@ def train_fe(args):
     else:
         dims = effect_dims(env, tr_d['observations'].shape[1], args.space)
     name = os.path.basename(os.path.normpath(args.backbone))
-    out_dir = os.path.join(args.out_dir, name + ('' if args.space == 'robot' else f'__{args.space}'))
+    out_dir = os.path.join(args.out_dir, name + ('' if args.space == 'robot' else f'__{args.space}')
+                           + ('' if args.z_source == 'hind' else f'__z{args.z_source}'))
+    if args.z_source == 'plan' and bb.config['agent_name'] != 'qsia':
+        raise SystemExit('--z_source=plan is defined for QSIA backbones only')
 
-    def features(d):
+    def features(d, seed):
         o, t = d['observations'], d['terminals']
         rows = np.arange(len(o))
         t0 = time.time()
         psi = bb.psi(o, host=False)
         e = psi if args.space == 'psi' else jnp.asarray(o[:, dims])
-        x = jnp.concatenate([psi, e, bb.z(o, o[goal_rows(t, rows, k)], host=False)], 1)  # on device
-        log(f'  psi and z for {len(o)} states (k={k}) in {time.time() - t0:.0f}s')
+        if args.z_source == 'plan':
+            rng = np.random.RandomState(seed)
+            g = np.minimum(rows + rng.geometric(1 - float(bb.config['discount']), len(rows)), goal_rows(t, rows, 10 ** 9))
+            sub = bb.plan(o, o[g], seed=seed)
+        else:
+            sub = o[goal_rows(t, rows, k)]
+        x = jnp.concatenate([psi, e, bb.z(o, sub, host=False)], 1)  # on device
+        log(f'  psi and z ({args.z_source}) for {len(o)} states (k={k}) in {time.time() - t0:.0f}s')
         return x, e, t
 
-    x_tr, e_tr, t_tr = features(tr_d)
-    x_sv, e_sv, t_sv = features(sv_d)
+    x_tr, e_tr, t_tr = features(tr_d, 0)
+    x_sv, e_sv, t_sv = features(sv_d, 1)
     for h in args.h:
         path = os.path.join(out_dir, f'fe_h{h}.pkl')
         if os.path.exists(path) and not args.overwrite:
@@ -187,7 +196,7 @@ def train_fe(args):
                        steps=args.steps, eval_every=args.eval_every, hidden=args.hidden, log=log)
         blob.update(kind='fe', h=h, env_name=env, space=args.space, effect_dims=dims.tolist(),
                     inputs=bb.inputs, target='e_{t+h} - e_t', psi_dim=bb.psi_dim, z_dim=bb.z_dim, subgoal_steps=k,
-                    host=bb.config['agent_name'],
+                    host=bb.config['agent_name'], z_source=args.z_source,
                     meta=dict(backbone=args.backbone, restore_epoch=args.restore_epoch,
                               data=args.data or f'{env}-900k.npz', selection_data=args.sel_data or f'{env}-val.npz',
                               selection='target val, standardised MSE (no actions)',
@@ -202,7 +211,7 @@ def main():
     ap.add_argument('--env_name', required=True, help='target environment (effect reader and, for fe, the data)')
     ap.add_argument('--h', default='1', help='comma-separated horizons')
     ap.add_argument('--seed', type=int, default=0)
-    ap.add_argument('--space', default='robot', choices=['robot', 'full', 'psi'],
+    ap.add_argument('--space', default='robot', choices=['robot', 'full', 'psi', 'pos'],
                     help='psi: E-psi (effect = the backbone state_rep); idm then needs --backbone')
     ap.add_argument('--hidden', default=None, help='hidden widths, e.g. 64,64; default: 64,64 (idm), 512,512,512 (fe)')
     ap.add_argument('--steps', type=int, default=None, help='default: 20000 (both)')
@@ -220,6 +229,10 @@ def main():
     ap.add_argument('--restore_epoch', type=int, default=900000)
     ap.add_argument('--data', default=None, help='fe: target action-free file (default <env>-900k.npz)')
     ap.add_argument('--sel_data', default=None, help='fe: selection file (default <env>-val.npz; actions unused)')
+    ap.add_argument('--z_source', default='hind', choices=['hind', 'plan'],
+                    help="fe: z of the training and selection rows. hind (default): intention_rep(s_t, s_{min(t+k,end)}). "
+                         "plan (QSIA, dev variant W7 DEV_E): intention_rep(s_t, planner subgoal toward the trajectory goal "
+                         "s_{min(t+Delta,end)}, Delta ~ Geometric(1 - discount)), as the closed loop feeds it")
     args = ap.parse_args()
     args.h = [int(x) for x in args.h.split(',') if x.strip()]
     args.hidden = tuple(int(x) for x in (args.hidden or ('64,64' if args.kind == 'idm' else '512,512,512')).split(','))

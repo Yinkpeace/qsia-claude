@@ -56,6 +56,10 @@ def main():
     ap.add_argument('--idm_root', default='checkpoints/effects/idm_sel_kitchen')
     ap.add_argument('--group', default='w7_pilot')
     ap.add_argument('--smoke', action='store_true', help='300 steps, 2 episodes; names get _smoke')
+    ap.add_argument('--tag', default='', help='name tag after the arm (dev variants, DEV_E): kitchen_<arm><tag>_...')
+    ap.add_argument('--fe_suffix', default='', help='E: F_e variant directory suffix (__pos, __zplan, __pos__zplan)')
+    ap.add_argument('--idm_suffix', default='', help="IDM stem suffix of a non-default effect space, e.g. __pos")
+    ap.add_argument('--prefix', default='', help="command prefix, e.g. 'env KITCHEN_NOISE=0' (diagnostic)")
     args = ap.parse_args()
     c = args.code
     ks = args.k if args.algo == 'qsia' else [None]
@@ -99,21 +103,23 @@ def main():
                     pre = ''
                 else:
                     agent, pre = f'--agent={c}/agents/hiql.py', 'H'
+                fe_path = f'checkpoints/effects/fe/{bb_name}{args.fe_suffix}/fe_h1.pkl'
                 if 'E' in arms:
-                    need(f'checkpoints/effects/fe/{bb_name}/fe_h1.pkl')
+                    need(fe_path)
                 for m in args.masks:
                     for cell in cells:
                         lab = f'{D}-{cell}-m{m}.npz'
                         need(f'{DATA}/{lab}')
-                        idm = f'{args.idm_root}/{lab[:-4]}/idm_h1_s{s}.pkl'
+                        idm = f'{args.idm_root}/{lab[:-4]}{args.idm_suffix}/idm_h1_s{s}.pkl'
                         if 'PL' in arms or 'E' in arms:
                             need(idm)
                         ktag = f'_k{k}' if k is not None else ''
                         tail = f'{ktag}_{cell}_m{m}_sd{s}' + ('_smoke' if args.smoke else '')
-                        base = (f'{PY} {c}/main_finetune.py --env_name={D} --train_dataset={lab} {agent} '
+                        py = f'{args.prefix} {PY}'.strip()
+                        base = (f'{py} {c}/main_finetune.py --env_name={D} --train_dataset={lab} {agent} '
                                 f'--restore_path={bb} --seed={s} {common}')
                         for arm in arms:
-                            name = f'kitchen_{pre}{arm}{tail}'  # pre 'H' for HIQL backbones
+                            name = f'kitchen_{pre}{arm}{args.tag}{tail}'  # pre 'H' for HIQL backbones
                             if arm == 'K':
                                 ft.append((name, MEM_FT, f'{base} --exp_name={name}'))
                             elif arm == 'Kawr':
@@ -123,9 +129,10 @@ def main():
                                 ft.append((name, MEM_FT, f'{base} --eval_selected=False --pl_idm={idm} '
                                                          f'--pl_dataset={D}.npz --pl_mode=union --exp_name={name}'))
                             elif arm == 'E':
-                                ev.append((name, MEM_E, f'{PY} {c}/main_effects.py --env_name={D} --restore_path={bb} '
+                                ev.append((name, MEM_E, f'{py} {c}/main_effects.py --env_name={D} --restore_path={bb} '
                                                         f'--restore_epoch={args.epoch} --train_dataset={lab} --seed={s} '
-                                                        f'--h=1 --gripper=idm --idm_root={args.idm_root} '
+                                                        f'--fe={fe_path} '
+                                                        f'--h=1 --gripper=idm --idm={idm} '
                                                         f'--eval_episodes={episodes} --eval_workers={workers} '
                                                         f'--run_group={args.group} --exp_name={name} --require_gpu=True'))
         jobs = ft + ev

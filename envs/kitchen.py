@@ -78,14 +78,16 @@ def completed_tasks(observations, tasks=TASKS):
 class KitchenGoalEnv:
     """OGBench-style goal-conditioned wrapper (not a gymnasium.Wrapper: evaluate() needs only reset/step/render)."""
 
-    def __init__(self, tasks=TASKS, max_episode_steps=EPISODE_STEPS, render_mode=None):
+    def __init__(self, tasks=TASKS, max_episode_steps=EPISODE_STEPS, render_mode=None, noise=True):
         import gymnasium as gym
         import gymnasium_robotics
         gym.register_envs(gymnasium_robotics)
         _patch_mujoco_joint_types()
         self.tasks = tuple(tasks)
+        extra = {} if noise else dict(robot_noise_ratio=0.0, object_noise_ratio=0.0)  # diagnostic only (DEV_E)
         self.env = gym.make('FrankaKitchen-v1', tasks_to_complete=list(self.tasks), max_episode_steps=max_episode_steps,
-                            render_mode=render_mode)
+                            render_mode=render_mode, **extra)
+        self.noise = noise
         _patch_mujoco_joint_types()  # modules imported by gym.make
         self.task_infos = [dict(task_name='partial', tasks=list(self.tasks))]
         self.observation_space = self.env.observation_space['observation']
@@ -139,4 +141,6 @@ class KitchenGoalEnv:
 def make_env(dataset_name):
     """The evaluation env for a Kitchen dataset name (kitchen-partial-v2[...]): the partial task set."""
     assert dataset_name.startswith('kitchen-'), dataset_name
-    return KitchenGoalEnv()
+    import os
+    noise = os.environ.get('KITCHEN_NOISE', '1') != '0'  # KITCHEN_NOISE=0: no observation noise (dev diagnostic only)
+    return KitchenGoalEnv(noise=noise)

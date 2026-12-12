@@ -6,6 +6,8 @@ Effect readers (plan §4, "IDM input"): e(s) is the robot-effect part of the sta
   antmaze-*, humanoidmaze-*  obs[2:]: everything except the x-y position
   kitchen-*                  obs[0:18]: robot qpos 9 (arm 7, gripper fingers 2) + robot qvel 9 (W7, envs/kitchen.py)
   space='full'               the whole observation (E-full ablation)
+  space='pos'                kitchen-* only: obs[0:9], robot joint positions (arm 7, fingers 2), no velocities
+                             (dev variant, W7 DEV_E: the IDM cannot copy the current velocity into the action)
 Pixel effects come with the pixel track.
 
 Action slices used by every R2 readout: cube/scene/puzzle arm = action dims 0-3 (x, y, z, yaw), gripper = dim 4;
@@ -48,8 +50,12 @@ def effect_dims(env_name, obs_dim, space='robot'):
     """Indices of the effect vector in the state observation."""
     if space == 'full':
         return np.arange(obs_dim)
+    if space == 'pos':
+        if env_family(env_name) != 'kitchen':
+            raise ValueError(f"effect space 'pos' is defined for Kitchen only, not {env_name}")
+        return np.arange(9)
     if space != 'robot':
-        raise ValueError(f'effect space {space!r}: use robot or full (E-psi takes psi from the backbone instead)')
+        raise ValueError(f'effect space {space!r}: use robot, full or pos (E-psi takes psi from the backbone instead)')
     fam = env_family(env_name)
     if fam in ('cube', 'scene', 'puzzle'):
         return np.arange(19)
@@ -71,6 +77,8 @@ def effect_groups(env_name, n_effect):
     if fam == 'kitchen' and n_effect == 18:
         return {'arm_pos': np.arange(7), 'grip_pos': np.arange(7, 9), 'arm_vel': np.arange(9, 16),
                 'grip_vel': np.arange(16, 18)}
+    if fam == 'kitchen' and n_effect == 9:  # space 'pos'
+        return {'arm_pos': np.arange(7), 'grip_pos': np.arange(7, 9)}
     return {'all': np.arange(n_effect)}
 
 

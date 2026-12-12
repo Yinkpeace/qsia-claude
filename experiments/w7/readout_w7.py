@@ -109,13 +109,81 @@ def dev(args):
     print(f'  E_in - K_in: mean {np.mean(ek):+.1f}')
 
 
+VARIANTS = (  # (label, name tag, group, number of changes from the frozen recipe); experiments/w7/DEV_E.md
+    ('V0 frozen (qpos+qvel, hind z)', '', 'w7_dev', 0),
+    ('V1 pos reader', 'pos', 'w7_deve', 1),
+    ('V2 F_e on planner z', 'zplan', 'w7_deve', 1),
+    ('V3 pos + planner z', 'poszplan', 'w7_deve', 2),
+)
+
+
+def dev_e(args):
+    """DEV_E readout: dev E variants, the selection rule, and the diagnostics (which select nothing)."""
+    k, seeds, masks = args.k, args.seeds, args.masks
+    R = lambda grp, name: os.path.join(ROOT, grp, name)
+
+    def unit_mean(fn):
+        return [float(np.mean([fn(s, m) for m in masks])) for s in seeds]
+
+    def kname(cell, s, m):
+        return R('w7_pilot' if cell == 'id5' else 'w7_dev', f'kitchen_K_k{k}_{cell}_m{m}_sd{s}')
+    k_in = unit_mean(lambda s, m: k_score(kname('id5', s, m)))
+    k_src = unit_mean(lambda s, m: k_score(kname('nokettle5', s, m)))
+    print(f'Kitchen DEV_E (k={k}, backbones {seeds}, masks {masks}); score 0-100; K_in {np.mean(k_in):.1f}, K_src {np.mean(k_src):.1f}')
+    print('  variant                          E_in   E_src  D(mean, per bb)          E_in-K_in')
+    res = {}
+    for label, tag, grp, nchg in VARIANTS:
+        try:
+            e_in = unit_mean(lambda s, m: e_score(R(grp, f'kitchen_E{tag}_k{k}_id5_m{m}_sd{s}')))
+            e_src = unit_mean(lambda s, m: e_score(R(grp, f'kitchen_E{tag}_k{k}_nokettle5_m{m}_sd{s}')))
+        except (OSError, KeyError, ValueError, IndexError) as ex:
+            print(f'  {label:32s} incomplete ({ex!r})')
+            continue
+        d = [(a - b) - (c - e) for a, b, c, e in zip(k_in, k_src, e_in, e_src)]
+        res[label] = (float(np.mean(e_in)), nchg)
+        print(f'  {label:32s} {np.mean(e_in):5.1f}  {np.mean(e_src):5.1f}  {np.mean(d):+6.1f} ({", ".join(f"{x:+.1f}" for x in d)})'
+              f'   {np.mean(e_in) - np.mean(k_in):+6.1f}')
+    v0 = VARIANTS[0][0]
+    if v0 in res and len(res) == len(VARIANTS):
+        best = max(v for v, _ in res.values())
+        near = [lab for lab, (v, n) in res.items() if v >= best - 1.0]
+        pick = min(near, key=lambda lab: (res[lab][1], -res[lab][0]))
+        if pick != v0 and res[pick][0] < res[v0][0] + 5.0:
+            pick = v0
+        print(f'rule (DEV_E.md): highest dev E_in; replaces V0 only if >= V0 + 5; within 1 point -> fewer changes')
+        print(f'chosen recipe = {pick}')
+    else:
+        print('chosen recipe = (incomplete: no choice)')
+    print('diagnostics (select nothing):')
+    for label, fn in (
+        ('PL with the pos IDM (id5 / nokettle5)', lambda cell: unit_mean(lambda s, m: k_score(R('w7_deve', f'kitchen_PLpos_k{k}_{cell}_m{m}_sd{s}')))),
+    ):
+        try:
+            a, b = fn('id5'), fn('nokettle5')
+            print(f'  {label}: {np.mean(a):.1f} / {np.mean(b):.1f}')
+        except (OSError, KeyError, ValueError, IndexError) as ex:
+            print(f'  {label}: incomplete ({ex!r})')
+    try:
+        ka = [k_score(R('w7_deve', f'kitchen_K_k{k}_all_m0_sd{s}')) for s in seeds]
+        print(f'  K with all 603 demos labelled: {np.mean(ka):.1f} ({", ".join(f"{x:.1f}" for x in ka)})')
+    except (OSError, KeyError, ValueError, IndexError) as ex:
+        print(f'  K-all: incomplete ({ex!r})')
+    try:
+        en = unit_mean(lambda s, m: e_score(R('w7_deve', f'kitchen_Enonoise_k{k}_id5_m{m}_sd{s}')))
+        kn = unit_mean(lambda s, m: k_score(R('w7_deve', f'kitchen_Knonoise_k{k}_id5_m{m}_sd{s}')))
+        print(f'  no observation noise, id5: E {np.mean(en):.1f} (with noise {res.get(v0, (float("nan"),))[0]:.1f}), '
+              f'K {np.mean(kn):.1f} (with noise {np.mean(k_in):.1f})')
+    except (OSError, KeyError, ValueError, IndexError) as ex:
+        print(f'  noise-off: incomplete ({ex!r})')
+
+
 def ints(s):
     return [int(x) for x in s.split(',') if x != '']
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['pick_k', 'dev'])
+    ap.add_argument('what', choices=['pick_k', 'dev', 'dev_e'])
     ap.add_argument('--group', default=None)
     ap.add_argument('--pilot_group', default='w7_pilot')
     ap.add_argument('--k', type=ints, default=None)
@@ -126,6 +194,9 @@ if __name__ == '__main__':
     if a.what == 'pick_k':
         a.group, a.k = a.group or 'w7_pilot', a.k or [10, 25]
         pick_k(a)
+    elif a.what == 'dev_e':
+        a.k = (a.k or [10])[0]
+        dev_e(a)
     else:
         if not a.k or len(a.k) != 1:
             ap.error('dev needs one --k')
